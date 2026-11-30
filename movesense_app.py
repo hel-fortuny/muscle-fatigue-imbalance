@@ -1,22 +1,27 @@
 """
-movesense_app.py  -  Play / Stop recorder for one or more Movesense sensors
----------------------------------------------------------------------------
+movesense_app.py  -  Play / Stop recorder for up to 4 Movesense sensors
+-----------------------------------------------------------------------
 Run:   py movesense_app.py
 Needs: py -m pip install bleak   (tkinter comes with Python)
 Sensor firmware: gatt_sensordata_app 2.3.x on every sensor
 
 1. Wake all sensors, close the phone app, turn laptop Bluetooth on
-2. Click "Connect" -> connects to every Movesense found (up to MAX_SENSORS)
-3. Type a name for the recording (e.g. P01_squats) - optional
-4. ▶ Start -> all sensors start saving     ■ Stop -> all files closed
+2. Click "Connect sensors" (click again if not all 4 were found)
+3. Tick "Check positions": shake one sensor at a time and watch which row
+   moves, then choose its position (Right wrist, Right arm, Left wrist, Left arm).
+   Positions are remembered per serial number in sensor_positions.json.
+4. Type a name for the recording (e.g. P01_curls) - optional
+5. ▶ Start -> all sensors start saving     ■ Stop -> all files closed
 
-Files (one pair per sensor) in "data/raw" next to this script:
-  <name>_<date_time>_<sensor serial>_imu.csv   and   ..._hr.csv
-Columns: datetime (with time zone), time_ms (since start), then data.
+Files in "data/raw" next to this script, one per sensor:
+  <name>_<date_time>_<position>_<serial>_imu.csv
+Columns: datetime (with time zone), time_ms (since start), acc, gyro, magn.
 """
 
 import asyncio
 import csv
+import json
+import math
 import os
 import struct
 import threading
@@ -27,7 +32,15 @@ from tkinter import ttk
 
 from bleak import BleakClient, BleakScanner
 
-MAX_SENSORS = 2
+MAX_SENSORS = 4
+POSITIONS = ["right_wrist", "right_arm", "left_wrist", "left_arm"]
+POSITION_LABELS = {"": "— choose —", "right_wrist": "Right wrist", "right_arm": "Right arm",
+                   "left_wrist": "Left wrist", "left_arm": "Left arm"}
+LABEL_TO_POSITION = {v: k for k, v in POSITION_LABELS.items()}
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, "data", "raw")
+POSITIONS_FILE = os.path.join(HERE, "sensor_positions.json")
 
 # --- Bluetooth identifiers -------------------------------------------------
 HR_UUID = "00002a37-0000-1000-8000-00805f9b34fb"          # standard Heart Rate (if present)
@@ -35,16 +48,32 @@ GSP_WRITE_UUID = "34800001-7185-4d5d-b431-630e7050e8f0"   # Movesense GSP comman
 GSP_NOTIFY_UUID = "34800002-7185-4d5d-b431-630e7050e8f0"  # Movesense GSP data
 CMD_HELLO, CMD_SUBSCRIBE, CMD_UNSUBSCRIBE = 0, 1, 2
 RESP_COMMAND, RESP_DATA, RESP_DATA_PART2 = 1, 2, 3
-IMU_REF, HR_REF = 43, 44
+IMU_REF, HR_REF, CHECK_REF = 43, 44, 45
+CHECK_RATE = 13          # low rate used only for the position check
 
 IMU_RATES = (13, 26, 52, 104, 208)
-OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "raw")
 
 
 def fmt_dt(t: float) -> str:
     """Unix time -> local date-time with time zone, ms precision,
     e.g. 2026-11-19T09:30:12.345+01:00"""
     return datetime.fromtimestamp(t).astimezone().isoformat(timespec="milliseconds")
+
+
+def load_positions() -> dict:
+    try:
+        with open(POSITIONS_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_positions(mapping: dict):
+    try:
+        with open(POSITIONS_FILE, "w", encoding="utf-8") as f:
+            json.dump(mapping, f, indent=2)
+    except OSError:
+        pass
 
 
 # --- Decoders --------------------------------------------------------------
@@ -81,13 +110,17 @@ def decode_gsp_hr(payload: bytes):
 
 # --- One sensor --------------------------------------------------------------
 class Sensor:
-    def __init__(self, name: str, address: str):
+    def __init__(self, name: str, address: str, position: str = ""):
         self.name = name                          # e.g. "Movesense 213330002558"
         self.serial = name.split()[-1]            # e.g. "213330002558"
         self.address = address
+        self.position = position                  # e.g. "right_wrist" ("" = not chosen)
         self.client = None
         self.std_hr = False
         self.recording = False
+        self.checking = False
+        self.motion = 0.0                         # gyro magnitude (deg/s) for the position check
+        self.motion_time = 0.0
         self.pending = {}
         self.lock = threading.Lock()
         self.samples = 0
@@ -111,6 +144,7 @@ class Sensor:
 
     def _on_disconnect(self, _client):
         self.state = "DISCONNECTED!"
+        self.checking = False
         if self.recording:
             self._close_files()
 
@@ -121,12 +155,33 @@ class Sensor:
     async def _send(self, cmd, ref, data=b""):
         await self.client.write_gatt_char(GSP_WRITE_UUID, bytes([cmd, ref]) + data, response=True)
 
+    # Position check (live movement indicator, nothing is saved)
+    async def start_check(self):
+        if self.connected and not self.checking and not self.recording:
+            await self._send(CMD_SUBSCRIBE, CHECK_REF, f"/Meas/IMU9/{CHECK_RATE}".encode())
+            self.checking = True
+
+    async def stop_check(self):
+        if self.checking:
+            self.checking = False
+            try:
+                await self._send(CMD_UNSUBSCRIBE, CHECK_REF)
+            except Exception:
+                pass
+        self.motion = 0.0
+
+    def motion_level(self) -> float:
+        """Current movement in deg/s (0 if no recent data)."""
+        return self.motion if time.time() - self.motion_time < 0.6 else 0.0
+
     # Recording
     async def start(self, base: str, rate: int, with_hr: bool):
         if not self.connected:
             return
-        imu_path = os.path.join(OUT_DIR, f"{base}_{self.serial}_imu.csv")
-        hr_path = os.path.join(OUT_DIR, f"{base}_{self.serial}_hr.csv")
+        await self.stop_check()
+        tag = f"{self.position or 'unassigned'}_{self.serial}"
+        imu_path = os.path.join(OUT_DIR, f"{base}_{tag}_imu.csv")
+        hr_path = os.path.join(OUT_DIR, f"{base}_{tag}_hr.csv")
         with self.lock:
             self.imu_f = open(imu_path, "w", newline="")
             self.imu_w = csv.writer(self.imu_f)
@@ -194,6 +249,10 @@ class Sensor:
         if code == RESP_COMMAND:
             return
         payload = bytes(data[2:])
+        if ref == CHECK_REF:                       # position check: just measure movement
+            if code == RESP_DATA and self.checking:
+                self._update_motion(payload)
+            return
         with self.lock:
             if not self.recording:
                 return
@@ -206,6 +265,15 @@ class Sensor:
                 first = self.pending.pop(ref, None)
                 if first is not None:
                     self._handle(ref, first + payload)
+
+    def _update_motion(self, payload):
+        try:
+            _, _, gyro, _ = decode_imu9(payload)
+        except struct.error:
+            return
+        if gyro:
+            self.motion = max(math.sqrt(x * x + y * y + z * z) for x, y, z in gyro)
+            self.motion_time = time.time()
 
     def _handle(self, ref, payload):
         try:
@@ -245,6 +313,7 @@ class Manager:
         self.loop = asyncio.new_event_loop()
         threading.Thread(target=self.loop.run_forever, daemon=True).start()
         self.sensors: list[Sensor] = []
+        self.positions = load_positions()          # serial -> position
         self.status = "Not connected"
         self.busy = False
         self.start_time = None
@@ -260,6 +329,31 @@ class Manager:
     def connected(self):
         return [s for s in self.sensors if s.connected]
 
+    def set_position(self, sensor: Sensor, position: str):
+        """Give a sensor a position; a sensor that had it before loses it."""
+        if position:
+            for other in self.sensors:
+                if other is not sensor and other.position == position:
+                    other.position = ""
+                    self.positions.pop(other.serial, None)
+        sensor.position = position
+        if position:
+            self.positions[sensor.serial] = position
+        else:
+            self.positions.pop(sensor.serial, None)
+        save_positions(self.positions)
+
+    def position_problem(self) -> str:
+        """'' if every connected sensor has its own position, else a message."""
+        sensors = self.connected
+        missing = [s.serial for s in sensors if not s.position]
+        if missing:
+            return "Choose a position for " + ", ".join(missing)
+        used = [s.position for s in sensors]
+        if len(used) != len(set(used)):
+            return "Two sensors have the same position"
+        return ""
+
     async def connect_all(self):
         self.busy = True
         try:
@@ -271,7 +365,15 @@ class Manager:
             if not found:
                 self.status = "No sensor found - wake them and try again"
                 return
-            self.sensors = self.connected + [Sensor(d.name, d.address) for d in new]
+            taken = {s.position for s in self.connected if s.position}
+            added = []
+            for d in new:
+                pos = self.positions.get(d.name.split()[-1], "")
+                if pos in taken:                    # don't preselect a position twice
+                    pos = ""
+                taken.add(pos)
+                added.append(Sensor(d.name, d.address, pos))
+            self.sensors = self.connected + added
             for s in self.sensors:
                 if not s.connected:
                     try:
@@ -279,11 +381,19 @@ class Manager:
                     except Exception as e:
                         s.state = f"failed: {e}"
             n = len(self.connected)
-            self.status = f"{n} sensor{'s' if n != 1 else ''} connected"
+            self.status = f"{n} of {MAX_SENSORS} sensors connected"
         finally:
             self.busy = False
 
+    async def set_check(self, on: bool):
+        for s in self.connected:
+            await (s.start_check() if on else s.stop_check())
+
     async def start_all(self, name, rate, with_hr):
+        problem = self.position_problem()
+        if problem:
+            self.status = problem
+            return
         os.makedirs(OUT_DIR, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         base = f"{name}_{stamp}" if name else stamp
@@ -299,6 +409,7 @@ class Manager:
 
     async def disconnect_all(self):
         for s in self.sensors:
+            await s.stop_check()
             await s.stop()
             await s.disconnect()
 
@@ -309,14 +420,27 @@ class App:
         self.root = root
         self.m = Manager()
         root.title("Movesense Recorder")
-        root.geometry("520x460")
+        root.geometry("640x560")
         root.resizable(False, False)
-        pad = {"padx": 12, "pady": 6}
+        pad = {"padx": 12, "pady": 5}
 
-        self.status = tk.Label(root, text="Not connected", font=("Segoe UI", 12, "bold"))
+        self.status = tk.Label(root, text="Not connected", font=("Segoe UI", 12, "bold"),
+                               wraplength=600)
         self.status.pack(**pad)
         self.btn_connect = ttk.Button(root, text="Connect sensors", command=self.connect)
         self.btn_connect.pack(**pad)
+
+        # Sensor table: serial | position | movement | state
+        box = ttk.LabelFrame(root, text="Sensors")
+        box.pack(fill="x", padx=12, pady=5)
+        self.table = tk.Frame(box)
+        self.table.pack(fill="x", padx=6, pady=4)
+        self.check_var = tk.BooleanVar(value=False)
+        self.chk_check = ttk.Checkbutton(
+            box, text="Check positions (shake one sensor and watch which row moves)",
+            variable=self.check_var, command=self.toggle_check)
+        self.chk_check.pack(anchor="w", padx=6, pady=(0, 6))
+        self.rows = {}  # serial -> widgets
 
         form = tk.Frame(root)
         form.pack(**pad)
@@ -327,12 +451,12 @@ class App:
         self.rate = ttk.Combobox(form, values=IMU_RATES, width=8, state="readonly")
         self.rate.set(104)
         self.rate.grid(row=1, column=1, sticky="w", padx=6)
-        self.hr_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(form, text="Record heart rate (wet electrodes)",
+        self.hr_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(form, text="Record heart rate (only with chest strap)",
                         variable=self.hr_var).grid(row=2, column=0, columnspan=2, pady=4)
 
         btns = tk.Frame(root)
-        btns.pack(pady=10)
+        btns.pack(pady=8)
         self.btn_start = tk.Button(btns, text="▶  Start", width=10, font=("Segoe UI", 14, "bold"),
                                    bg="#2e7d32", fg="white", command=self.start, state="disabled")
         self.btn_start.grid(row=0, column=0, padx=8)
@@ -342,15 +466,44 @@ class App:
 
         self.timer = tk.Label(root, text="", font=("Consolas", 12, "bold"))
         self.timer.pack()
-        self.info = tk.Label(root, text="", font=("Consolas", 10), justify="left")
+        self.info = tk.Label(root, text="", font=("Consolas", 9), justify="left")
         self.info.pack(**pad)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.refresh()
 
+    # Sensor table
+    def build_rows(self):
+        for w in self.table.winfo_children():
+            w.destroy()
+        self.rows = {}
+        for col, head in enumerate(["Serial", "Position", "Movement", "State"]):
+            tk.Label(self.table, text=head, font=("Segoe UI", 9, "bold")).grid(
+                row=0, column=col, sticky="w", padx=4)
+        for r, s in enumerate(self.m.sensors, start=1):
+            tk.Label(self.table, text=s.serial, font=("Consolas", 10)).grid(
+                row=r, column=0, sticky="w", padx=4)
+            combo = ttk.Combobox(self.table, state="readonly", width=12,
+                                 values=[POSITION_LABELS[p] for p in [""] + POSITIONS])
+            combo.set(POSITION_LABELS[s.position])
+            combo.bind("<<ComboboxSelected>>",
+                       lambda _e, s=s, c=combo: self.m.set_position(s, LABEL_TO_POSITION[c.get()]))
+            combo.grid(row=r, column=1, padx=4, pady=2)
+            bar = tk.Label(self.table, text="", font=("Consolas", 10), fg="#1565c0",
+                           width=16, anchor="w")
+            bar.grid(row=r, column=2, sticky="w", padx=4)
+            state = tk.Label(self.table, text="", font=("Segoe UI", 9), anchor="w", width=26)
+            state.grid(row=r, column=3, sticky="w", padx=4)
+            self.rows[s.serial] = (combo, bar, state)
+
     def connect(self):
         self.m.run(self.m.connect_all())
 
+    def toggle_check(self):
+        self.m.run(self.m.set_check(self.check_var.get()))
+
     def start(self):
+        if self.check_var.get():
+            self.check_var.set(False)
         name = "".join(c for c in self.name.get().strip() if c.isalnum() or c in "-_")
         self.m.run(self.m.start_all(name, int(self.rate.get()), self.hr_var.get()))
 
@@ -361,31 +514,46 @@ class App:
         m = self.m
         rec = m.recording
         n = len(m.connected)
+        if set(self.rows) != {s.serial for s in m.sensors}:
+            self.build_rows()
+
         self.status.config(text=m.status,
                            fg="#c62828" if rec else ("#2e7d32" if n else "black"))
         can_connect = not m.busy and not rec and n < MAX_SENSORS
         self.btn_connect.config(state="normal" if can_connect else "disabled")
+        self.chk_check.config(state="normal" if n and not rec else "disabled")
         self.btn_start.config(state="normal" if n and not rec and not m.busy else "disabled")
         self.btn_stop.config(state="normal" if rec else "disabled")
+
+        for s in m.sensors:
+            combo, bar, state = self.rows[s.serial]
+            if combo.get() != POSITION_LABELS[s.position]:
+                combo.set(POSITION_LABELS[s.position])
+            combo.config(state="disabled" if rec else "readonly")
+            if s.checking:
+                level = min(int(s.motion_level() / 25), 16)   # 25 deg/s per block
+                bar.config(text="█" * level if level else "·")
+            else:
+                bar.config(text="")
+            text = s.state
+            if s.recording:
+                text += f" | {s.samples} samples"
+                if s.last_hr:
+                    text += f" | HR {s.last_hr}"
+            state.config(text=text, fg="#c62828" if "DISCONNECTED" in s.state else "black")
 
         if rec and m.start_time:
             secs = int(time.time() - m.start_time)
             self.timer.config(text=f"Time {secs // 60:02d}:{secs % 60:02d}")
-        lines = []
-        for s in m.sensors:
-            line = f"{s.serial}: {s.state}"
-            if s.recording:
-                hr = f"{s.last_hr} bpm" if s.last_hr else "-"
-                line += f" | IMU {s.samples} | HR {hr}"
-            lines.append(line)
-            if not s.recording and s.files:
-                lines += [f"   saved {os.path.basename(f)}" for f in s.files]
-        self.info.config(text="\n".join(lines))
-        self.root.after(300, self.refresh)
+        elif not rec:
+            self.timer.config(text="")
+        saved = [os.path.basename(f) for s in m.sensors if not s.recording for f in s.files]
+        self.info.config(text=("Saved:\n" + "\n".join(saved)) if saved and not rec else "")
+        self.root.after(200, self.refresh)
 
     def close(self):
         try:
-            self.m.run(self.m.disconnect_all()).result(timeout=5)
+            self.m.run(self.m.disconnect_all()).result(timeout=6)
         except Exception:
             pass
         self.root.destroy()
