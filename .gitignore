@@ -1,0 +1,12 @@
+# Recordings made with movesense_app.py / test_recorder.py (participant data, keep out of Git)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# System files
+.DS_Store
+Thumbs.db
