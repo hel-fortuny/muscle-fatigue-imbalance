@@ -65,13 +65,8 @@ EMG_RATE_HZ = 1000
 EMG_RESOLUTION_BITS = 16
 EMG_CHANNEL_MASK = 0x11
 
-PLUX_ADC_MAX = 65536
-PLUX_VCC = 3.0
-PLUX_EMG_GAIN = 1007.0
-
 def adc_to_mv(value):
-    return ((value / PLUX_ADC_MAX - 0.5) * PLUX_VCC
-            / PLUX_EMG_GAIN) * 1000
+    return ((value / (2 ** EMG_RESOLUTION_BITS)) - 0.5) * 3.0
 
 STARTUP_TIMEOUT_S = 90
 
