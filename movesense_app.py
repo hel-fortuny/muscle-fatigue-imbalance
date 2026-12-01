@@ -6,8 +6,8 @@ Run with python3 movesense_app.py on macOS or py movesense_app.py on Windows.
 All sensor and recording logic lives in movesense_recorder.py; this file is
 only the window (buttons, position check, status).
 
-Optional EMG setup: keep PLUX-API-Python3 next to the muscle-fatigue-imbalance
-folder, or place individual SDK builds under plux_sdk inside this project.
+Optional EMG setup: put PLUX-API-Python3 inside or alongside the
+muscle-fatigue-imbalance folder, or put individual SDK builds under plux_sdk.
 The recorder selects the build for the running Python. For Python 3.10, it
 looks for M1_310 (Apple Silicon), MacOS/Intel310 (Intel Mac), or Win64_310
 (64-bit x86 Windows). PLUX_API_DIR can point directly to a build directory.

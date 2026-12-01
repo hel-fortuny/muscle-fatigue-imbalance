@@ -26,8 +26,8 @@ Every method is blocking and safe to call from any thread. Problems are raised
 as RecorderError(code, message). Heart rate is not recorded (sensors on arms).
 
 Needs: pip install bleak.  IMU firmware: gatt_sensordata_app 2.3.x.
-EMG: The recorder looks under plux_sdk and the adjacent PLUX-API-Python3
-directory. Set PLUX_API_DIR to use a specific SDK build directory.
+EMG: The recorder looks under plux_sdk and in PLUX-API-Python3 inside or
+alongside the project. Set PLUX_API_DIR to use a specific SDK build directory.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ STARTUP_TIMEOUT_S = 90          # max wait for the first samples after Start
 
 # PLUX EMG hub (from EMG_IMU_combo.py)
 PLUX_SDK_DIR = HERE / "plux_sdk"
-PLUX_VENDOR_DIR = HERE.parent / "PLUX-API-Python3"
+PLUX_VENDOR_DIR = HERE / "PLUX-API-Python3"
 PLUX_ADDRESS = "BTH00:07:80:4B:3C:23"
 EMG_RESOLUTION_BITS = 16
 EMG_CHANNEL_MASK = 0x11                         # CH1 (right) + CH5 (left)
@@ -117,9 +117,10 @@ def default_plux_api_dir() -> Path | None:
     else:
         return None
 
-    bundled = PLUX_SDK_DIR / build
-    if plux_sdk_found(bundled):
-        return bundled
+    for root in (PLUX_SDK_DIR, PLUX_VENDOR_DIR, HERE.parent / PLUX_VENDOR_DIR.name):
+        candidate = root / build
+        if plux_sdk_found(candidate):
+            return candidate
     return PLUX_VENDOR_DIR / build
 
 
