@@ -26,19 +26,27 @@ Every method is blocking and safe to call from any thread. Problems are raised
 as RecorderError(code, message). Heart rate is not recorded (sensors on arms).
 
 Needs: pip install bleak.  IMU firmware: gatt_sensordata_app 2.3.x.
-EMG: PLUX SDK in plux_sdk/<platform folder> (the bundled one is macOS only).
+EMG: The recorder looks under plux_sdk and the adjacent PLUX-API-Python3
+directory. Set PLUX_API_DIR to use a specific SDK build directory.
 """
+
+from __future__ import annotations
 
 import asyncio
 import csv
 import json
 import math
+import os
+import platform
 import struct
 import sys
+import sysconfig
 import threading
 import time
+from contextlib import nullcontext
 from concurrent.futures import Future
 from datetime import datetime
+from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 
 from bleak import BleakClient, BleakScanner
@@ -55,7 +63,8 @@ POSITIONS_FILE = HERE / "sensor_positions.json"
 STARTUP_TIMEOUT_S = 90          # max wait for the first samples after Start
 
 # PLUX EMG hub (from EMG_IMU_combo.py)
-PLUX_API_DIR = HERE / "plux_sdk" / "M1_310"     # folder with plux.so / plux.pyd
+PLUX_SDK_DIR = HERE / "plux_sdk"
+PLUX_VENDOR_DIR = HERE.parent / "PLUX-API-Python3"
 PLUX_ADDRESS = "BTH00:07:80:4B:3C:23"
 EMG_RATE_HZ = 1000
 EMG_RESOLUTION_BITS = 16
@@ -81,6 +90,40 @@ class RecorderError(Exception):
 
 
 # --- Helpers -----------------------------------------------------------------
+def plux_sdk_found(directory: Path | None) -> bool:
+    return directory is not None and any(
+        (directory / f"plux{suffix}").is_file() for suffix in EXTENSION_SUFFIXES
+    )
+
+
+def default_plux_api_dir() -> Path | None:
+    override = os.environ.get("PLUX_API_DIR")
+    if override:
+        return Path(override).expanduser().resolve()
+
+    version = f"{sys.version_info.major}{sys.version_info.minor}"
+    if sys.platform == "win32":
+        windows_bits = {"win32": 32, "win-amd64": 64}.get(sysconfig.get_platform())
+        if windows_bits is None:
+            return None
+        build = Path(f"Win{windows_bits}_{version}")
+    elif sys.platform == "darwin":
+        machine = platform.machine()
+        if machine == "arm64":
+            build = Path(f"M1_{version}")
+        elif machine == "x86_64":
+            build = Path("MacOS") / f"Intel{version}"
+        else:
+            return None
+    else:
+        return None
+
+    bundled = PLUX_SDK_DIR / build
+    if plux_sdk_found(bundled):
+        return bundled
+    return PLUX_VENDOR_DIR / build
+
+
 def fmt_dt(t: float) -> str:
     """Unix time -> local date-time with time zone, ms precision."""
     return datetime.fromtimestamp(t).astimezone().isoformat(timespec="milliseconds")
@@ -288,7 +331,11 @@ def _import_plux(api_dir: Path):
     api_path = str(api_dir)
     if api_path not in sys.path:
         sys.path.insert(0, api_path)
-    import plux
+    dll_directory = (os.add_dll_directory(api_path)
+                     if sys.platform == "win32" and sys.version_info >= (3, 8)
+                     else nullcontext())
+    with dll_directory:
+        import plux
     return plux
 
 
@@ -383,10 +430,11 @@ class MovesenseRecorder:
     """Headless recorder: up to 4 Movesense IMUs + optional PLUX EMG, one step at a time."""
 
     def __init__(self, positions_file=POSITIONS_FILE, max_sensors=MAX_SENSORS,
-                 plux_api_dir=PLUX_API_DIR, plux_address=PLUX_ADDRESS):
+                 plux_api_dir=None, plux_address=PLUX_ADDRESS):
         self.positions_file = Path(positions_file)
         self.max_sensors = max_sensors
-        self.plux_api_dir = Path(plux_api_dir)
+        self.plux_api_dir = (Path(plux_api_dir).resolve() if plux_api_dir is not None
+                             else default_plux_api_dir())
         self.plux_address = plux_address
         self.positions = self._load_positions()      # serial -> position
         self.sensors: list[_Sensor] = []
@@ -416,7 +464,7 @@ class MovesenseRecorder:
         self._require_idle()
         if not self.plux_sdk_found():
             return {"connected": False,
-                    "message": f"PLUX SDK not found in {self.plux_api_dir} (bundled SDK is macOS only)"}
+                    "message": self._plux_sdk_missing_message()}
         result = {}
 
         def probe():
@@ -506,8 +554,7 @@ class MovesenseRecorder:
         if len({s.position for s in usable}) != len(usable):
             raise RecorderError("positions_missing", "Two sensors have the same position")
         if emg and not self.plux_sdk_found():
-            raise RecorderError("emg_failed", f"PLUX SDK not found in {self.plux_api_dir} "
-                                              "(the bundled SDK only works on macOS)")
+            raise RecorderError("emg_failed", self._plux_sdk_missing_message())
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
         prefix = f"{safe_name(step)}_" if step else ""
@@ -562,7 +609,13 @@ class MovesenseRecorder:
         return self._task is not None and not self._task.done()
 
     def plux_sdk_found(self) -> bool:
-        return any((self.plux_api_dir / f).is_file() for f in ("plux.so", "plux.pyd"))
+        return plux_sdk_found(self.plux_api_dir)
+
+    def _plux_sdk_missing_message(self) -> str:
+        location = f" in {self.plux_api_dir}" if self.plux_api_dir else ""
+        return (f"Compatible PLUX SDK not found{location}. Install the PLUX build for "
+                f"{sysconfig.get_platform()} and Python {platform.python_version()}, "
+                "or set PLUX_API_DIR to its folder.")
 
     # ---- internals ---------------------------------------------------------
     def _run(self, coro, timeout=None, wait=True):
