@@ -1,0 +1,243 @@
+{
+  "session_id": "maynard_2026-12-01_1612",
+  "username": "maynard",
+  "created": "2026-12-01T16:12:56",
+  "profile": {},
+  "exercise": "biceps_curl",
+  "dumbbell_kg": null,
+  "emg_rate_hz": 1000,
+  "imu_rate_hz": 104,
+  "imu_positions": {
+    "201730001519": "left-wrist",
+    "213330002558": "right-wrist",
+    "233830000584": "right-arm",
+    "233830000619": "left-arm"
+  },
+  "recordings": [
+    {
+      "step": "REST",
+      "start": "2026-12-01T16:12:56",
+      "duration_s": 25.1,
+      "status": "redo",
+      "files": [
+        "EMG/REST_2026-12-01_161256_EMG.csv",
+        "IMU/REST_2026-12-01_161256_IMU_left-wrist.csv",
+        "IMU/REST_2026-12-01_161256_IMU_right-wrist.csv",
+        "IMU/REST_2026-12-01_161256_IMU_right-arm.csv",
+        "IMU/REST_2026-12-01_161256_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check the IMU sensors"
+    },
+    {
+      "step": "REST",
+      "start": "2026-12-01T16:18:19",
+      "duration_s": 39.3,
+      "status": "ok",
+      "files": [
+        "EMG/REST_2026-12-01_161819_EMG.csv",
+        "IMU/REST_2026-12-01_161819_IMU_left-wrist.csv",
+        "IMU/REST_2026-12-01_161819_IMU_right-wrist.csv",
+        "IMU/REST_2026-12-01_161819_IMU_right-arm.csv",
+        "IMU/REST_2026-12-01_161819_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check the IMU sensors"
+    },
+    {
+      "step": "MVC_R1",
+      "start": "2026-12-01T16:20:27",
+      "duration_s": 16.1,
+      "status": "ok",
+      "files": [
+        "EMG/MVC_R1_2026-12-01_162027_EMG.csv",
+        "IMU/MVC_R1_2026-12-01_162027_IMU_left-wrist.csv",
+        "IMU/MVC_R1_2026-12-01_162027_IMU_right-wrist.csv",
+        "IMU/MVC_R1_2026-12-01_162027_IMU_right-arm.csv",
+        "IMU/MVC_R1_2026-12-01_162027_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check electrodes"
+    },
+    {
+      "step": "MVC_L1",
+      "start": "2026-12-01T16:20:51",
+      "duration_s": 16.6,
+      "status": "ok",
+      "files": [
+        "EMG/MVC_L1_2026-12-01_162051_EMG.csv",
+        "IMU/MVC_L1_2026-12-01_162051_IMU_left-wrist.csv",
+        "IMU/MVC_L1_2026-12-01_162051_IMU_right-wrist.csv",
+        "IMU/MVC_L1_2026-12-01_162051_IMU_right-arm.csv",
+        "IMU/MVC_L1_2026-12-01_162051_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "MVC_R2",
+      "start": "2026-12-01T16:22:06",
+      "duration_s": 19.7,
+      "status": "ok",
+      "files": [
+        "EMG/MVC_R2_2026-12-01_162206_EMG.csv",
+        "IMU/MVC_R2_2026-12-01_162206_IMU_left-wrist.csv",
+        "IMU/MVC_R2_2026-12-01_162206_IMU_right-wrist.csv",
+        "IMU/MVC_R2_2026-12-01_162206_IMU_right-arm.csv",
+        "IMU/MVC_R2_2026-12-01_162206_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "MVC_L2",
+      "start": "2026-12-01T16:22:45",
+      "duration_s": 15.6,
+      "status": "failed",
+      "files": [
+        "EMG/MVC_L2_2026-12-01_162245_EMG.csv",
+        "IMU/MVC_L2_2026-12-01_162245_IMU_left-wrist.csv",
+        "IMU/MVC_L2_2026-12-01_162245_IMU_right-wrist.csv",
+        "IMU/MVC_L2_2026-12-01_162245_IMU_right-arm.csv",
+        "IMU/MVC_L2_2026-12-01_162245_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check the IMU sensors"
+    },
+    {
+      "step": "MVC_L2",
+      "start": "2026-12-01T16:23:11",
+      "duration_s": 16.7,
+      "status": "ok",
+      "files": [
+        "EMG/MVC_L2_2026-12-01_162311_EMG.csv",
+        "IMU/MVC_L2_2026-12-01_162311_IMU_left-wrist.csv",
+        "IMU/MVC_L2_2026-12-01_162311_IMU_right-wrist.csv",
+        "IMU/MVC_L2_2026-12-01_162311_IMU_right-arm.csv",
+        "IMU/MVC_L2_2026-12-01_162311_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "MVC_R3",
+      "start": "2026-12-01T16:24:43",
+      "duration_s": 22.3,
+      "status": "ok",
+      "files": [
+        "EMG/MVC_R3_2026-12-01_162443_EMG.csv",
+        "IMU/MVC_R3_2026-12-01_162443_IMU_left-wrist.csv",
+        "IMU/MVC_R3_2026-12-01_162443_IMU_right-wrist.csv",
+        "IMU/MVC_R3_2026-12-01_162443_IMU_right-arm.csv",
+        "IMU/MVC_R3_2026-12-01_162443_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check the IMU sensors"
+    },
+    {
+      "step": "MVC_L3",
+      "start": "2026-12-01T16:25:17",
+      "duration_s": 17.7,
+      "status": "ok",
+      "files": [
+        "EMG/MVC_L3_2026-12-01_162517_EMG.csv",
+        "IMU/MVC_L3_2026-12-01_162517_IMU_left-wrist.csv",
+        "IMU/MVC_L3_2026-12-01_162517_IMU_right-wrist.csv",
+        "IMU/MVC_L3_2026-12-01_162517_IMU_right-arm.csv",
+        "IMU/MVC_L3_2026-12-01_162517_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "SET_1",
+      "start": "2026-12-01T16:29:20",
+      "duration_s": 0.1,
+      "status": "failed",
+      "files": [
+        "EMG/SET_1_2026-12-01_162920_EMG.csv",
+        "IMU/SET_1_2026-12-01_162920_IMU_left-wrist.csv",
+        "IMU/SET_1_2026-12-01_162920_IMU_right-wrist.csv",
+        "IMU/SET_1_2026-12-01_162920_IMU_right-arm.csv",
+        "IMU/SET_1_2026-12-01_162920_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check the IMU sensors"
+    },
+    {
+      "step": "SET_1",
+      "start": "2026-12-01T16:29:30",
+      "duration_s": 40.9,
+      "status": "ok",
+      "files": [
+        "EMG/SET_1_2026-12-01_162930_EMG.csv",
+        "IMU/SET_1_2026-12-01_162930_IMU_left-wrist.csv",
+        "IMU/SET_1_2026-12-01_162930_IMU_right-wrist.csv",
+        "IMU/SET_1_2026-12-01_162930_IMU_right-arm.csv",
+        "IMU/SET_1_2026-12-01_162930_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "SET_2",
+      "start": "2026-12-01T16:32:05",
+      "duration_s": 40.8,
+      "status": "ok",
+      "files": [
+        "EMG/SET_2_2026-12-01_163205_EMG.csv",
+        "IMU/SET_2_2026-12-01_163205_IMU_left-wrist.csv",
+        "IMU/SET_2_2026-12-01_163205_IMU_right-wrist.csv",
+        "IMU/SET_2_2026-12-01_163205_IMU_right-arm.csv",
+        "IMU/SET_2_2026-12-01_163205_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "SET_3",
+      "start": "2026-12-01T16:35:19",
+      "duration_s": 40.1,
+      "status": "ok",
+      "files": [
+        "EMG/SET_3_2026-12-01_163519_EMG.csv",
+        "IMU/SET_3_2026-12-01_163519_IMU_left-wrist.csv",
+        "IMU/SET_3_2026-12-01_163519_IMU_right-wrist.csv",
+        "IMU/SET_3_2026-12-01_163519_IMU_right-arm.csv",
+        "IMU/SET_3_2026-12-01_163519_IMU_left-arm.csv"
+      ],
+      "quality": "OK"
+    },
+    {
+      "step": "FAIL_1",
+      "start": "2026-12-01T16:42:52",
+      "duration_s": 257.0,
+      "status": "redo",
+      "files": [
+        "EMG/FAIL_1_2026-12-01_164252_EMG.csv",
+        "IMU/FAIL_1_2026-12-01_164252_IMU_left-wrist.csv",
+        "IMU/FAIL_1_2026-12-01_164252_IMU_right-wrist.csv",
+        "IMU/FAIL_1_2026-12-01_164252_IMU_right-arm.csv",
+        "IMU/FAIL_1_2026-12-01_164252_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check electrodes"
+    },
+    {
+      "step": "FAIL_1",
+      "start": "2026-12-01T16:49:32",
+      "duration_s": 97.4,
+      "status": "ok",
+      "files": [
+        "EMG/FAIL_1_2026-12-01_164932_EMG.csv",
+        "IMU/FAIL_1_2026-12-01_164932_IMU_left-wrist.csv",
+        "IMU/FAIL_1_2026-12-01_164932_IMU_right-wrist.csv",
+        "IMU/FAIL_1_2026-12-01_164932_IMU_right-arm.csv",
+        "IMU/FAIL_1_2026-12-01_164932_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check electrodes"
+    },
+    {
+      "step": "FAIL_3",
+      "start": "2026-12-01T16:54:15",
+      "duration_s": 67.7,
+      "status": "ok",
+      "files": [
+        "EMG/FAIL_3_2026-12-01_165415_EMG.csv",
+        "IMU/FAIL_3_2026-12-01_165415_IMU_left-wrist.csv",
+        "IMU/FAIL_3_2026-12-01_165415_IMU_right-wrist.csv",
+        "IMU/FAIL_3_2026-12-01_165415_IMU_right-arm.csv",
+        "IMU/FAIL_3_2026-12-01_165415_IMU_left-arm.csv"
+      ],
+      "quality": "redo: check electrodes"
+    }
+  ],
+  "answers": {}
+}

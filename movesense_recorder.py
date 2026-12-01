@@ -26,8 +26,7 @@ Every method is blocking and safe to call from any thread. Problems are raised
 as RecorderError(code, message). Heart rate is not recorded (sensors on arms).
 
 Needs: pip install bleak.  IMU firmware: gatt_sensordata_app 2.3.x.
-EMG: The recorder looks under plux_sdk and in PLUX-API-Python3 inside or
-alongside the project. Set PLUX_API_DIR to use a specific SDK build directory.
+EMG: The PLUX SDK is selected for the running Python and platform.
 """
 
 from __future__ import annotations
@@ -36,17 +35,14 @@ import asyncio
 import csv
 import json
 import math
-import os
 import platform
 import struct
 import sys
 import sysconfig
 import threading
 import time
-from contextlib import nullcontext
 from concurrent.futures import Future
 from datetime import datetime
-from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 
 from bleak import BleakClient, BleakScanner
@@ -63,8 +59,13 @@ POSITIONS_FILE = HERE / "sensor_positions.json"
 STARTUP_TIMEOUT_S = 90          # max wait for the first samples after Start
 
 # PLUX EMG hub (from EMG_IMU_combo.py)
-PLUX_SDK_DIR = HERE / "plux_sdk"
-PLUX_VENDOR_DIR = HERE / "PLUX-API-Python3"
+PLUX_BUILD_PREFIX = {
+    ("darwin", "arm64"): "M1_", ("darwin", "x86_64"): "MacOS/Intel",
+    ("win32", "win-amd64"): "Win64_", ("win32", "win32"): "Win32_",
+}.get((sys.platform, platform.machine() if sys.platform == "darwin" else sysconfig.get_platform()))
+PLUX_BUILD = f"{PLUX_BUILD_PREFIX}{sys.version_info.major}{sys.version_info.minor}" if PLUX_BUILD_PREFIX else None
+PLUX_API_DIR = (HERE / "plux_sdk" / PLUX_BUILD if PLUX_BUILD == "M1_310"
+                else HERE / "PLUX-API-Python3" / PLUX_BUILD if PLUX_BUILD else None)
 PLUX_ADDRESS = "BTH00:07:80:4B:3C:23"
 EMG_RESOLUTION_BITS = 16
 EMG_CHANNEL_MASK = 0x11                         # CH1 (right) + CH5 (left)
@@ -89,41 +90,6 @@ class RecorderError(Exception):
 
 
 # --- Helpers -----------------------------------------------------------------
-def plux_sdk_found(directory: Path | None) -> bool:
-    return directory is not None and any(
-        (directory / f"plux{suffix}").is_file() for suffix in EXTENSION_SUFFIXES
-    )
-
-
-def default_plux_api_dir() -> Path | None:
-    override = os.environ.get("PLUX_API_DIR")
-    if override:
-        return Path(override).expanduser().resolve()
-
-    version = f"{sys.version_info.major}{sys.version_info.minor}"
-    if sys.platform == "win32":
-        windows_bits = {"win32": 32, "win-amd64": 64}.get(sysconfig.get_platform())
-        if windows_bits is None:
-            return None
-        build = Path(f"Win{windows_bits}_{version}")
-    elif sys.platform == "darwin":
-        machine = platform.machine()
-        if machine == "arm64":
-            build = Path(f"M1_{version}")
-        elif machine == "x86_64":
-            build = Path("MacOS") / f"Intel{version}"
-        else:
-            return None
-    else:
-        return None
-
-    for root in (PLUX_SDK_DIR, PLUX_VENDOR_DIR, HERE.parent / PLUX_VENDOR_DIR.name):
-        candidate = root / build
-        if plux_sdk_found(candidate):
-            return candidate
-    return PLUX_VENDOR_DIR / build
-
-
 def fmt_dt(t: float) -> str:
     """Unix time -> local date-time with time zone, ms precision."""
     return datetime.fromtimestamp(t).astimezone().isoformat(timespec="milliseconds")
@@ -322,11 +288,7 @@ def _import_plux(api_dir: Path):
     api_path = str(api_dir)
     if api_path not in sys.path:
         sys.path.insert(0, api_path)
-    dll_directory = (os.add_dll_directory(api_path)
-                     if sys.platform == "win32" and sys.version_info >= (3, 8)
-                     else nullcontext())
-    with dll_directory:
-        import plux
+    import plux
     return plux
 
 
@@ -419,11 +381,10 @@ class MovesenseRecorder:
     """Headless recorder: up to 4 Movesense IMUs + optional PLUX EMG, one step at a time."""
 
     def __init__(self, positions_file=POSITIONS_FILE, max_sensors=MAX_SENSORS,
-                 plux_api_dir=None, plux_address=PLUX_ADDRESS):
+                 plux_api_dir=PLUX_API_DIR, plux_address=PLUX_ADDRESS):
         self.positions_file = Path(positions_file)
         self.max_sensors = max_sensors
-        self.plux_api_dir = (Path(plux_api_dir).resolve() if plux_api_dir is not None
-                             else default_plux_api_dir())
+        self.plux_api_dir = Path(plux_api_dir) if plux_api_dir is not None else None
         self.plux_address = plux_address
         self.positions = self._load_positions()      # serial -> position
         self.sensors: list[_Sensor] = []
@@ -606,13 +567,13 @@ class MovesenseRecorder:
         return self._task is not None and not self._task.done()
 
     def plux_sdk_found(self) -> bool:
-        return plux_sdk_found(self.plux_api_dir)
+        extension = "plux.pyd" if sys.platform == "win32" else "plux.so"
+        return self.plux_api_dir is not None and (self.plux_api_dir / extension).is_file()
 
     def _plux_sdk_missing_message(self) -> str:
         location = f" in {self.plux_api_dir}" if self.plux_api_dir else ""
-        return (f"Compatible PLUX SDK not found{location}. Install the PLUX build for "
-                f"{sysconfig.get_platform()} and Python {platform.python_version()}, "
-                "or set PLUX_API_DIR to its folder.")
+        return (f"PLUX SDK not found{location} for "
+                f"Python {platform.python_version()} on {sysconfig.get_platform()}.")
 
     def plux_missing_message(self) -> str:
         return self._plux_sdk_missing_message()
@@ -703,8 +664,20 @@ class MovesenseRecorder:
         error = None
         data_from = None
         try:
+            if emg and sys.platform == "darwin":
+                await self._set_check(False)
+                t0_wall, t0_mono = time.time(), time.monotonic()
             if emg:
                 emg.start(info["emg_file"], t0_mono, t0_wall)
+                if sys.platform == "darwin":
+                    self.message = "Waiting for EMG data before starting IMUs..."
+                    while not emg.first_frame.is_set():
+                        if emg.task.done():
+                            emg.task.result()
+                            raise RecorderError("emg_failed", "PLUX EMG stream ended before sending data")
+                        if time.monotonic() - t0_mono > STARTUP_TIMEOUT_S:
+                            raise RecorderError("emg_failed", "No PLUX EMG data after startup")
+                        await asyncio.sleep(0.1)
             for s in sensors:
                 await asyncio.wait_for(s.start(info["imu_files"][s.position], info["imu_rate_hz"],
                                                t0_mono, t0_wall), timeout=10)
