@@ -3,6 +3,7 @@ movesense_app.py  -  window for testing the recorder in the lab
 ---------------------------------------------------------------
 Install Bleak with your Python interpreter (-m pip install bleak).
 Run with python3 movesense_app.py on macOS or py movesense_app.py on Windows.
+On Windows, the app automatically uses Python 3.13 via the Python launcher.
 All sensor and recording logic lives in movesense_recorder.py; this file is
 only the window (buttons, position check, status).
 
@@ -24,6 +25,18 @@ The first Start creates data/sessions/<Username>_<YYYY-MM-DD>_<HHMM>/; every
 step after that goes into the same session until the Username changes or
 "New session" is clicked. (The demo app uses backend.py instead.)
 """
+
+import sys
+
+if __name__ == "__main__" and sys.platform == "win32" and sys.version_info[:2] != (3, 13):
+    import subprocess
+    from pathlib import Path
+
+    try:
+        result = subprocess.run(["py", "-3.13", str(Path(__file__).resolve()), *sys.argv[1:]])
+    except FileNotFoundError:
+        sys.exit("Install 64-bit Python 3.13 and the Windows Python launcher (py) to run Movesense.")
+    raise SystemExit(result.returncode)
 
 import threading
 import time
