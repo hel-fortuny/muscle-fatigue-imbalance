@@ -1,16 +1,23 @@
 """
 movesense_app.py  -  window for testing the recorder in the lab
 ---------------------------------------------------------------
-Run:   py movesense_app.py
+Install Bleak with your Python interpreter (-m pip install bleak).
+Run with python3 movesense_app.py on macOS or py movesense_app.py on Windows.
 All sensor and recording logic lives in movesense_recorder.py; this file is
 only the window (buttons, position check, status).
+
+Optional EMG setup: keep PLUX-API-Python3 next to the muscle-fatigue-imbalance
+folder, or place individual SDK builds under plux_sdk inside this project.
+The recorder selects the build for the running Python. For Python 3.10, it
+looks for M1_310 (Apple Silicon), MacOS/Intel310 (Intel Mac), or Win64_310
+(64-bit x86 Windows). PLUX_API_DIR can point directly to a build directory.
 
 1. Wake all sensors, close the phone app, turn laptop Bluetooth on
 2. Click "Connect sensors" (click again if not all 4 were found)
 3. Tick "Check positions": shake one sensor at a time, watch which row moves,
    and choose its position. Positions are remembered in sensor_positions.json.
 4. Fill in participant and exercise, choose the IMU rate, tick EMG if the
-   PLUX hub is used (EMG works only on the Mac)
+   PLUX hub is used and the matching SDK is installed
 5. ▶ Start -> wait for "Ready to lift"      ■ Stop -> files saved
 
 Each recording goes to data/sessions/<participant>_<exercise>_<date_time>/
@@ -72,7 +79,7 @@ class App:
         self.rate.set(DEFAULT_IMU_RATE)
         self.rate.grid(row=2, column=1, sticky="w", padx=6, pady=2)
         self.emg_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(form, text="Record EMG (PLUX hub, Mac only)",
+        ttk.Checkbutton(form, text="Record EMG (PLUX hub)",
                         variable=self.emg_var).grid(row=3, column=0, columnspan=2, pady=2)
 
         btns = tk.Frame(root)
