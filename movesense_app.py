@@ -13,7 +13,8 @@ only the window (buttons, position check, status).
    PLUX hub is used (EMG works only on the Mac)
 5. ▶ Start -> wait for "Ready to lift"      ■ Stop -> files saved
 
-Each recording goes to data/sessions/<date_time>_<participant>_<exercise>/
+Each recording goes to data/sessions/<participant>_<exercise>_<date_time>/
+(the demo app uses backend.py instead, which records the 14 baseline steps)
 """
 
 import threading
@@ -21,8 +22,8 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
-from movesense_recorder import (DEFAULT_IMU_RATE, IMU_RATES, POSITIONS,
-                                MovesenseRecorder, RecorderError)
+from movesense_recorder import (DEFAULT_IMU_RATE, IMU_RATES, POSITIONS, MovesenseRecorder,
+                                RecorderError, new_session_folder, write_json)
 
 LABELS = {"": "— choose —", "right_wrist": "Right wrist", "right_arm": "Right arm",
           "left_wrist": "Left wrist", "left_arm": "Left arm"}
@@ -35,6 +36,7 @@ class App:
         self.rec = MovesenseRecorder()
         self.busy = False           # a button action is running in the background
         self.note = ""              # last error from a button action
+        self.folder = None          # folder of the current / last recording
         root.title("Movesense Recorder")
         root.geometry("680x600")
         root.resizable(False, False)
@@ -121,12 +123,20 @@ class App:
 
     def start(self):
         self.check_var.set(False)
-        self.background(self.rec.start, participant=self.participant.get(),
-                        exercise=self.exercise.get(), imu_rate=int(self.rate.get()),
-                        emg=self.emg_var.get())
+        participant, exercise = self.participant.get(), self.exercise.get()
+        rate, emg = int(self.rate.get()), self.emg_var.get()
+
+        def run():
+            folder = new_session_folder(participant, exercise)
+            self.folder = folder
+            self.rec.start(folder, imu_rate=rate, emg=emg)
+        self.background(run)
 
     def stop(self):
-        self.background(self.rec.stop)
+        def run():
+            info = self.rec.stop()
+            write_json(self.folder / "recording.json", info)
+        self.background(run)
 
     # Sensor table
     def build_rows(self, imus):
@@ -192,8 +202,8 @@ class App:
             self.timer.config(text=f"Time {s // 60:02d}:{s % 60:02d}{emg}")
         elif not running:
             self.timer.config(text="")
-        last = st["last_session_id"]
-        self.info.config(text=f"Last session: data/sessions/{last}" if last and not running else "")
+        last = self.folder.name if self.folder else None
+        self.info.config(text=f"Last recording: data/sessions/{last}" if last and not running else "")
         self.root.after(200, self.refresh)
 
     def close(self):

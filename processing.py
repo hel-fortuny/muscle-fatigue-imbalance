@@ -1,56 +1,48 @@
 """
-processing.py  -  PLACEHOLDER for the processing team
------------------------------------------------------
-The backend calls process_session(session_dir) after every Stop and sends the
-returned dictionary to the frontend (GET /api/sessions/<id>/results).
+processing.py  -  PLACEHOLDER for Rafa + Lucas ("process_session(folder) writing results.json")
+-----------------------------------------------------------------------------------------------
+The backend calls process_session(folder) when the user presses "Analyse"
+(POST /api/analyse). It must write results.json (and the figures) into the
+session folder. The analysis page reads results.json.
 
-This version only reads the session's length and returns EXAMPLE numbers in the
-agreed shape, so the backend and the frontend can be built and tested now.
-The processing team replaces the body of process_session() with the real
-calculations (reps from the IMUs, fatigue and imbalance from the EMG).
+This version writes EXAMPLE numbers in the shape from the Demo Plan, so the
+backend and the app can be tested now. Replace the body with the real
+processing (MVC per arm, %MVC, median frequency, asymmetry per rep, rep
+detection, speed loss). Keep the function name and argument, and the
+results.json shape (or tell Nora when it changes). Raise an exception if the
+session cannot be processed; the backend turns it into a 500 error.
 
-Keep:
-  * the function name and its argument (the session folder)
-  * the shape of the returned dictionary (see the endpoints doc, #8),
-    or update the doc and tell the frontend when it changes
-  * raise an exception if the session cannot be processed; the backend turns
-    it into a 500 'processing_failed' error with your message
-
-Session folder contents:
-  <position>_imu.csv   session_ms, datetime, acc_x..z (m/s2), gyro_x..z (deg/s), magn_x..z (uT)
-  emg.csv              session_ms, sample_seq, emg_right_raw, emg_left_raw   (1000 Hz, if recorded)
-  session.json         participant, exercise, imu_rate_hz, sensors {position: serial}, ...
+Session folder:
+  session.json                 user_id, date, weights, answers, step list, and per step:
+                               "recordings": {step: {"files": {...}, "duration_s", "weight_kg", ...}}
+  <step>_<position>_imu.csv    time_pc, time_ms, acc_x..z, gyro_x..z, magn_x..z
+  <step>_emg.csv               time_pc, time_ms, sample_seq, emg_right_mV, emg_left_mV, raw values
 """
 
-import csv
 import json
 from pathlib import Path
 
 
-def process_session(session_dir) -> dict:
-    session_dir = Path(session_dir)
-    info = json.loads((session_dir / "session.json").read_text(encoding="utf-8"))
-
-    duration_s = 0.0
-    for imu_file in session_dir.glob("*_imu.csv"):
-        with open(imu_file, newline="", encoding="utf-8") as f:
-            rows = csv.DictReader(f)
-            last = None
-            for last in rows:
-                pass
-            if last:
-                duration_s = max(duration_s, float(last["session_ms"]) / 1000)
+def process_session(folder) -> dict:
+    folder = Path(folder)
+    session = json.loads((folder / "session.json").read_text(encoding="utf-8"))
+    weights = session.get("weights", {})
 
     # ---- EXAMPLE VALUES - replace with the real processing -------------------
-    return {
-        "session_id": info["session_id"],
-        "placeholder": True,               # remove when the real processing is in
-        "duration_s": round(duration_s, 1),
-        "reps": {"left": 15, "right": 15},
-        "fatigue": {
-            "left": {"fatigue_index": 62, "emg_median_freq_change_percent": -14.2},
-            "right": {"fatigue_index": 48, "emg_median_freq_change_percent": -9.8},
-        },
-        "imbalance": {"emg_rms_percent": 12.5, "range_of_motion_percent": 6.1,
-                      "weaker_side": "left"},
+    results = {
+        "session_id": session["session_id"],
+        "placeholder": True,                    # remove when the real processing is in
+        "mvc_mV": {"left": 0.40, "right": 0.69},
+        "sets": [
+            {"step": "failure_set_1", "weight_kg": weights.get("failure_set_1", 4), "reps": 7,
+             "speed_loss_pct": 38,
+             "mdf_drop_pct": {"left": 26, "right": 24},
+             "asymmetry_pct_per_rep": [-8, 4, -10, -15, -18, -44, -67],
+             "fatigue_from_rep": 5},
+        ],
+        "summary": {"asymmetry_level": "watch", "weaker_side": "left"},
+        "takeaways": ["Your left arm tired faster than your right in the last 3 reps."],
+        "figures": [],                          # e.g. ["fig_fatigue.png", "fig_asymmetry.png"]
     }
+    (folder / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    return results
