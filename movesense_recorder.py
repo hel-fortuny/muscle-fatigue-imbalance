@@ -11,10 +11,12 @@ creates one MovesenseRecorder and calls its methods:
     rec.set_position("213330002558", "right_arm")
     session_id = rec.start(participant="P01", exercise="biceps_curls",
                            imu_rate=104, emg=True)
+                           
     rec.status()                                # poll: state, timer, samples
     session_dir = rec.stop()                    # files closed, folder ready
     rec.close()
 
+    
 Every method is blocking and safe to call from any thread. Problems are raised
 as RecorderError(code, message); the codes match the endpoints table.
 
