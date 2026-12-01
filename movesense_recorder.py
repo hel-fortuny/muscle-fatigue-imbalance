@@ -664,13 +664,13 @@ class MovesenseRecorder:
         error = None
         data_from = None
         try:
-            if emg and sys.platform == "darwin":
+            if emg and sys.platform in ("darwin", "win32"):
                 await self._set_check(False)
                 t0_wall, t0_mono = time.time(), time.monotonic()
             if emg:
                 emg.start(info["emg_file"], t0_mono, t0_wall)
-                if sys.platform == "darwin":
-                    self.message = "Waiting for EMG data before starting IMUs..."
+                if sys.platform in ("darwin", "win32"):
+                    self.message = "Waiting for EMG data before starting data collection..."
                     while not emg.first_frame.is_set():
                         if emg.task.done():
                             emg.task.result()
