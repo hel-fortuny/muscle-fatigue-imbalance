@@ -1,24 +1,25 @@
 """
-movesense_app.py  -  window for testing the recorder in the lab
----------------------------------------------------------------
-Install Bleak with your Python interpreter (-m pip install bleak).
-Run with python3 movesense_app.py on macOS or py movesense_app.py on Windows.
-All sensor and recording logic lives in movesense_recorder.py; this file is
-only the window (buttons, position check, status).
+movesense_app.py  -  window for recording sessions in the lab
+-------------------------------------------------------------
+Run:   py -3.13 movesense_app.py      (Mac: .venv/bin/python movesense_app.py)
+All sensor and recording logic lives in movesense_recorder.py; files and
+session.json follow RECORDING_CONVENTION.md (shared code in convention.py and
+step_recording.py), so the processing can read sessions recorded here too.
 
 Optional EMG setup: keep PLUX-API-Python3 next to the muscle-fatigue-imbalance
 folder, or place individual SDK builds under plux_sdk inside this project.
-The recorder selects the build for the running Python. For Python 3.10, it
-looks for M1_310 (Apple Silicon), MacOS/Intel310 (Intel Mac), or Win64_310
-(64-bit x86 Windows). PLUX_API_DIR can point directly to a build directory.
+The recorder selects the build for the running Python (e.g. Win64_313 for
+Python 3.13 on Windows, M1_310 for Python 3.10 on Apple Silicon).
+PLUX_API_DIR can point directly to a build directory.
 
 1. Wake all sensors, close the phone app, turn laptop Bluetooth on
 2. Click "Connect sensors" (click again if not all 4 were found)
 3. Tick "Check positions": shake one sensor at a time, watch which row moves,
    and choose its position. Positions are remembered in sensor_positions.json.
-4. Fill in participant and exercise, choose the IMU rate, tick EMG if the
-   PLUX hub is used and the matching SDK is installed
-5. ▶ Start -> wait for "Ready to lift"      ■ Stop -> files saved
+4. Type the Username (letters, digits, '-'), pick the step, tick EMG if the
+   PLUX hub is connected
+5. ▶ Start -> wait for "Ready to lift"      ■ Stop -> files saved, quality shown,
+   the next step is selected. Start the same step again to redo it.
 
 The first Start creates data/sessions/<Username>_<YYYY-MM-DD>_<HHMM>/; every
 step after that goes into the same session until the Username changes or

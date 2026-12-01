@@ -536,14 +536,7 @@ class MovesenseRecorder:
             raise RecorderError("positions_missing", "Choose a position for sensor " + ", ".join(missing))
         if len({s.position for s in usable}) != len(usable):
             raise RecorderError("positions_missing", "Two sensors have the same position")
-        if emg and not self.plux_sdk_found():
-            raise RecorderError("emg_failed", self._plux_sdk_missing_message())
-        folder = Path(folder)
-        folder.mkdir(parents=True, exist_ok=True)
-        prefix = f"{safe_name(step)}_" if step else ""
-        files = {"imu": {s.position: f"{prefix}{s.position}_imu.csv" for s in usable}}
-        if emg:
-            files["emg"] = f"{prefix}emg.csv"
+        return [s.position for s in usable]
 
     def start(self, files: dict, imu_rate: int = DEFAULT_IMU_RATE, step: str = None) -> None:
         """Start recording into the given files:
@@ -561,7 +554,7 @@ class MovesenseRecorder:
                                 f"Files given for {sorted(imu_files)} but connected IMUs are {sorted(positions)}")
         emg_file = Path(files["emg"]) if files.get("emg") else None
         if emg_file and not self.plux_sdk_found():
-            raise RecorderError("emg_failed", self.plux_missing_message())
+            raise RecorderError("emg_failed", self._plux_sdk_missing_message())
         for f in [emg_file, *imu_files.values()]:
             if f:
                 f.parent.mkdir(parents=True, exist_ok=True)
@@ -621,10 +614,7 @@ class MovesenseRecorder:
                 "or set PLUX_API_DIR to its folder.")
 
     def plux_missing_message(self) -> str:
-        python = f"{sys.version_info.major}.{sys.version_info.minor}"
-        return (f"PLUX SDK for this computer not found ({self.plux_api_dir.name}, Python {python}). "
-                "PLUX has builds for Windows + Python 3.10 or 3.13 (Win64_310, Win64_313) "
-                "and Mac + Python 3.10 (M1_310) in plux_sdk/.")
+        return self._plux_sdk_missing_message()
 
     # ---- internals ---------------------------------------------------------
     def _run(self, coro, timeout=None, wait=True):
