@@ -1,33 +1,29 @@
 """
-movesense_recorder.py  -  headless recorder for 4 Movesense IMUs + PLUX EMG
----------------------------------------------------------------------------
-No window. Other code (the tkinter app, the Flask backend, a test script)
-creates one MovesenseRecorder and calls its methods:
+movesense_recorder.py  -  headless recorder for the Movesense IMUs + PLUX EMG
+-----------------------------------------------------------------------------
+No window. The Flask backend (and movesense_app.py / test_recorder.py) create
+one MovesenseRecorder and record one step at a time into a session folder:
 
     from movesense_recorder import MovesenseRecorder, RecorderError
 
     rec = MovesenseRecorder()
-    rec.connect()                               # scan + connect up to 4 IMUs
-    rec.set_position("213330002558", "right_arm")
-    session_id = rec.start(participant="P01", exercise="biceps_curls",
-                           imu_rate=104, emg=True)
-                           
-    rec.status()                                # poll: state, timer, samples
-    session_dir = rec.stop()                    # files closed, folder ready
+    rec.connect()                                   # scan + connect up to 4 IMUs
+    rec.check_emg()                                 # {"connected": True/False, ...}
+    rec.start(folder, step="mvc_right_1", imu_rate=104, emg=True)
+    rec.status()                                    # poll: state, timer, samples
+    info = rec.stop()                               # files closed, info about the recording
     rec.close()
 
-    
+Files written for one step (Demo Plan: "Files and results"):
+    <step>_<position>_imu.csv   time_pc, time_ms, acc_x..z (m/s2), gyro_x..z (deg/s), magn_x..z (uT)
+    <step>_emg.csv              time_pc, time_ms, sample_seq, emg_right_mV, emg_left_mV,
+                                emg_right_raw, emg_left_raw
+  time_pc = laptop time (Unix seconds), time_ms = ms since this step's Start,
+  both on the laptop clock, so IMU and EMG line up without a tap.
+  EMG channels: CH1 = right, CH5 = left (as in EMG_IMU_combo.py).
+
 Every method is blocking and safe to call from any thread. Problems are raised
-as RecorderError(code, message); the codes match the endpoints table.
-
-Each recording goes into its own folder:
-    data/sessions/<YYYY-MM-DD_HHMMSS>_<participant>_<exercise>/
-        right_wrist_imu.csv  right_arm_imu.csv  left_wrist_imu.csv  left_arm_imu.csv
-        emg.csv              (only when emg=True)
-        session.json         (participant, rates, serial -> position, samples)
-
-All files share `session_ms` = milliseconds since Start on the laptop clock,
-so IMU and EMG can be aligned. Heart rate is not recorded (sensors on arms).
+as RecorderError(code, message). Heart rate is not recorded (sensors on arms).
 
 Needs: pip install bleak.  IMU firmware: gatt_sensordata_app 2.3.x.
 EMG: PLUX SDK in plux_sdk/<platform folder> (the bundled one is macOS only).
@@ -37,7 +33,6 @@ import asyncio
 import csv
 import json
 import math
-import os
 import struct
 import sys
 import threading
@@ -65,6 +60,7 @@ PLUX_ADDRESS = "BTH00:07:80:4B:3C:23"
 EMG_RATE_HZ = 1000
 EMG_RESOLUTION_BITS = 16
 EMG_CHANNEL_MASK = 0x11                         # CH1 (right) + CH5 (left)
+EMG_CHANNELS = {"right": "CH1", "left": "CH5"}
 
 # --- Movesense GATT SensorData Protocol (GSP) ----------------------------------
 GSP_WRITE_UUID = "34800001-7185-4d5d-b431-630e7050e8f0"
@@ -76,7 +72,7 @@ CHECK_RATE = 13                 # low rate used only for the position check
 
 
 class RecorderError(Exception):
-    """A problem the caller can show to the user. `code` matches the endpoints table."""
+    """A problem the caller can show to the user."""
 
     def __init__(self, code: str, message: str):
         super().__init__(message)
@@ -92,6 +88,24 @@ def fmt_dt(t: float) -> str:
 
 def safe_name(text: str) -> str:
     return "".join(c for c in (text or "").strip().replace(" ", "_") if c.isalnum() or c in "-_")
+
+
+def adc_to_mv(value: int) -> float:
+    """biosignalsplux EMG sensor: raw ADC value -> mV (from EMG_IMU_combo.py)."""
+    return ((value / (2 ** EMG_RESOLUTION_BITS)) - 0.5) * 3.0
+
+
+def write_json(path: Path, data: dict):
+    Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def new_session_folder(*parts: str, sessions_dir=SESSIONS_DIR) -> Path:
+    """data/sessions/<parts>_<YYYY-MM-DD_HHMM>/ (used by the window and test script)."""
+    label = "_".join(p for p in (safe_name(x) for x in parts) if p)
+    stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    folder = Path(sessions_dir) / (f"{label}_{stamp}" if label else stamp)
+    folder.mkdir(parents=True, exist_ok=False)
+    return folder
 
 
 def decode_imu9(payload: bytes):
@@ -174,18 +188,19 @@ class _Sensor:
         return round(self.motion, 1) if time.time() - self.motion_time < 0.6 else 0.0
 
     # Recording
-    async def start(self, path: Path, rate: int, session_start: float, session_wall: float):
+    async def start(self, path: Path, rate: int, t0_mono: float, t0_wall: float):
         await self.stop_check()
         with self.lock:
             self.file = open(path, "w", newline="")
             self.writer = csv.writer(self.file)
-            self.writer.writerow(["session_ms", "datetime",
+            self.writer.writerow(["time_pc", "time_ms",
                                   "acc_x", "acc_y", "acc_z",
                                   "gyro_x", "gyro_y", "gyro_z",
                                   "magn_x", "magn_y", "magn_z"])
+            self.path = path
             self.rate = rate
             self.samples = 0
-            self.session_start, self.session_wall = session_start, session_wall
+            self.t0_mono, self.t0_wall = t0_mono, t0_wall
             self.t0_sensor = None
             self.offset_ms = 0.0
             self.pending.clear()
@@ -255,14 +270,13 @@ class _Sensor:
             ts, acc, gyro, magn = decode_imu9(payload)
         except struct.error:
             return
-        if self.t0_sensor is None:      # first packet: put the sensor clock on the session timeline
+        if self.t0_sensor is None:      # first packet: put the sensor clock on the laptop timeline
             self.t0_sensor = ts
-            self.offset_ms = (received - self.session_start) * 1000
+            self.offset_ms = (received - self.t0_mono) * 1000
         dt = 1000.0 / self.rate
         for i in range(len(acc)):
-            session_ms = self.offset_ms + (ts + i * dt - self.t0_sensor)
-            self.writer.writerow([f"{session_ms:.1f}",
-                                  fmt_dt(self.session_wall + session_ms / 1000),
+            time_ms = self.offset_ms + (ts + i * dt - self.t0_sensor)
+            self.writer.writerow([f"{self.t0_wall + time_ms / 1000:.4f}", f"{time_ms:.1f}",
                                   *(f"{v:.4f}" for v in acc[i]),
                                   *(f"{v:.4f}" for v in gyro[i]),
                                   *(f"{v:.4f}" for v in magn[i])])
@@ -270,6 +284,14 @@ class _Sensor:
 
 
 # --- PLUX EMG hub (acquisition code from EMG_IMU_combo.py) ----------------------
+def _import_plux(api_dir: Path):
+    api_path = str(api_dir)
+    if api_path not in sys.path:
+        sys.path.insert(0, api_path)
+    import plux
+    return plux
+
+
 class _PluxRecorder:
     """Record CH1 (right) and CH5 (left) from the biosignalsplux hub.
 
@@ -285,43 +307,42 @@ class _PluxRecorder:
         self.first_frame = threading.Event()
         self.stop_requested = threading.Event()
 
-    def start(self, path: Path, session_start: float):
+    def start(self, path: Path, t0_mono: float, t0_wall: float):
         finished = Future()
-        threading.Thread(target=self._record, args=(path, session_start, finished),
+        threading.Thread(target=self._record, args=(path, t0_mono, t0_wall, finished),
                          name="plux-emg", daemon=True).start()
         self.task = asyncio.wrap_future(finished)
 
-    def _record(self, path, session_start, finished):
+    def _record(self, path, t0_mono, t0_wall, finished):
         try:
-            api_path = str(self.api_dir)
-            if api_path not in sys.path:
-                sys.path.insert(0, api_path)
-            import plux
-
+            plux = _import_plux(self.api_dir)
             recorder = self
-            first_seq = first_session_ms = previous_seq = frame_error = None
+            first_seq = first_ms = previous_seq = frame_error = None
 
             with open(path, "w", newline="", encoding="utf-8") as output:
                 rows = csv.writer(output)
-                rows.writerow(["session_ms", "sample_seq", "emg_right_raw", "emg_left_raw"])
+                rows.writerow(["time_pc", "time_ms", "sample_seq", "emg_right_mV", "emg_left_mV",
+                               "emg_right_raw", "emg_left_raw"])
 
                 class Device(plux.SignalsDev):
                     def __init__(self, address):
                         plux.MemoryDev.__init__(address)
 
                     def onRawFrame(self, nSeq, data):
-                        nonlocal first_seq, first_session_ms, previous_seq, frame_error
+                        nonlocal first_seq, first_ms, previous_seq, frame_error
                         if recorder.stop_requested.is_set():
                             return True
                         try:
-                            ch1, ch5 = data
+                            ch1, ch5 = data                     # CH1 = right, CH5 = left
                             if previous_seq is not None and nSeq <= previous_seq:
                                 raise RuntimeError("PLUX sample sequence reset or rolled over")
                             if first_seq is None:
                                 first_seq = nSeq
-                                first_session_ms = (time.monotonic() - session_start) * 1000
-                            elapsed_ms = (nSeq - first_seq) * 1000 / EMG_RATE_HZ
-                            rows.writerow([f"{first_session_ms + elapsed_ms:.3f}", nSeq, ch1, ch5])
+                                first_ms = (time.monotonic() - t0_mono) * 1000
+                            time_ms = first_ms + (nSeq - first_seq) * 1000 / EMG_RATE_HZ
+                            rows.writerow([f"{t0_wall + time_ms / 1000:.4f}", f"{time_ms:.3f}", nSeq,
+                                           f"{adc_to_mv(ch1):.6f}", f"{adc_to_mv(ch5):.6f}",
+                                           ch1, ch5])
                             previous_seq = nSeq
                             recorder.samples += 1
                             recorder.first_frame.set()
@@ -359,11 +380,10 @@ class _PluxRecorder:
 
 # --- The recorder ----------------------------------------------------------------
 class MovesenseRecorder:
-    """Headless recorder: up to 4 Movesense IMUs + optional PLUX EMG."""
+    """Headless recorder: up to 4 Movesense IMUs + optional PLUX EMG, one step at a time."""
 
-    def __init__(self, sessions_dir=SESSIONS_DIR, positions_file=POSITIONS_FILE,
-                 max_sensors=MAX_SENSORS, plux_api_dir=PLUX_API_DIR, plux_address=PLUX_ADDRESS):
-        self.sessions_dir = Path(sessions_dir)
+    def __init__(self, positions_file=POSITIONS_FILE, max_sensors=MAX_SENSORS,
+                 plux_api_dir=PLUX_API_DIR, plux_address=PLUX_ADDRESS):
         self.positions_file = Path(positions_file)
         self.max_sensors = max_sensors
         self.plux_api_dir = Path(plux_api_dir)
@@ -373,13 +393,13 @@ class MovesenseRecorder:
         self.state = "disconnected"
         self.message = "Not connected"
         self.error = None
-        self.session_id = None
-        self.session_dir = None
-        self.last_session_dir = None
+        self.step = None
+        self.folder = None
         self.start_time = None                        # when data started flowing
+        self.last_result = None                       # info of the last finished recording
+        self._result_collected = True
         self._emg = None
         self._task = None
-        self._busy = threading.Lock()
         self._loop = asyncio.new_event_loop()
         threading.Thread(target=self._loop.run_forever, name="ble-loop", daemon=True).start()
 
@@ -390,6 +410,28 @@ class MovesenseRecorder:
         self._require_idle()
         self._run(self._connect(scan_seconds), timeout=scan_seconds + 30 * self.max_sensors)
         return self.devices()
+
+    def check_emg(self, timeout: float = 15) -> dict:
+        """Try to open the PLUX hub once. Returns {"connected": bool, "message": str}."""
+        self._require_idle()
+        if not self.plux_sdk_found():
+            return {"connected": False,
+                    "message": f"PLUX SDK not found in {self.plux_api_dir} (bundled SDK is macOS only)"}
+        result = {}
+
+        def probe():
+            try:
+                plux = _import_plux(self.plux_api_dir)
+                device = plux.SignalsDev(self.plux_address)
+                device.close()
+                result.update(connected=True, message="PLUX hub connected")
+            except Exception as e:
+                result.update(connected=False, message=f"PLUX hub not reachable: {e}")
+
+        worker = threading.Thread(target=probe, daemon=True)
+        worker.start()
+        worker.join(timeout)
+        return result or {"connected": False, "message": "PLUX hub did not answer (is it switched on?)"}
 
     def disconnect(self):
         """Stop anything running and disconnect all sensors."""
@@ -407,7 +449,7 @@ class MovesenseRecorder:
             self._loop.call_soon_threadsafe(self._loop.stop)
 
     def devices(self) -> dict:
-        """IMUs with serial, position, state, movement + the EMG hub."""
+        """IMUs with serial, position, state, movement + the EMG SDK."""
         return {
             "imus": [{"serial": s.serial,
                       "position": s.position or None,
@@ -415,18 +457,16 @@ class MovesenseRecorder:
                       "usable": s.usable,
                       "movement": s.motion_level() if s.checking else None}
                      for s in self.sensors],
-            "emg": {"sdk_found": self._plux_sdk_found(), "address": self.plux_address,
-                    "channels": {"right": "CH1", "left": "CH5"}},
+            "emg": {"sdk_found": self.plux_sdk_found(), "address": self.plux_address,
+                    "channels": EMG_CHANNELS},
         }
 
     def set_position(self, serial: str, position) -> dict:
-        """Give a sensor a position ('right_wrist', 'right_arm', 'left_wrist', 'left_arm'
-        or None to clear). A sensor that had that position before loses it."""
+        """Give a sensor a position (or None to clear). A sensor that had that position loses it."""
         position = position or ""
         if position and position not in POSITIONS:
             raise RecorderError("invalid_position", f"Position must be one of {', '.join(POSITIONS)}")
-        if self.running:
-            raise RecorderError("already_recording", "Positions cannot change while recording")
+        self._require_idle()
         sensor = self._sensor(serial)
         if position:
             for other in self.sensors:
@@ -442,17 +482,16 @@ class MovesenseRecorder:
         return {"serial": serial, "position": position or None, "state": sensor.state}
 
     def check_positions(self, on: bool):
-        """Stream slow movement data so devices()['imus'][i]['movement'] shows which
-        sensor is being shaken. Turned off automatically by start()."""
+        """Stream slow movement data so devices() shows which sensor is being shaken."""
         self._require_idle()
         self._run(self._set_check(on), timeout=15)
 
-    def start(self, participant: str = "", exercise: str = "", imu_rate: int = DEFAULT_IMU_RATE,
-              emg: bool = False, require_all: bool = False, name: str = "") -> str:
-        """Start a session in a new folder. Returns the session_id right away;
+    def start(self, folder, step: str = "", imu_rate: int = DEFAULT_IMU_RATE,
+              emg: bool = False, require_all: bool = False) -> dict:
+        """Start recording one step into `folder`. Returns right away with the file names;
         poll status() until state == 'recording' ('Ready to lift')."""
         if self.running:
-            raise RecorderError("already_recording", "A session is already running")
+            raise RecorderError("already_recording", "A recording is already running")
         if imu_rate not in IMU_RATES:
             raise RecorderError("invalid_rate", f"IMU rate must be one of {IMU_RATES}")
         usable = [s for s in self.sensors if s.usable]
@@ -466,37 +505,41 @@ class MovesenseRecorder:
             raise RecorderError("positions_missing", "Choose a position for sensor " + ", ".join(missing))
         if len({s.position for s in usable}) != len(usable):
             raise RecorderError("positions_missing", "Two sensors have the same position")
-        if emg and not self._plux_sdk_found():
+        if emg and not self.plux_sdk_found():
             raise RecorderError("emg_failed", f"PLUX SDK not found in {self.plux_api_dir} "
                                               "(the bundled SDK only works on macOS)")
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        prefix = f"{safe_name(step)}_" if step else ""
+        files = {"imu": {s.position: f"{prefix}{s.position}_imu.csv" for s in usable}}
+        if emg:
+            files["emg"] = f"{prefix}emg.csv"
 
-        label = "_".join(p for p in (safe_name(participant), safe_name(exercise), safe_name(name)) if p)
-        stamp = datetime.now().strftime("%Y-%m-%d_%H%M%S")
-        self.session_id = f"{stamp}_{label}" if label else stamp
-        self.session_dir = self.sessions_dir / self.session_id
-        self.session_dir.mkdir(parents=True, exist_ok=False)
+        self.folder, self.step = folder, step or None
         self.error = None
         self.start_time = None
         self.state, self.message = "starting", "Starting..."
-        info = {"session_id": self.session_id, "dir": self.session_dir, "participant": participant,
-                "exercise": exercise, "imu_rate": imu_rate, "emg": emg, "sensors": usable}
+        info = {"step": step or None, "folder": folder, "files": files, "imu_rate_hz": imu_rate,
+                "emg": emg, "sensors": usable}
         ready = threading.Event()
-        self._task = self._run(self._session(info, ready), wait=False)
-        ready.wait(timeout=5)       # task registered and files being opened
-        return self.session_id
+        self._task = self._run(self._recording(info, ready), wait=False)
+        ready.wait(timeout=5)
+        return {"step": step or None, "files": files}
 
-    def stop(self) -> Path:
-        """Stop the running session. Returns the session folder (files closed)."""
-        task = self._task
-        if not self.running:
-            raise RecorderError("not_recording", "No session is running")
-        self.state, self.message = "stopping", "Stopping..."
-        self._loop.call_soon_threadsafe(self._session_task.cancel)
-        try:
-            task.result(timeout=20)
-        except Exception:
-            pass
-        return self.last_session_dir
+    def stop(self) -> dict:
+        """Stop the running recording (or collect one that ended by an error).
+        Returns information about it: files, duration, samples, error."""
+        if self.running:
+            self.state, self.message = "stopping", "Stopping..."
+            self._loop.call_soon_threadsafe(self._recording_task.cancel)
+            try:
+                self._task.result(timeout=20)
+            except Exception:
+                pass
+        elif self._result_collected:
+            raise RecorderError("not_recording", "No recording is running")
+        self._result_collected = True
+        return self.last_result
 
     def status(self) -> dict:
         """Live state for the screen."""
@@ -505,8 +548,7 @@ class MovesenseRecorder:
             "state": self.state,
             "message": self.message,
             "error": self.error,
-            "session_id": self.session_id if running else None,
-            "last_session_id": self.last_session_dir.name if self.last_session_dir else None,
+            "step": self.step if running else None,
             "elapsed_s": int(time.time() - self.start_time) if running and self.start_time else 0,
             "imu_samples": {s.position: s.samples for s in self.sensors if s.recording},
             "emg_samples": self._emg.samples if running and self._emg else None,
@@ -514,15 +556,18 @@ class MovesenseRecorder:
             "max_sensors": self.max_sensors,
         }
 
+    @property
+    def running(self) -> bool:
+        """True while a recording is starting, running or stopping."""
+        return self._task is not None and not self._task.done()
+
+    def plux_sdk_found(self) -> bool:
+        return any((self.plux_api_dir / f).is_file() for f in ("plux.so", "plux.pyd"))
+
     # ---- internals ---------------------------------------------------------
     def _run(self, coro, timeout=None, wait=True):
         future = asyncio.run_coroutine_threadsafe(coro, self._loop)
         return future.result(timeout) if wait else future
-
-    @property
-    def running(self) -> bool:
-        """True while a session is starting, recording or stopping."""
-        return self._task is not None and not self._task.done()
 
     def _require_idle(self):
         if self.running:
@@ -534,9 +579,6 @@ class MovesenseRecorder:
                 return s
         raise RecorderError("sensor_not_found", f"No sensor with serial {serial}")
 
-    def _plux_sdk_found(self) -> bool:
-        return any((self.plux_api_dir / f).is_file() for f in ("plux.so", "plux.pyd"))
-
     def _load_positions(self) -> dict:
         try:
             return json.loads(self.positions_file.read_text(encoding="utf-8"))
@@ -545,7 +587,7 @@ class MovesenseRecorder:
 
     def _save_positions(self):
         try:
-            self.positions_file.write_text(json.dumps(self.positions, indent=2), encoding="utf-8")
+            write_json(self.positions_file, self.positions)
         except OSError:
             pass
 
@@ -596,24 +638,22 @@ class MovesenseRecorder:
             if s.usable:
                 await (s.start_check() if on else s.stop_check())
 
-    async def _session(self, info, ready):
-        self._session_task = asyncio.current_task()
+    async def _recording(self, info, ready):
+        self._recording_task = asyncio.current_task()
+        self._result_collected = False
         ready.set()
-        sensors = info["sensors"]
-        session_dir = info["dir"]
-        started_at = time.time()
-        session_start, session_wall = time.monotonic(), started_at
+        sensors, folder, files = info["sensors"], info["folder"], info["files"]
+        t0_wall, t0_mono = time.time(), time.monotonic()
         emg = _PluxRecorder(self.plux_api_dir, self.plux_address) if info["emg"] else None
         self._emg = emg
         error = None
+        data_from = None
         try:
-            self._write_session_json(info, started_at)
             if emg:
-                emg.start(session_dir / "emg.csv", session_start)
+                emg.start(folder / files["emg"], t0_mono, t0_wall)
             for s in sensors:
-                await asyncio.wait_for(
-                    s.start(session_dir / f"{s.position}_imu.csv", info["imu_rate"],
-                            session_start, session_wall), timeout=10)
+                await asyncio.wait_for(s.start(folder / files["imu"][s.position], info["imu_rate_hz"],
+                                               t0_mono, t0_wall), timeout=10)
             self.message = "Waiting for IMU data..." + (" and EMG data..." if emg else "")
             while True:
                 lost = [s.position for s in sensors if not s.usable]
@@ -629,9 +669,9 @@ class MovesenseRecorder:
                     if emg and not emg.first_frame.is_set():
                         waiting.append("EMG")
                     if not waiting:
-                        self.start_time = time.time()
+                        self.start_time = data_from = time.time()
                         self.state, self.message = "recording", "Ready to lift"
-                    elif time.monotonic() - session_start > STARTUP_TIMEOUT_S:
+                    elif time.monotonic() - t0_mono > STARTUP_TIMEOUT_S:
                         raise RecorderError("sensor_disconnected",
                                             f"No {' or '.join(waiting)} data after {STARTUP_TIMEOUT_S} s")
                     else:
@@ -654,33 +694,28 @@ class MovesenseRecorder:
                     if isinstance(r, Exception):
                         error = RecorderError("emg_failed", str(r) or type(r).__name__)
                         break
-            self._write_session_json(info, started_at, stopped_at=time.time(), error=error)
-            self.last_session_dir = session_dir
+            stopped = time.time()
+            self.last_result = {
+                "step": info["step"],
+                "folder": str(folder),
+                "files": files,
+                "started_at": fmt_dt(t0_wall),
+                "stopped_at": fmt_dt(stopped),
+                "duration_s": round(stopped - (data_from or t0_wall), 1),
+                "imu_rate_hz": info["imu_rate_hz"],
+                "sensors": {s.position: s.serial for s in sensors},
+                "imu_samples": {s.position: s.samples for s in sensors},
+                "emg": info["emg"],
+                "emg_rate_hz": EMG_RATE_HZ if info["emg"] else None,
+                "emg_channels": EMG_CHANNELS if info["emg"] else None,
+                "emg_samples": emg.samples if emg else None,
+                "error": {"error": error.code, "message": error.message} if error else None,
+            }
             self._emg = None
             self.start_time = None
             if error:
-                self.error = {"error": error.code, "message": error.message}
+                self.error = self.last_result["error"]
                 self.state, self.message = "error", f"Stopped: {error.message}"
             else:
                 self._update_connection_state()
-                self.message = f"Saved in {session_dir.name}"
-
-    def _write_session_json(self, info, started_at, stopped_at=None, error=None):
-        sensors = info["sensors"]
-        data = {
-            "session_id": info["session_id"],
-            "participant": info["participant"],
-            "exercise": info["exercise"],
-            "started_at": fmt_dt(started_at),
-            "stopped_at": fmt_dt(stopped_at) if stopped_at else None,
-            "imu_rate_hz": info["imu_rate"],
-            "sensors": {s.position: s.serial for s in sensors},
-            "imu_samples": {s.position: s.samples for s in sensors},
-            "emg": info["emg"],
-            "emg_rate_hz": EMG_RATE_HZ if info["emg"] else None,
-            "emg_channels": {"right": "CH1", "left": "CH5"} if info["emg"] else None,
-            "emg_samples": self._emg.samples if self._emg else None,
-            "time_column": "session_ms = milliseconds since Start (laptop clock), in every file",
-            "error": {"error": error.code, "message": error.message} if error else None,
-        }
-        (info["dir"] / "session.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+                self.message = f"Saved {info['step'] or 'recording'}"
