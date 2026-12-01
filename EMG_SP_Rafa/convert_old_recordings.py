@@ -74,10 +74,15 @@ def convert(src, username, dumbbell_kg=None, root="data/sessions") -> Path:
         print(f"  {p.name:28s} -> EMG/{name}")
 
     info = {"session_id": session.name, "username": username,
-            "created": recordings[0]["start"], "exercise": "biceps_curl",
-            "dumbbell_kg": dumbbell_kg, "emg_rate_hz": int(fs), "imu_rate_hz": None,
+            "created": recordings[0]["start"], "emg_rate_hz": int(fs), "imu_rate_hz": None,
             "recordings": recordings}
     (session / "session.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+
+    set_steps = [r["step"] for r in recordings if r["step"].startswith(("SET_", "FAIL_"))]
+    exercise = {"exercise": "biceps_curl", "equipment": "dumbbell", "arms": "both",
+                "weight_kg": dumbbell_kg, "weight_is_per_hand": True,
+                "steps": {s: {"weight_kg": dumbbell_kg} for s in sorted(set_steps)}}
+    (session / "exercise.json").write_text(json.dumps(exercise, indent=2), encoding="utf-8")
     return session
 
 

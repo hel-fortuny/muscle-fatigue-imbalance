@@ -17,8 +17,8 @@ moment Start was pressed, inside the user's session folder.
 | App | Nora | Shows the steps **in order** (§4), the instructions, rest timers, the Start / Stop buttons and the quality message. Sends the step name with every Start. |
 | IMU recorder | Helena | Starts / stops the Movesense sensors, writes the IMU files (§3). |
 | EMG recorder | Marissa | Starts / stops the PLUX hub, writes the EMG file (§3), runs the quality check after Stop. |
-| Backend | Helena + Marissa | Creates the session folder, starts both recorders on Start, stops both on Stop, updates `session.json`. |
-| Processing | Rafa + Lucas | Reads the finished session folder, writes `ANALYSIS/` (§6). |
+| Backend | Helena + Marissa | Creates the session folder, starts both recorders on Start, stops both on Stop, updates `session.json` and writes `exercise.json` (§7). |
+| Processing | Rafa + Lucas | Reads the finished session folder, writes `ANALYSIS/` (§8). |
 
 ---
 
@@ -29,13 +29,14 @@ One folder per session. Inside it, one subfolder per sensor type.
 ```
 data/sessions/
 └── Lucas_2026-12-03_1405/                      ← session folder: <Username>_<YYYY-MM-DD>_<HHMM>
-    ├── session.json                            ← user, weight, step list, status of every recording
+    ├── session.json                            ← user, profile, sensors, status of every recording (§6)
+    ├── exercise.json                           ← exercise type + weight used in every step (§7)
     ├── EMG/
     │   ├── REST_2026-12-03_140712_EMG.csv
     │   ├── MVC_R1_2026-12-03_140845_EMG.csv
     │   ├── MVC_R2_2026-12-03_141003_EMG.csv
     │   ├── …
-    │   └── SET_3_2026-12-03_145530_EMG.csv
+    │   └── FAIL_3_2026-12-03_145530_EMG.csv
     ├── IMU/                                    ← 4 files per recording, one per sensor
     │   ├── REST_2026-12-03_140712_IMU_left-wrist.csv
     │   ├── REST_2026-12-03_140712_IMU_left-arm.csv
@@ -128,9 +129,9 @@ mV = `((ADC / 2**16) - 0.5) * 3`, the biosignalsplux EMG transfer function (VCC 
 
 ## 4. Step order: what the app shows
 
-Nora's app runs these steps **in this order** (Marissa's testing protocol). Each row with a step name is one
-Start → Stop and produces one EMG file plus the IMU files. Rows without a step name are timers only: nothing
-is recorded.
+Nora's app runs these steps **in this order**: **rest → MVC → normal sets → sets to failure**. Each row with
+a step name is one Start → Stop and produces one EMG file plus the 4 IMU files. Rows without a step name are
+timers only: nothing is recorded.
 
 | # | Step name | App instruction | Recording | Then |
 |---|---|---|---|---|
@@ -143,13 +144,17 @@ is recorded.
 | 6 | `MVC_L1` | Same for the **left** arm | ~8 s | 1 min rest |
 | 7 | `MVC_L2` | same | ~8 s | 1 min rest |
 | 8 | `MVC_L3` | same | ~8 s | 2 min rest |
-| 9 | — | "Choose your weight" (suggestion for beginners: 3 kg women / 6 kg men). Saved in `session.json`. | — | — |
-| 10 | `FAIL_1` | "Both arms together, one curl every ~3 seconds, until you cannot do another rep." | until failure | 2 min rest |
-| 11 | `FAIL_2` | same | until failure | 2 min rest |
-| 12 | `FAIL_3` | same | until failure | 20 min rest |
-| 13 | `SET_1` | "Same weight, both arms together, 8 reps." | ~30 s | 2 min rest |
-| 14 | `SET_2` | same | ~30 s | 2 min rest |
-| 15 | `SET_3` | same | ~30 s | done |
+| 9 | — | "Choose your weight" (suggestion for beginners: 3 kg women / 6 kg men). Saved in `exercise.json` (§7). Same weight for all sets below. | — | — |
+| 10 | `SET_1` | "Both arms together, one curl every ~3 seconds, 8 reps." | ~30 s | 2 min rest |
+| 11 | `SET_2` | same | ~30 s | 2 min rest |
+| 12 | `SET_3` | same | ~30 s | 2 min rest |
+| 13 | `FAIL_1` | "Same weight, both arms together, one curl every ~3 seconds, until you cannot do another rep." | until failure | 2 min rest |
+| 14 | `FAIL_2` | same | until failure | 2 min rest |
+| 15 | `FAIL_3` | same | until failure | done → Analyse |
+
+The normal sets come **before** the sets to failure, so they are recorded on fresh muscles. This makes them
+the cleanest measure of left–right balance. The sets to failure come last because they leave the muscle
+fatigued.
 
 **Step names are fixed.** The processing reads the step name from the file name to know what a recording
 is:
@@ -188,7 +193,7 @@ New steps (for example a light warm-up set) need a new name in this table **and*
 
  rest timer, next step …
 
- after SET_3: user presses
+ after FAIL_3: user presses
  ANALYSE ────────────────────▶ process_session(session folder) → ANALYSIS/results.json + figures
  analysis page ◀────────────── results.json
 ```
@@ -228,8 +233,6 @@ Written by the backend at the session root, updated after every Stop.
   "username": "Lucas",
   "created": "2026-12-03T14:05:12",
   "profile": {"age": 23, "height_cm": 181, "weight_kg": 76, "fitness_level": "intermediate"},
-  "exercise": "biceps_curl",
-  "dumbbell_kg": 5,
   "emg_rate_hz": 1000,
   "imu_rate_hz": 104,
   "imu_positions": {"201730001519": "left-wrist",  "233830000619": "left-arm",
@@ -252,12 +255,56 @@ Written by the backend at the session root, updated after every Stop.
 `status` is `ok`, `redo` (replaced by a later recording of the same step) or `failed` (a sensor dropped
 out).
 
+The exercise and the weight are **not** in `session.json`. They have their own file (§7).
+
 ---
 
-## 7. Processing output: `ANALYSIS/`
+## 7. `exercise.json`
 
-`process_session(<session folder>)` reads `session.json`, `EMG/` and `IMU/`, and writes **only** into
-`ANALYSIS/`:
+Says **which exercise** was done and **with which weight**, for every step. Written at the session root by
+the backend, with the values the user enters in the app.
+
+```json
+{
+  "exercise": "biceps_curl",
+  "equipment": "dumbbell",
+  "arms": "both",
+  "weight_kg": 5,
+  "weight_is_per_hand": true,
+  "steps": {
+    "SET_1":  {"weight_kg": 5},
+    "SET_2":  {"weight_kg": 5},
+    "SET_3":  {"weight_kg": 5},
+    "FAIL_1": {"weight_kg": 5},
+    "FAIL_2": {"weight_kg": 5},
+    "FAIL_3": {"weight_kg": 5}
+  }
+}
+```
+
+| Field | Meaning | Allowed values |
+|---|---|---|
+| `exercise` | the movement | `biceps_curl` (later: `shoulder_press`) |
+| `equipment` | what is lifted | `dumbbell` |
+| `arms` | which arms move | `both` (both arms together, same rhythm) |
+| `weight_kg` | the weight chosen in step 9 of §4 | number, kg |
+| `weight_is_per_hand` | `true`: one dumbbell of `weight_kg` in **each** hand | `true` / `false` |
+| `steps.<STEP>.weight_kg` | the weight actually used in that step | number, kg |
+
+Rules:
+
+1. **Created** when the user chooses the weight (step 9 of §4). Every set step gets that weight.
+2. **Updated** if the user changes the weight before a set: only that step's `weight_kg` changes. The
+   protocol uses the same weight for all sets, so normally all entries are equal.
+3. `REST` and `MVC_*` have no entry: no weight is lifted.
+4. The processing reads the weight from here, never from the file names.
+
+---
+
+## 8. Processing output: `ANALYSIS/`
+
+`process_session(<session folder>)` reads `session.json`, `exercise.json`, `EMG/` and `IMU/`, and writes
+**only** into `ANALYSIS/`:
 
 | File | Content |
 |---|---|
@@ -269,22 +316,22 @@ The app reads `ANALYSIS/results.json` and shows the figures listed in it. See
 
 ---
 
-## 8. Checklist for each part
+## 9. Checklist for each part
 
 - [ ] **App (Nora):** steps in the order of §4, exact step names, sends the step with every Start, Redo
-      repeats the same step name, Analyse after `SET_3`.
+      repeats the same step name, Analyse after `FAIL_3`. Weight screen (step 9) with an option to change
+      the weight before each set.
 - [ ] **Backend (Helena + Marissa):** session folder + `EMG/` + `IMU/` + `session.json` on session start;
-      one T0 per Start; file names from §2; `session.json` updated after every Stop.
+      one T0 per Start; file names from §2; `session.json` updated after every Stop; `exercise.json`
+      written when the weight is chosen and updated if it changes (§7).
 - [ ] **EMG recorder (Marissa):** columns `time_ms, right_mV, left_mV`.
 - [ ] **IMU recorder (Helena):** 4 files per recording (`IMU_left-wrist`, `IMU_left-arm`, `IMU_right-wrist`,
       `IMU_right-arm`), first column `time_ms`.
-- [ ] **Processing (Rafa + Lucas):** reads this structure, latest `ok` recording per step, writes
-      `ANALYSIS/`.
+- [ ] **Processing (Rafa + Lucas):** reads this structure and `exercise.json`, latest `ok` recording per
+      step, writes `ANALYSIS/`.
 
-## 9. Open questions
+## 10. Open questions
 
-- **The 20 min rest before the normal sets** makes the live demo long. Do we shorten it for the demo, or
-  record `SET_1–3` before the session is presented?
 - **Which serial goes where?** `sensor_positions.json` says `…002558` = right **arm**, but Marissa's protocol
   says `…002558` = right **wrist**. The example in §6 follows `sensor_positions.json`. One of the two must be
   corrected before recording.
@@ -292,4 +339,5 @@ The app reads `ANALYSIS/results.json` and shows the figures listed in it. See
   which orientation?
 - **Old recordings** (Lucas, 20 Nov) use OpenSignals names. Mapping: `Lucas_resting` → `REST`,
   `Lucas_MVC_R1` → `MVC_R1`, `Lucas_Reps2Fail_1` → `FAIL_1`, `Lucas_Reps_1` → `SET_1`. They can be converted
-  into this structure for testing.
+  into this structure for testing. Note: Lucas's session used the **old order** (sets to failure first, then
+  20 min rest, then normal sets), so his normal sets were recorded on muscles that had already been fatigued.
