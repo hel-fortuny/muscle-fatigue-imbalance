@@ -1,21 +1,25 @@
 """
 quality.py  -  quick signal quality check after every Stop (Marissa's task)
 ---------------------------------------------------------------------------
-The backend calls check_recording(folder, info) right after each step and
-returns the result in the POST /api/record/stop answer, so the app can show
-"OK" or "redo: ..." and offer the Redo button.
+The backend calls check_recording(info) right after each Stop and returns the
+result in the POST /api/record/stop answer, so the app can show "OK" or
+"Redo" (RECORDING_CONVENTION.md §5). The short message is also saved as
+"quality" in session.json.
 
 This is a BASIC working version so the flow can be tested now. Marissa can
-refine the checks and thresholds; keep the function name, the arguments and
+refine the checks and thresholds; keep the function name, the argument and
 the shape of the returned dictionary:
 
     {"status": "OK" | "redo",
-     "message": "OK" | "redo: check electrodes" | ...,   # short text for the app
+     "message": "OK" | "redo: check electrodes" | ...,   # short text for the app / session.json
      "issues": ["EMG left: no signal", ...]}             # details
+
+`info` is what MovesenseRecorder.stop() returns: file paths in info["files"]
+({"emg": path or None, "imu": {position: path}}), duration_s, imu_rate_hz, error.
 
 Checks (must finish within ~2 s):
   * the recorder reported no error (sensor disconnected, EMG stopped)
-  * every IMU file has enough samples and no gaps longer than 100 ms
+  * every IMU file exists, has enough samples and no gaps longer than 100 ms
   * EMG: enough samples, signal present, no clipping, 50 Hz mains share not dominant
 """
 
@@ -25,18 +29,19 @@ from pathlib import Path
 
 IMU_MIN_FRACTION = 0.8          # at least 80 % of the expected samples
 IMU_MAX_GAP_MS = 100
+MAX_LATE_START_S = 5            # data must start within 5 s of Start
+EMG_RATE_HZ = 1000
 EMG_MIN_FRACTION = 0.9
 EMG_FLAT_STD_MV = 0.002         # below this the channel carries no signal
-EMG_CLIP_FRACTION = 0.005       # more than 0.5 % of samples at the ADC limits
+EMG_CLIP_MV = 1.49              # sensor range is about +-1.5 mV (as in emg_pipeline.py)
+EMG_CLIP_FRACTION = 0.005       # more than 0.5 % of samples at the limits
 EMG_MAINS_SHARE = 0.5           # 50 Hz component > 50 % of the signal power
-ADC_MAX = 2 ** 16 - 1
 
 
 def _columns(path: Path, names):
     with open(path, newline="", encoding="utf-8") as f:
-        rows = csv.DictReader(f)
         out = {n: [] for n in names}
-        for r in rows:
+        for r in csv.DictReader(f):
             for n in names:
                 out[n].append(float(r[n]))
     return out
@@ -66,45 +71,53 @@ def _mains_share(values, fs=1000.0, f0=50.0):
     return (amplitude ** 2 / 2) / variance if variance > 0 else 0.0
 
 
-def check_recording(folder, info: dict) -> dict:
-    folder = Path(folder)
+def check_recording(info: dict) -> dict:
     issues, electrode_problem = [], False
 
     if info.get("error"):
         issues.append(info["error"]["message"])
 
-    duration = max(info.get("duration_s") or 0, 0.1)
     for position, name in info["files"]["imu"].items():
-        path = folder / name
+        path = Path(name)
         if not path.is_file():
             issues.append(f"IMU {position}: file missing")
             continue
         t = _columns(path, ["time_ms"])["time_ms"]
-        expected = duration * info["imu_rate_hz"]
+        if len(t) < 2:
+            issues.append(f"IMU {position}: no data")
+            continue
+        expected = (t[-1] - t[0]) / 1000 * info["imu_rate_hz"]
         if len(t) < IMU_MIN_FRACTION * expected:
             issues.append(f"IMU {position}: only {len(t)} of ~{int(expected)} samples")
+        if t[0] > MAX_LATE_START_S * 1000:
+            issues.append(f"IMU {position}: data started {t[0] / 1000:.1f} s after Start")
         gaps = [b - a for a, b in zip(t, t[1:])]
         if gaps and max(gaps) > IMU_MAX_GAP_MS:
             issues.append(f"IMU {position}: data gap of {max(gaps):.0f} ms")
 
-    if info.get("emg"):
-        path = folder / info["files"]["emg"]
+    if info["files"].get("emg"):
+        path = Path(info["files"]["emg"])
         if not path.is_file():
             issues.append("EMG: file missing")
         else:
-            emg = _columns(path, ["emg_right_mV", "emg_left_mV", "emg_right_raw", "emg_left_raw"])
-            n = len(emg["emg_right_mV"])
-            if n < EMG_MIN_FRACTION * duration * info.get("emg_rate_hz", 1000):
-                issues.append(f"EMG: only {n} samples")
+            emg = _columns(path, ["time_ms", "right_mV", "left_mV"])
+            t, n = emg["time_ms"], len(emg["time_ms"])
+            if n < 2:
+                issues.append("EMG: no data")
+            else:
+                if n < EMG_MIN_FRACTION * (t[-1] - t[0]) / 1000 * EMG_RATE_HZ:
+                    issues.append(f"EMG: only {n} samples")
+                if t[0] > MAX_LATE_START_S * 1000:
+                    issues.append(f"EMG: data started {t[0] / 1000:.1f} s after Start")
             for side in ("right", "left"):
-                mv, raw = emg[f"emg_{side}_mV"], emg[f"emg_{side}_raw"]
+                mv = emg[f"{side}_mV"]
                 if not mv:
                     continue
                 if _std(mv) < EMG_FLAT_STD_MV:
                     issues.append(f"EMG {side}: no signal")
                     electrode_problem = True
                     continue
-                clipped = sum(1 for v in raw if v <= 0 or v >= ADC_MAX) / len(raw)
+                clipped = sum(1 for v in mv if abs(v) >= EMG_CLIP_MV) / len(mv)
                 if clipped > EMG_CLIP_FRACTION:
                     issues.append(f"EMG {side}: clipping ({clipped:.1%} of samples)")
                     electrode_problem = True
@@ -116,7 +129,7 @@ def check_recording(folder, info: dict) -> dict:
         return {"status": "OK", "message": "OK", "issues": []}
     if electrode_problem:
         message = "redo: check electrodes"
-    elif any(i.startswith("IMU") or "IMU" in i for i in issues):
+    elif any("IMU" in i for i in issues):
         message = "redo: check the IMU sensors"
     else:
         message = "redo: " + issues[0]

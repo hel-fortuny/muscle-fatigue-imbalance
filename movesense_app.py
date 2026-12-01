@@ -1,20 +1,23 @@
 """
-movesense_app.py  -  window for testing the recorder in the lab
----------------------------------------------------------------
-Run:   py movesense_app.py
-All sensor and recording logic lives in movesense_recorder.py; this file is
-only the window (buttons, position check, status).
+movesense_app.py  -  window for recording sessions in the lab
+-------------------------------------------------------------
+Run:   py -3.13 movesense_app.py      (Mac: .venv/bin/python movesense_app.py)
+All sensor and recording logic lives in movesense_recorder.py; files and
+session.json follow RECORDING_CONVENTION.md (shared code in convention.py and
+step_recording.py), so the processing can read sessions recorded here too.
 
 1. Wake all sensors, close the phone app, turn laptop Bluetooth on
 2. Click "Connect sensors" (click again if not all 4 were found)
 3. Tick "Check positions": shake one sensor at a time, watch which row moves,
    and choose its position. Positions are remembered in sensor_positions.json.
-4. Fill in participant and exercise, choose the IMU rate, tick EMG if the
-   PLUX hub is used (EMG works only on the Mac)
-5. ▶ Start -> wait for "Ready to lift"      ■ Stop -> files saved
+4. Type the Username (letters, digits, '-'), pick the step, tick EMG if the
+   PLUX hub is connected
+5. ▶ Start -> wait for "Ready to lift"      ■ Stop -> files saved, quality shown,
+   the next step is selected. Start the same step again to redo it.
 
-Each recording goes to data/sessions/<participant>_<exercise>_<date_time>/
-(the demo app uses backend.py instead, which records the 14 baseline steps)
+The first Start creates data/sessions/<Username>_<YYYY-MM-DD>_<HHMM>/; every
+step after that goes into the same session until the Username changes or
+"New session" is clicked. (The demo app uses backend.py instead.)
 """
 
 import threading
@@ -22,11 +25,12 @@ import time
 import tkinter as tk
 from tkinter import ttk
 
-from movesense_recorder import (DEFAULT_IMU_RATE, IMU_RATES, POSITIONS, MovesenseRecorder,
-                                RecorderError, new_session_folder, write_json)
+from convention import POSITIONS, STEPS, Session, check_username
+from movesense_recorder import DEFAULT_IMU_RATE, IMU_RATES, MovesenseRecorder, RecorderError
+from step_recording import start_step, stop_step
 
-LABELS = {"": "— choose —", "right_wrist": "Right wrist", "right_arm": "Right arm",
-          "left_wrist": "Left wrist", "left_arm": "Left arm"}
+LABELS = {"": "— choose —", "right-wrist": "Right wrist", "right-arm": "Right arm",
+          "left-wrist": "Left wrist", "left-arm": "Left arm"}
 LABEL_TO_POSITION = {v: k for k, v in LABELS.items()}
 
 
@@ -36,7 +40,9 @@ class App:
         self.rec = MovesenseRecorder()
         self.busy = False           # a button action is running in the background
         self.note = ""              # last error from a button action
-        self.folder = None          # folder of the current / last recording
+        self.session = None         # the session being recorded (convention.Session)
+        self.recording = None       # (step, t0, files) of the running recording
+        self.last = ""              # result of the last step, shown under the buttons
         root.title("Movesense Recorder")
         root.geometry("680x600")
         root.resizable(False, False)
@@ -61,18 +67,20 @@ class App:
 
         form = tk.Frame(root)
         form.pack(**pad)
-        tk.Label(form, text="Participant:").grid(row=0, column=0, sticky="e")
-        self.participant = ttk.Entry(form, width=20)
-        self.participant.grid(row=0, column=1, padx=6, pady=2)
-        tk.Label(form, text="Exercise:").grid(row=1, column=0, sticky="e")
-        self.exercise = ttk.Entry(form, width=20)
-        self.exercise.grid(row=1, column=1, padx=6, pady=2)
+        tk.Label(form, text="Username:").grid(row=0, column=0, sticky="e")
+        self.username = ttk.Entry(form, width=20)
+        self.username.grid(row=0, column=1, padx=6, pady=2)
+        ttk.Button(form, text="New session", command=self.new_session).grid(row=0, column=2, padx=4)
+        tk.Label(form, text="Step:").grid(row=1, column=0, sticky="e")
+        self.step = ttk.Combobox(form, values=STEPS, width=12, state="readonly")
+        self.step.set(STEPS[0])
+        self.step.grid(row=1, column=1, sticky="w", padx=6, pady=2)
         tk.Label(form, text="IMU rate (Hz):").grid(row=2, column=0, sticky="e")
         self.rate = ttk.Combobox(form, values=IMU_RATES, width=8, state="readonly")
         self.rate.set(DEFAULT_IMU_RATE)
         self.rate.grid(row=2, column=1, sticky="w", padx=6, pady=2)
         self.emg_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(form, text="Record EMG (PLUX hub, Mac only)",
+        ttk.Checkbutton(form, text="Record EMG (PLUX hub)",
                         variable=self.emg_var).grid(row=3, column=0, columnspan=2, pady=2)
 
         btns = tk.Frame(root)
@@ -121,21 +129,37 @@ class App:
         except RecorderError as e:
             self.note = e.message
 
+    def new_session(self):
+        self.session = None
+        self.step.set(STEPS[0])
+        self.last = "Next Start creates a new session folder"
+
     def start(self):
         self.check_var.set(False)
-        participant, exercise = self.participant.get(), self.exercise.get()
+        username, step = self.username.get().strip(), self.step.get()
         rate, emg = int(self.rate.get()), self.emg_var.get()
+        try:
+            check_username(username)
+        except ValueError as e:
+            self.note = str(e)
+            return
 
         def run():
-            folder = new_session_folder(participant, exercise)
-            self.folder = folder
-            self.rec.start(folder, imu_rate=rate, emg=emg)
+            if self.session is None or self.session.read()["username"] != username:
+                self.session = Session.create(username, imu_rate_hz=rate)
+            t0, files = start_step(self.rec, self.session, step, imu_rate=rate, emg=emg)
+            self.recording = (step, t0, files)
         self.background(run)
 
     def stop(self):
         def run():
-            info = self.rec.stop()
-            write_json(self.folder / "recording.json", info)
+            step, t0, files = self.recording
+            result = stop_step(self.rec, self.session, step, t0, files)
+            self.recording = None
+            self.last = (f"{step}: {result['status']}, {result['duration_s']} s, quality: "
+                         f"{result['quality']['message']}")
+            if result["status"] == "ok" and result["quality"]["status"] == "OK" and step != STEPS[-1]:
+                self.step.set(STEPS[STEPS.index(step) + 1])        # next step
         self.background(run)
 
     # Sensor table
@@ -175,6 +199,8 @@ class App:
                   else "#c62828" if running else "#2e7d32" if st["connected"] else "black")
         self.status.config(text=text, fg=colour)
 
+        if self.recording and not running and not self.busy:
+            self.stop()                    # recording ended by itself (sensor dropped): save its status
         idle = not running and not self.busy
         self.btn_connect.config(state="normal" if idle and st["connected"] < st["max_sensors"] else "disabled")
         self.chk_check.config(state="normal" if idle and st["connected"] else "disabled")
@@ -202,8 +228,8 @@ class App:
             self.timer.config(text=f"Time {s // 60:02d}:{s % 60:02d}{emg}")
         elif not running:
             self.timer.config(text="")
-        last = self.folder.name if self.folder else None
-        self.info.config(text=f"Last recording: data/sessions/{last}" if last and not running else "")
+        folder = f"Session: data/sessions/{self.session.session_id}" if self.session else ""
+        self.info.config(text="\n".join(t for t in (folder, "" if running else self.last) if t))
         self.root.after(200, self.refresh)
 
     def close(self):
