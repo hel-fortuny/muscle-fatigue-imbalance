@@ -461,7 +461,7 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
 
     sets = [analyse_set(r, mvc_rms) for r in sorted(
         (r for r in recs if r["kind"] in ("failure", "set")),
-        key=lambda r: (r["kind"] != "failure", r["index"]))]
+        key=lambda r: (r["kind"] == "failure", r["index"]))]      # protocol order: normal sets, then failure
     for s in sets:
         for side in ("left", "right"):
             if s["clipping_pct"][side] > 1:
@@ -480,10 +480,21 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
             quality["warnings"].append("Files in EMG/ that do not follow RECORDING_CONVENTION.md "
                                        f"and were skipped: {', '.join(sorted(misnamed))}")
 
+    # Exercise + weight per step (exercise.json, RECORDING_CONVENTION.md §7)
+    ex_file = folder / "exercise.json"
+    exercise = json.loads(ex_file.read_text(encoding="utf-8")) if ex_file.is_file() else None
+    if exercise:
+        for s in sets:
+            s["weight_kg"] = exercise.get("steps", {}).get(s["name"], {}).get("weight_kg",
+                                                                              exercise.get("weight_kg"))
+    elif is_session_folder(folder):
+        quality["warnings"].append("exercise.json is missing: exercise and weight unknown")
+
     summary = _summarise(mvc, sets, quality)
     results = {
         "session": folder.name,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "exercise": exercise,
         "recordings": [{"name": r["label"], "kind": r["kind"], "side": r["side"],
                         "duration_s": round(r["duration_s"], 1)} for r in recs],
         "mvc": mvc,
