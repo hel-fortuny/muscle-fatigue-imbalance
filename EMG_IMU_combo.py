@@ -65,6 +65,9 @@ EMG_RATE_HZ = 1000
 EMG_RESOLUTION_BITS = 16
 EMG_CHANNEL_MASK = 0x11
 
+def adc_to_mv(value):
+    return ((value / (2 ** EMG_RESOLUTION_BITS)) - 0.5) * 3.0
+
 STARTUP_TIMEOUT_S = 90
 
 def fmt_dt(t: float) -> str:
@@ -315,8 +318,8 @@ class PluxRecorder:
 
             with open(path, "w", newline="", encoding="utf-8") as output:
                 rows = csv.writer(output)
-                rows.writerow([
-                    "session_ms", "sample_seq", "emg_right_raw", "emg_left_raw"
+                rows.writerow([ "session_ms", "sample_seq", "emg_right_raw",
+                    "emg_left_raw", "emg_right_mV", "emg_left_mV"
                 ])
 
                 class Device(plux.SignalsDev):
@@ -346,6 +349,8 @@ class PluxRecorder:
                                 nSeq,
                                 ch1,
                                 ch5,
+                                f"{adc_to_mv(ch1):.6f}",
+                                f"{adc_to_mv(ch5):.6f}",
                             ])
                             previous_seq = nSeq
                             recorder.first_frame.set()
