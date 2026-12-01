@@ -33,6 +33,8 @@ import asyncio
 import csv
 import json
 import math
+import os
+import platform
 import struct
 import sys
 import threading
@@ -55,7 +57,25 @@ POSITIONS_FILE = HERE / "sensor_positions.json"
 STARTUP_TIMEOUT_S = 90          # max wait for the first samples after Start
 
 # PLUX EMG hub (from EMG_IMU_combo.py)
-PLUX_API_DIR = HERE / "plux_sdk" / "M1_310"     # folder with plux.so / plux.pyd
+def _plux_folder() -> Path:
+    """plux_sdk/<folder> for this computer, named as in PLUX's python-samples
+    (https://github.com/pluxbiosignals/python-samples): Win64_313 = Windows + Python 3.13,
+    M1_310 = Apple Silicon Mac + Python 3.10, ..."""
+    version = f"{sys.version_info.major}{sys.version_info.minor}"
+    system, machine = platform.system(), platform.machine().lower()
+    if system == "Windows":
+        names = [f"Win{platform.architecture()[0][:2]}_{version}"]
+    elif system == "Darwin":
+        names = [f"M1_{version}"] if machine == "arm64" else [f"MacOS/Intel{version}", "MacOS"]
+    else:
+        names = ["Linux64"]
+    for name in names:
+        if (HERE / "plux_sdk" / name).is_dir():
+            return HERE / "plux_sdk" / name
+    return HERE / "plux_sdk" / names[0]
+
+
+PLUX_API_DIR = _plux_folder()                   # folder with plux.so (Mac) / plux.pyd (Windows)
 PLUX_ADDRESS = "BTH00:07:80:4B:3C:23"
 EMG_RATE_HZ = 1000
 EMG_RESOLUTION_BITS = 16
@@ -288,6 +308,8 @@ def _import_plux(api_dir: Path):
     api_path = str(api_dir)
     if api_path not in sys.path:
         sys.path.insert(0, api_path)
+    if hasattr(os, "add_dll_directory"):            # Windows: plux.pyd needs the DLLs next to it
+        os.add_dll_directory(api_path)
     import plux
     return plux
 
@@ -415,8 +437,7 @@ class MovesenseRecorder:
         """Try to open the PLUX hub once. Returns {"connected": bool, "message": str}."""
         self._require_idle()
         if not self.plux_sdk_found():
-            return {"connected": False,
-                    "message": f"PLUX SDK not found in {self.plux_api_dir} (bundled SDK is macOS only)"}
+            return {"connected": False, "message": self.plux_missing_message()}
         result = {}
 
         def probe():
@@ -506,8 +527,7 @@ class MovesenseRecorder:
         if len({s.position for s in usable}) != len(usable):
             raise RecorderError("positions_missing", "Two sensors have the same position")
         if emg and not self.plux_sdk_found():
-            raise RecorderError("emg_failed", f"PLUX SDK not found in {self.plux_api_dir} "
-                                              "(the bundled SDK only works on macOS)")
+            raise RecorderError("emg_failed", self.plux_missing_message())
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
         prefix = f"{safe_name(step)}_" if step else ""
@@ -563,6 +583,12 @@ class MovesenseRecorder:
 
     def plux_sdk_found(self) -> bool:
         return any((self.plux_api_dir / f).is_file() for f in ("plux.so", "plux.pyd"))
+
+    def plux_missing_message(self) -> str:
+        python = f"{sys.version_info.major}.{sys.version_info.minor}"
+        return (f"PLUX SDK for this computer not found ({self.plux_api_dir.name}, Python {python}). "
+                "PLUX has builds for Windows + Python 3.10 or 3.13 (Win64_310, Win64_313) "
+                "and Mac + Python 3.10 (M1_310) in plux_sdk/.")
 
     # ---- internals ---------------------------------------------------------
     def _run(self, coro, timeout=None, wait=True):
