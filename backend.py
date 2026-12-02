@@ -290,6 +290,29 @@ def results(session_id):
 def health():
     return jsonify(ok=True)
 
+# Added by Nora for frontend integration and demo testing.
+# Returns existing EMG analysis results to allow testing of the
+# frontend without connecting sensors or running a new analysis.
+# Intended for development and demo purposes only.
+
+@app.get("/api/demo/results")
+def demo_results():
+    path = (
+        HERE
+        / "EMG_SP_Rafa"
+        / "output"
+        / "Lucas_Baseline_Measurement"
+        / "results.json"
+    )
+
+    if not path.is_file():
+        return jsonify(
+            error="demo_results_not_found",
+            message="Demo results file is missing"
+        ), 404
+
+    return jsonify(read_json(path))
+
 
 @app.get("/api/profile/<user_id>")
 def get_profile(user_id):
