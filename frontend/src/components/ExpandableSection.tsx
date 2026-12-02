@@ -11,20 +11,34 @@ type Props = {
     title: string;
     icon: keyof typeof Ionicons.glyphMap;
     children: ReactNode;
+    expanded?: boolean;
+    onToggle?: () => void;
 };
 
 export default function ExpandableSection({
     title,
     icon,
     children,
+    expanded: controlledExpanded,
+    onToggle,
 }: Props) {
-    const [expanded, setExpanded] = useState(false);
+    const [localExpanded, setLocalExpanded] = useState(false);
+
+    const expanded = controlledExpanded ?? localExpanded;
+
+    function handleToggle() {
+        if (onToggle) {
+            onToggle();
+        } else {
+            setLocalExpanded(previous => !previous);
+        }
+    }
 
     return (
         <View style={styles.card}>
             <Pressable
                 style={styles.header}
-                onPress={() => setExpanded(!expanded)}
+                onPress={handleToggle}
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
             >

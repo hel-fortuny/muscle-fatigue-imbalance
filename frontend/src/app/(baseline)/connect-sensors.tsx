@@ -1,4 +1,4 @@
-import { connectSensors, createSession } from '@/services/api';
+import { connectSensors, createSession, DEMO_MODE } from '@/services/api';
 import { getUser } from '@/services/userStorage';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -16,6 +16,14 @@ export default function ConnectSensorsScreen() {
     const [creatingSession, setCreatingSession] = useState(false);
 
     const allConnected = emgConnected && imuConnected;
+
+    function handleExit() {
+        if (router.canDismiss()) {
+            router.dismissAll();
+        }
+
+        router.replace('/');
+    }
 
     async function handleConnect() {
         setConnecting(true);
@@ -65,6 +73,37 @@ export default function ConnectSensorsScreen() {
 
         } catch {
             setError('Could not create session. Please try again.');
+        } finally {
+            setCreatingSession(false);
+        }
+    }
+
+    async function handleDebugAnalysis() {
+        if (!__DEV__ || !DEMO_MODE || connecting || creatingSession) {
+            return;
+        }
+
+        setCreatingSession(true);
+        setError('');
+
+        try {
+            const user = await getUser();
+
+            if (!user || !user.userId) {
+                throw new Error('No user profile found.');
+            }
+
+            const response = await createSession(user.userId);
+
+            router.push({
+                pathname: '/baseline-analysis',
+                params: {
+                    sessionId: response.session_id,
+                },
+            });
+
+        } catch {
+            setError('Could not create demo session.');
         } finally {
             setCreatingSession(false);
         }
@@ -176,10 +215,25 @@ export default function ConnectSensorsScreen() {
 
                 <Pressable
                     style={styles.backButton}
-                    onPress={() => router.back()}
+                    onPress={handleExit}
+                    disabled={creatingSession}
                 >
-                    <Text style={styles.connectText}>Back</Text>
+                    <Text style={styles.connectText}>
+                        Exit baseline
+                    </Text>
                 </Pressable>
+
+                {__DEV__ && DEMO_MODE && (
+                    <Pressable
+                        style={styles.debugButton}
+                        onPress={handleDebugAnalysis}
+                        disabled={connecting || creatingSession}
+                    >
+                        <Text style={styles.debugText}>
+                            Debug: Skip to analysis
+                        </Text>
+                    </Pressable>
+                )}
 
             </View>
         </SafeAreaView>
@@ -289,5 +343,19 @@ const styles = StyleSheet.create({
         fontSize: 14,
         textAlign: 'center',
         marginTop: 12,
+    },
+    debugButton: {
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: '#999999',
+        borderRadius: 10,
+        padding: 12,
+        alignItems: 'center',
+        marginTop: 16,
+    },
+    debugText: {
+        fontSize: 14,
+        color: '#888888',
+        fontWeight: '600',
     },
 });

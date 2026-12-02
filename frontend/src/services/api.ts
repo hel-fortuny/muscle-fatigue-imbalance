@@ -1,5 +1,5 @@
 const API_URL = 'http://localhost:5000';
-const DEMO_MODE = true;
+export const DEMO_MODE = true;
 
 export async function checkBackend(): Promise<boolean> {
     const response = await fetch(`${API_URL}/api/health`);

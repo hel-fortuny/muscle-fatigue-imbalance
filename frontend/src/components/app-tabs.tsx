@@ -18,7 +18,7 @@ export default function AppTabs() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+            <Ionicons name="home-outline" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -28,7 +28,7 @@ export default function AppTabs() {
         options={{
           title: 'Workout',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="barbell-outline" size={size} color={color} />
+            <Ionicons name="barbell-outline" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -38,7 +38,7 @@ export default function AppTabs() {
         options={{
           title: 'Progress',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="trophy-outline" size={size} color={color} />
+            <Ionicons name="trophy-outline" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -48,7 +48,7 @@ export default function AppTabs() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color} />
+            <Ionicons name="person-outline" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
