@@ -17,9 +17,9 @@ Steps
   1. load + ADC -> mV, flag clipped samples
   2. band-pass 20-450 Hz + 50 Hz notch
   3. MVC per arm  = highest 500 ms moving RMS over that arm's MVC trials
-  4. reps         = from the wrist IMUs (ANALYSIS/imu_reps.csv, see imu_reps.py), one window per arm,
-                    on the shared time_ms clock. Without IMU data: bursts in the combined
-                    left+right EMG envelope (both arms curl together)
+  4. reps         = from the IMU pipeline (IMU_SP_Lucas, run by imu_reps.py; ANALYSIS/imu_repetitions.csv),
+                    one window per arm, on the shared time_ms clock. Without IMU data: bursts in the
+                    combined left+right EMG envelope (both arms curl together)
   5. per rep      = RMS as %MVC, median frequency, FInsm5 per arm + symmetry index
                     (analyse_rep() works on one rep alone, so the same code can run live)
   6. per set      = fatigue (change from the first to the last reps), asymmetry, tempo
@@ -103,7 +103,7 @@ def load_recording(rec: dict) -> dict:
     right, left, time_ms = _load_csv(rec["path"])
     fs = float(rec["fs"])
     return {**rec, "fs": fs, "right_mV": right, "left_mV": left, "time_ms": time_ms,
-            "recording": rec["path"].name.removesuffix("_EMG.csv"),  # <STEP>_<date>_<time>, as in imu_reps.csv
+            "recording": rec["path"].name.removesuffix("_EMG.csv"),  # <STEP>_<date>_<time>, = recording_id in imu_repetitions.csv
             "duration_s": len(right) / fs,
             "clipping_pct": {"right": 100 * float(np.mean(np.abs(right) >= CLIP_MV)),
                              "left": 100 * float(np.mean(np.abs(left) >= CLIP_MV))}}
@@ -194,7 +194,7 @@ def detect_reps(right, left, fs) -> list[tuple[int, int, int]]:
 
 
 def imu_rep_windows(rec: dict, imu: dict) -> list[dict] | None:
-    """Rep windows from the IMU (imu_reps.csv), as EMG sample indices per arm.
+    """Rep windows from the IMU (imu_repetitions.csv), as EMG sample indices per arm.
 
     Each arm has its own IMU, so each arm gets its own window. Left and right reps are paired by
     time overlap (both arms curl together); a rep without a partner on the other arm is left out.
@@ -285,7 +285,7 @@ def _fatigue_level(mdf_change, rms_change):
 
 
 def analyse_set(rec: dict, mvc_rms_mv: dict, imu: dict | None = None) -> dict:
-    """One set. Reps come from the IMU (imu_reps.csv) when available, else from the EMG itself."""
+    """One set. Reps come from the IMU (imu_repetitions.csv) when available, else from the EMG itself."""
     fs = rec["fs"]
     right, left = preprocess(rec["right_mV"], fs), preprocess(rec["left_mV"], fs)
     reps = []
@@ -530,17 +530,17 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
                 quality["warnings"].append(f"{side} arm: weak signal compared to noise; check the electrodes")
         quality["rest"] = q
 
-    # IMU reps (ANALYSIS/imu_reps.csv, see imu_reps.py): made from the wrist IMUs if missing
+    # IMU pipeline (IMU_SP_Lucas, via imu_reps.py): reps, lifting phase, speed, range of motion, figures
     set_recs = sorted((r for r in recs if r["kind"] in ("failure", "set")),
                       key=lambda r: (r["kind"] == "failure", r["index"]))   # protocol order: normal, failure
-    imu = {}
+    imu, imu_analysis = {}, None
     if (folder / "IMU").is_dir():
-        from imu_reps import read_imu_reps, write_imu_reps
+        from imu_reps import run_imu_pipeline
         try:
-            path = write_imu_reps(folder, [r["recording"] for r in set_recs], out_dir)
-            imu = read_imu_reps(path) if path else {}
+            imu_analysis = run_imu_pipeline(folder, out_dir)
+            imu = imu_analysis.pop("reps")
         except Exception as e:     # never lose the EMG analysis because of the IMU
-            quality["warnings"].append(f"IMU reps not available ({e}); reps detected from the EMG instead")
+            quality["warnings"].append(f"IMU pipeline failed ({e}); reps detected from the EMG instead")
 
     sets = [analyse_set(r, mvc_rms, imu) for r in set_recs]
     emg_only = [s["name"] for s in sets if s["rep_source"] == "emg" and imu]
@@ -592,11 +592,19 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
         "takeaways": build_takeaways(summary, sets),
         "app": {"session_id": folder.name, **app_summary(summary, sets)},
         "figures": [],
+        "imu_analysis": imu_analysis,   # Lucas's IMU pipeline: its figures, warnings and files in ANALYSIS/
     }
+    main_rec = next((r for r in set_recs if r["kind"] == "failure"), None)   # first failure set
     if make_figures:
         from emg_figures import make_all
-        main_rec = next((r for r in set_recs if r["kind"] == "failure"), None)   # first failure set
         results["figures"] = make_all(results, main_rec, mvc_rms, out_dir)
+    if imu_analysis:
+        # Lucas's IMU figures for the app: left vs right wrist movement + the rep detection of the
+        # first set to failure (left, right). All his figures stay listed in imu_analysis.figures.
+        main_id = main_rec["recording"] if main_rec else None
+        results["figures"] += [f for f in imu_analysis["figures"]
+                               if f == "fig_imu_left_right_comparison.png"
+                               or (main_id and f.endswith(f"_{main_id}.png"))]
 
     results = _jsonable(results)
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")

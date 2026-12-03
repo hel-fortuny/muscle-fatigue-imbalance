@@ -1,0 +1,1675 @@
+{
+  "method": "wrist IMU dominant-axis curl cycle detection; protocol-aware MVC, failure, and set analysis",
+  "input_format": "session_csv",
+  "session": "maynard_2026-12-01_1612",
+  "analysed_location": "wrist",
+  "axis_signs_xyz": {
+    "left": [
+      -1.0,
+      -1.0,
+      -1.0
+    ],
+    "right": [
+      -1.0,
+      -1.0,
+      -1.0
+    ]
+  },
+  "protocol_steps": [
+    {
+      "condition": "mvc_right",
+      "trial": 1,
+      "label": "MVC Right 1",
+      "is_mvc": true,
+      "expected_reps": 0,
+      "step": 1
+    },
+    {
+      "condition": "mvc_left",
+      "trial": 1,
+      "label": "MVC Left 1",
+      "is_mvc": true,
+      "expected_reps": 0,
+      "step": 2
+    },
+    {
+      "condition": "mvc_right",
+      "trial": 2,
+      "label": "MVC Right 2",
+      "is_mvc": true,
+      "expected_reps": 0,
+      "step": 3
+    },
+    {
+      "condition": "mvc_left",
+      "trial": 2,
+      "label": "MVC Left 2",
+      "is_mvc": true,
+      "expected_reps": 0,
+      "step": 4
+    },
+    {
+      "condition": "mvc_right",
+      "trial": 3,
+      "label": "MVC Right 3",
+      "is_mvc": true,
+      "expected_reps": 0,
+      "step": 5
+    },
+    {
+      "condition": "mvc_left",
+      "trial": 3,
+      "label": "MVC Left 3",
+      "is_mvc": true,
+      "expected_reps": 0,
+      "step": 6
+    },
+    {
+      "condition": "set",
+      "trial": 1,
+      "label": "Set 1",
+      "is_mvc": false,
+      "expected_reps": null,
+      "step": 7
+    },
+    {
+      "condition": "set",
+      "trial": 2,
+      "label": "Set 2",
+      "is_mvc": false,
+      "expected_reps": null,
+      "step": 8
+    },
+    {
+      "condition": "set",
+      "trial": 3,
+      "label": "Set 3",
+      "is_mvc": false,
+      "expected_reps": null,
+      "step": 9
+    },
+    {
+      "condition": "failure",
+      "trial": 1,
+      "label": "Failure 1",
+      "is_mvc": false,
+      "expected_reps": null,
+      "step": 10
+    },
+    {
+      "condition": "failure",
+      "trial": 2,
+      "label": "Failure 2",
+      "is_mvc": false,
+      "expected_reps": null,
+      "step": 11
+    },
+    {
+      "condition": "failure",
+      "trial": 3,
+      "label": "Failure 3",
+      "is_mvc": false,
+      "expected_reps": null,
+      "step": 12
+    }
+  ],
+  "measurement_limitations": [
+    "Rep detection and metrics use the wrist IMUs only; the arm IMUs are loaded but not analysed yet.",
+    "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
+    "MVC trials are isometric holds; dynamic repetition counts are omitted for MVC.",
+    "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s."
+  ],
+  "warnings": [
+    "Not analysed (rest or not recognised from the name): REST"
+  ],
+  "recordings": [
+    {
+      "protocol_step": 1,
+      "condition": "mvc_right",
+      "trial": 1,
+      "label": "MVC Right 1",
+      "recording_id": "MVC_R1_2026-12-01_162027",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "MVC_R1_2026-12-01_162027_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1154,
+          "duration_s": 11.069
+        },
+        "left_arm": {
+          "source_file": "MVC_R1_2026-12-01_162027_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1136,
+          "duration_s": 10.896
+        },
+        "right_wrist": {
+          "source_file": "MVC_R1_2026-12-01_162027_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1146,
+          "duration_s": 10.992
+        },
+        "right_arm": {
+          "source_file": "MVC_R1_2026-12-01_162027_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1144,
+          "duration_s": 10.973
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 1,
+          "condition": "mvc_right",
+          "trial": 1,
+          "label": "MVC Right 1",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "MVC_R1_2026-12-01_162027",
+          "source_file": "MVC_R1_2026-12-01_162027_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 11.069,
+          "sample_count": 1154,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 3.7838,
+            "hold_rms_angular_speed": 6.5274,
+            "hold_max_angular_speed": 38.9156
+          },
+          "gyro_bias_xyz": [
+            -0.48016,
+            4.32906,
+            -0.26687
+          ],
+          "detection_threshold": null
+        },
+        "right": {
+          "protocol_step": 1,
+          "condition": "mvc_right",
+          "trial": 1,
+          "label": "MVC Right 1",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "MVC_R1_2026-12-01_162027",
+          "source_file": "MVC_R1_2026-12-01_162027_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 10.992,
+          "sample_count": 1146,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 4.0749,
+            "hold_rms_angular_speed": 11.3638,
+            "hold_max_angular_speed": 84.9849
+          },
+          "gyro_bias_xyz": [
+            -1.41782,
+            1.22608,
+            -0.84219
+          ],
+          "detection_threshold": null
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": null,
+        "peak_angular_speed_percent": null,
+        "rep_duration_percent": null,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 2,
+      "condition": "mvc_left",
+      "trial": 1,
+      "label": "MVC Left 1",
+      "recording_id": "MVC_L1_2026-12-01_162051",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "MVC_L1_2026-12-01_162051_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1226,
+          "duration_s": 11.76
+        },
+        "left_arm": {
+          "source_file": "MVC_L1_2026-12-01_162051_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1211,
+          "duration_s": 11.616
+        },
+        "right_wrist": {
+          "source_file": "MVC_L1_2026-12-01_162051_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1219,
+          "duration_s": 11.693
+        },
+        "right_arm": {
+          "source_file": "MVC_L1_2026-12-01_162051_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1212,
+          "duration_s": 11.626
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 2,
+          "condition": "mvc_left",
+          "trial": 1,
+          "label": "MVC Left 1",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "MVC_L1_2026-12-01_162051",
+          "source_file": "MVC_L1_2026-12-01_162051_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 11.76,
+          "sample_count": 1226,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 3.1636,
+            "hold_rms_angular_speed": 6.3283,
+            "hold_max_angular_speed": 44.7556
+          },
+          "gyro_bias_xyz": [
+            0.24318,
+            4.05745,
+            0.21
+          ],
+          "detection_threshold": null
+        },
+        "right": {
+          "protocol_step": 2,
+          "condition": "mvc_left",
+          "trial": 1,
+          "label": "MVC Left 1",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "MVC_L1_2026-12-01_162051",
+          "source_file": "MVC_L1_2026-12-01_162051_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 11.693,
+          "sample_count": 1219,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 9.175,
+            "hold_rms_angular_speed": 23.7359,
+            "hold_max_angular_speed": 145.1937
+          },
+          "gyro_bias_xyz": [
+            -3.37823,
+            0.44042,
+            -1.0788
+          ],
+          "detection_threshold": null
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": null,
+        "peak_angular_speed_percent": null,
+        "rep_duration_percent": null,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 3,
+      "condition": "mvc_right",
+      "trial": 2,
+      "label": "MVC Right 2",
+      "recording_id": "MVC_R2_2026-12-01_162206",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "MVC_R2_2026-12-01_162206_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1360,
+          "duration_s": 13.046
+        },
+        "left_arm": {
+          "source_file": "MVC_R2_2026-12-01_162206_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1352,
+          "duration_s": 12.97
+        },
+        "right_wrist": {
+          "source_file": "MVC_R2_2026-12-01_162206_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1356,
+          "duration_s": 13.008
+        },
+        "right_arm": {
+          "source_file": "MVC_R2_2026-12-01_162206_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1355,
+          "duration_s": 12.998
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 3,
+          "condition": "mvc_right",
+          "trial": 2,
+          "label": "MVC Right 2",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "MVC_R2_2026-12-01_162206",
+          "source_file": "MVC_R2_2026-12-01_162206_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 13.046,
+          "sample_count": 1360,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 9.0539,
+            "hold_rms_angular_speed": 24.8911,
+            "hold_max_angular_speed": 163.6577
+          },
+          "gyro_bias_xyz": [
+            -0.00433,
+            4.17302,
+            -0.29741
+          ],
+          "detection_threshold": null
+        },
+        "right": {
+          "protocol_step": 3,
+          "condition": "mvc_right",
+          "trial": 2,
+          "label": "MVC Right 2",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "MVC_R2_2026-12-01_162206",
+          "source_file": "MVC_R2_2026-12-01_162206_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 13.008,
+          "sample_count": 1356,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 7.5259,
+            "hold_rms_angular_speed": 19.8418,
+            "hold_max_angular_speed": 127.6224
+          },
+          "gyro_bias_xyz": [
+            -1.24501,
+            1.19,
+            -0.73387
+          ],
+          "detection_threshold": null
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": null,
+        "peak_angular_speed_percent": null,
+        "rep_duration_percent": null,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 4,
+      "condition": "mvc_left",
+      "trial": 2,
+      "label": "MVC Left 2",
+      "recording_id": "MVC_L2_2026-12-01_162311",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "MVC_L2_2026-12-01_162311_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1146,
+          "duration_s": 10.992
+        },
+        "left_arm": {
+          "source_file": "MVC_L2_2026-12-01_162311_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1136,
+          "duration_s": 10.896
+        },
+        "right_wrist": {
+          "source_file": "MVC_L2_2026-12-01_162311_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1138,
+          "duration_s": 10.915
+        },
+        "right_arm": {
+          "source_file": "MVC_L2_2026-12-01_162311_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1136,
+          "duration_s": 10.896
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 4,
+          "condition": "mvc_left",
+          "trial": 2,
+          "label": "MVC Left 2",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "MVC_L2_2026-12-01_162311",
+          "source_file": "MVC_L2_2026-12-01_162311_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 10.992,
+          "sample_count": 1146,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 4.2375,
+            "hold_rms_angular_speed": 8.8491,
+            "hold_max_angular_speed": 59.4682
+          },
+          "gyro_bias_xyz": [
+            0.09032,
+            4.14969,
+            -0.34198
+          ],
+          "detection_threshold": null
+        },
+        "right": {
+          "protocol_step": 4,
+          "condition": "mvc_left",
+          "trial": 2,
+          "label": "MVC Left 2",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "MVC_L2_2026-12-01_162311",
+          "source_file": "MVC_L2_2026-12-01_162311_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 10.915,
+          "sample_count": 1138,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 3.8355,
+            "hold_rms_angular_speed": 5.2806,
+            "hold_max_angular_speed": 23.8915
+          },
+          "gyro_bias_xyz": [
+            -1.18526,
+            1.26,
+            -1.05
+          ],
+          "detection_threshold": null
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": null,
+        "peak_angular_speed_percent": null,
+        "rep_duration_percent": null,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 5,
+      "condition": "mvc_right",
+      "trial": 3,
+      "label": "MVC Right 3",
+      "recording_id": "MVC_R3_2026-12-01_162443",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "MVC_R3_2026-12-01_162443_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1574,
+          "duration_s": 15.101
+        },
+        "left_arm": {
+          "source_file": "MVC_R3_2026-12-01_162443_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1552,
+          "duration_s": 14.89
+        },
+        "right_wrist": {
+          "source_file": "MVC_R3_2026-12-01_162443_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1566,
+          "duration_s": 15.024
+        },
+        "right_arm": {
+          "source_file": "MVC_R3_2026-12-01_162443_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1565,
+          "duration_s": 15.014
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 5,
+          "condition": "mvc_right",
+          "trial": 3,
+          "label": "MVC Right 3",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "MVC_R3_2026-12-01_162443",
+          "source_file": "MVC_R3_2026-12-01_162443_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 15.101,
+          "sample_count": 1574,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 7.8036,
+            "hold_rms_angular_speed": 17.7601,
+            "hold_max_angular_speed": 108.7358
+          },
+          "gyro_bias_xyz": [
+            0.12177,
+            4.39984,
+            -0.49253
+          ],
+          "detection_threshold": null
+        },
+        "right": {
+          "protocol_step": 5,
+          "condition": "mvc_right",
+          "trial": 3,
+          "label": "MVC Right 3",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "MVC_R3_2026-12-01_162443",
+          "source_file": "MVC_R3_2026-12-01_162443_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 15.024,
+          "sample_count": 1566,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 10.4013,
+            "hold_rms_angular_speed": 30.7294,
+            "hold_max_angular_speed": 249.4336
+          },
+          "gyro_bias_xyz": [
+            -0.80359,
+            1.82437,
+            -1.02098
+          ],
+          "detection_threshold": null
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": null,
+        "peak_angular_speed_percent": null,
+        "rep_duration_percent": null,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 6,
+      "condition": "mvc_left",
+      "trial": 3,
+      "label": "MVC Left 3",
+      "recording_id": "MVC_L3_2026-12-01_162517",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "MVC_L3_2026-12-01_162517_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1123,
+          "duration_s": 10.771
+        },
+        "left_arm": {
+          "source_file": "MVC_L3_2026-12-01_162517_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1103,
+          "duration_s": 10.579
+        },
+        "right_wrist": {
+          "source_file": "MVC_L3_2026-12-01_162517_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1114,
+          "duration_s": 10.685
+        },
+        "right_arm": {
+          "source_file": "MVC_L3_2026-12-01_162517_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 1111,
+          "duration_s": 10.656
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 6,
+          "condition": "mvc_left",
+          "trial": 3,
+          "label": "MVC Left 3",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "MVC_L3_2026-12-01_162517",
+          "source_file": "MVC_L3_2026-12-01_162517_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 10.771,
+          "sample_count": 1123,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 3.9422,
+            "hold_rms_angular_speed": 6.8152,
+            "hold_max_angular_speed": 37.9985
+          },
+          "gyro_bias_xyz": [
+            0.13773,
+            4.24712,
+            -0.28042
+          ],
+          "detection_threshold": null
+        },
+        "right": {
+          "protocol_step": 6,
+          "condition": "mvc_left",
+          "trial": 3,
+          "label": "MVC Left 3",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "MVC_L3_2026-12-01_162517",
+          "source_file": "MVC_L3_2026-12-01_162517_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 10.685,
+          "sample_count": 1114,
+          "expected_repetitions": 0,
+          "detected_repetitions": 0,
+          "lifting_direction_reversed": null,
+          "mean_rep_duration_s": null,
+          "mean_lift_angle_deg": null,
+          "mean_lift_angular_speed": null,
+          "mean_peak_angular_speed": null,
+          "mean_angular_speed": null,
+          "mean_integrated_angular_activity": null,
+          "fatigue": {
+            "initial_peak_speed": null,
+            "final_peak_speed": null,
+            "velocity_loss_percent": null,
+            "peak_velocity_loss_percent": null,
+            "rom_loss_percent": null,
+            "duration_change_percent": null
+          },
+          "mvc_stability": {
+            "hold_mean_angular_speed": 4.0213,
+            "hold_rms_angular_speed": 5.8585,
+            "hold_max_angular_speed": 26.3992
+          },
+          "gyro_bias_xyz": [
+            -1.645,
+            0.98758,
+            -0.97495
+          ],
+          "detection_threshold": null
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": null,
+        "peak_angular_speed_percent": null,
+        "rep_duration_percent": null,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 7,
+      "condition": "set",
+      "trial": 1,
+      "label": "Set 1",
+      "recording_id": "SET_1_2026-12-01_162930",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "SET_1_2026-12-01_162930_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3575,
+          "duration_s": 34.31
+        },
+        "left_arm": {
+          "source_file": "SET_1_2026-12-01_162930_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3560,
+          "duration_s": 34.166
+        },
+        "right_wrist": {
+          "source_file": "SET_1_2026-12-01_162930_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3569,
+          "duration_s": 34.253
+        },
+        "right_arm": {
+          "source_file": "SET_1_2026-12-01_162930_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3561,
+          "duration_s": 34.176
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 7,
+          "condition": "set",
+          "trial": 1,
+          "label": "Set 1",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "SET_1_2026-12-01_162930",
+          "source_file": "SET_1_2026-12-01_162930_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 34.31,
+          "sample_count": 3575,
+          "expected_repetitions": null,
+          "detected_repetitions": 8,
+          "lifting_direction_reversed": true,
+          "mean_rep_duration_s": 2.9232,
+          "mean_lift_angle_deg": 138.0275,
+          "mean_lift_angular_speed": 121.2213,
+          "mean_peak_angular_speed": 184.7155,
+          "mean_angular_speed": 100.55,
+          "mean_integrated_angular_activity": 294.2932,
+          "fatigue": {
+            "initial_peak_speed": 160.6459,
+            "final_peak_speed": 202.5983,
+            "velocity_loss_percent": -28.08,
+            "peak_velocity_loss_percent": -26.11,
+            "rom_loss_percent": -4.3,
+            "duration_change_percent": -0.49
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            -2.37927,
+            29.89802,
+            -9.62446
+          ],
+          "detection_threshold": 36.23369
+        },
+        "right": {
+          "protocol_step": 7,
+          "condition": "set",
+          "trial": 1,
+          "label": "Set 1",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "SET_1_2026-12-01_162930",
+          "source_file": "SET_1_2026-12-01_162930_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 34.253,
+          "sample_count": 3569,
+          "expected_repetitions": null,
+          "detected_repetitions": 8,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.928,
+          "mean_lift_angle_deg": 142.0688,
+          "mean_lift_angular_speed": 140.4619,
+          "mean_peak_angular_speed": 201.5351,
+          "mean_angular_speed": 98.0743,
+          "mean_integrated_angular_activity": 287.4178,
+          "fatigue": {
+            "initial_peak_speed": 187.5176,
+            "final_peak_speed": 218.1233,
+            "velocity_loss_percent": -22.33,
+            "peak_velocity_loss_percent": -16.32,
+            "rom_loss_percent": -7.39,
+            "duration_change_percent": 2.14
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            12.71885,
+            18.62583,
+            0.96146
+          ],
+          "detection_threshold": 36.41802
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": 2.36,
+        "peak_angular_speed_percent": 8.71,
+        "rep_duration_percent": 0.16,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 8,
+      "condition": "set",
+      "trial": 2,
+      "label": "Set 2",
+      "recording_id": "SET_2_2026-12-01_163205",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "SET_2_2026-12-01_163205_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3583,
+          "duration_s": 34.387
+        },
+        "left_arm": {
+          "source_file": "SET_2_2026-12-01_163205_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3569,
+          "duration_s": 34.253
+        },
+        "right_wrist": {
+          "source_file": "SET_2_2026-12-01_163205_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3577,
+          "duration_s": 34.33
+        },
+        "right_arm": {
+          "source_file": "SET_2_2026-12-01_163205_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3569,
+          "duration_s": 34.253
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 8,
+          "condition": "set",
+          "trial": 2,
+          "label": "Set 2",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "SET_2_2026-12-01_163205",
+          "source_file": "SET_2_2026-12-01_163205_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 34.387,
+          "sample_count": 3583,
+          "expected_repetitions": null,
+          "detected_repetitions": 8,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.874,
+          "mean_lift_angle_deg": 134.9162,
+          "mean_lift_angular_speed": 118.9715,
+          "mean_peak_angular_speed": 177.6487,
+          "mean_angular_speed": 96.5386,
+          "mean_integrated_angular_activity": 277.1046,
+          "fatigue": {
+            "initial_peak_speed": 162.2637,
+            "final_peak_speed": 185.0501,
+            "velocity_loss_percent": -21.57,
+            "peak_velocity_loss_percent": -14.04,
+            "rom_loss_percent": -0.24,
+            "duration_change_percent": -8.61
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            2.91083,
+            1.77625,
+            -6.50693
+          ],
+          "detection_threshold": 34.35262
+        },
+        "right": {
+          "protocol_step": 8,
+          "condition": "set",
+          "trial": 2,
+          "label": "Set 2",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "SET_2_2026-12-01_163205",
+          "source_file": "SET_2_2026-12-01_163205_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 34.33,
+          "sample_count": 3577,
+          "expected_repetitions": null,
+          "detected_repetitions": 8,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.868,
+          "mean_lift_angle_deg": 135.4737,
+          "mean_lift_angular_speed": 123.4128,
+          "mean_peak_angular_speed": 177.7648,
+          "mean_angular_speed": 96.5915,
+          "mean_integrated_angular_activity": 276.8297,
+          "fatigue": {
+            "initial_peak_speed": 160.0566,
+            "final_peak_speed": 185.8743,
+            "velocity_loss_percent": -17.0,
+            "peak_velocity_loss_percent": -16.13,
+            "rom_loss_percent": 3.3,
+            "duration_change_percent": -9.43
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            1.38833,
+            0.91655,
+            -0.86552
+          ],
+          "detection_threshold": 33.5066
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": 0.1,
+        "peak_angular_speed_percent": 0.07,
+        "rep_duration_percent": 0.21,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 9,
+      "condition": "set",
+      "trial": 3,
+      "label": "Set 3",
+      "recording_id": "SET_3_2026-12-01_163519",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "SET_3_2026-12-01_163519_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3598,
+          "duration_s": 34.531
+        },
+        "left_arm": {
+          "source_file": "SET_3_2026-12-01_163519_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3585,
+          "duration_s": 34.406
+        },
+        "right_wrist": {
+          "source_file": "SET_3_2026-12-01_163519_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3593,
+          "duration_s": 34.483
+        },
+        "right_arm": {
+          "source_file": "SET_3_2026-12-01_163519_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 3586,
+          "duration_s": 34.416
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 9,
+          "condition": "set",
+          "trial": 3,
+          "label": "Set 3",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "SET_3_2026-12-01_163519",
+          "source_file": "SET_3_2026-12-01_163519_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 34.531,
+          "sample_count": 3598,
+          "expected_repetitions": null,
+          "detected_repetitions": 8,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 3.0156,
+          "mean_lift_angle_deg": 141.9137,
+          "mean_lift_angular_speed": 116.4723,
+          "mean_peak_angular_speed": 171.1613,
+          "mean_angular_speed": 96.1391,
+          "mean_integrated_angular_activity": 289.3097,
+          "fatigue": {
+            "initial_peak_speed": 160.5969,
+            "final_peak_speed": 177.9255,
+            "velocity_loss_percent": -10.26,
+            "peak_velocity_loss_percent": -10.79,
+            "rom_loss_percent": 3.9,
+            "duration_change_percent": -16.57
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            1.14935,
+            3.64656,
+            -4.67396
+          ],
+          "detection_threshold": 33.99667
+        },
+        "right": {
+          "protocol_step": 9,
+          "condition": "set",
+          "trial": 3,
+          "label": "Set 3",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "SET_3_2026-12-01_163519",
+          "source_file": "SET_3_2026-12-01_163519_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 34.483,
+          "sample_count": 3593,
+          "expected_repetitions": null,
+          "detected_repetitions": 8,
+          "lifting_direction_reversed": true,
+          "mean_rep_duration_s": 3.0096,
+          "mean_lift_angle_deg": 140.675,
+          "mean_lift_angular_speed": 123.7666,
+          "mean_peak_angular_speed": 180.3266,
+          "mean_angular_speed": 95.539,
+          "mean_integrated_angular_activity": 286.4695,
+          "fatigue": {
+            "initial_peak_speed": 168.4128,
+            "final_peak_speed": 188.6307,
+            "velocity_loss_percent": -10.48,
+            "peak_velocity_loss_percent": -12.0,
+            "rom_loss_percent": 3.01,
+            "duration_change_percent": -17.2
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            3.53938,
+            4.61417,
+            0.12692
+          ],
+          "detection_threshold": 34.2739
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": 0.99,
+        "peak_angular_speed_percent": 5.22,
+        "rep_duration_percent": 0.2,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 10,
+      "condition": "failure",
+      "trial": 1,
+      "label": "Failure 1",
+      "recording_id": "FAIL_1_2026-12-01_164252",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "FAIL_1_2026-12-01_164252_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 26274,
+          "duration_s": 252.221
+        },
+        "left_arm": {
+          "source_file": "FAIL_1_2026-12-01_164252_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 26257,
+          "duration_s": 252.058
+        },
+        "right_wrist": {
+          "source_file": "FAIL_1_2026-12-01_164252_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 26269,
+          "duration_s": 252.173
+        },
+        "right_arm": {
+          "source_file": "FAIL_1_2026-12-01_164252_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 26263,
+          "duration_s": 252.115
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 10,
+          "condition": "failure",
+          "trial": 1,
+          "label": "Failure 1",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "FAIL_1_2026-12-01_164252",
+          "source_file": "FAIL_1_2026-12-01_164252_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 252.221,
+          "sample_count": 26274,
+          "expected_repetitions": null,
+          "detected_repetitions": 61,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 3.2129,
+          "mean_lift_angle_deg": 139.4025,
+          "mean_lift_angular_speed": 107.4342,
+          "mean_peak_angular_speed": 179.3422,
+          "mean_angular_speed": 96.5667,
+          "mean_integrated_angular_activity": 302.8579,
+          "fatigue": {
+            "initial_peak_speed": 160.5181,
+            "final_peak_speed": 128.2118,
+            "velocity_loss_percent": 28.25,
+            "peak_velocity_loss_percent": 20.13,
+            "rom_loss_percent": 13.13,
+            "duration_change_percent": 44.23
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            17.85292,
+            0.16661,
+            0.98219
+          ],
+          "detection_threshold": 33.64838
+        },
+        "right": {
+          "protocol_step": 10,
+          "condition": "failure",
+          "trial": 1,
+          "label": "Failure 1",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "FAIL_1_2026-12-01_164252",
+          "source_file": "FAIL_1_2026-12-01_164252_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 252.173,
+          "sample_count": 26269,
+          "expected_repetitions": null,
+          "detected_repetitions": 61,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 3.2169,
+          "mean_lift_angle_deg": 148.0495,
+          "mean_lift_angular_speed": 118.7393,
+          "mean_peak_angular_speed": 192.9158,
+          "mean_angular_speed": 102.5691,
+          "mean_integrated_angular_activity": 323.007,
+          "fatigue": {
+            "initial_peak_speed": 168.2429,
+            "final_peak_speed": 147.0534,
+            "velocity_loss_percent": 23.14,
+            "peak_velocity_loss_percent": 12.59,
+            "rom_loss_percent": 8.34,
+            "duration_change_percent": 41.39
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            17.0355,
+            14.89197,
+            -0.58004
+          ],
+          "detection_threshold": 35.38311
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": 6.44,
+        "peak_angular_speed_percent": 7.29,
+        "rep_duration_percent": 0.12,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 11,
+      "condition": "failure",
+      "trial": 2,
+      "label": "Failure 2",
+      "recording_id": "FAIL_2_2026-12-01_164932",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "FAIL_2_2026-12-01_164932_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 9388,
+          "duration_s": 90.115
+        },
+        "left_arm": {
+          "source_file": "FAIL_2_2026-12-01_164932_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 9372,
+          "duration_s": 89.962
+        },
+        "right_wrist": {
+          "source_file": "FAIL_2_2026-12-01_164932_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 9375,
+          "duration_s": 89.99
+        },
+        "right_arm": {
+          "source_file": "FAIL_2_2026-12-01_164932_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 9371,
+          "duration_s": 89.952
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 11,
+          "condition": "failure",
+          "trial": 2,
+          "label": "Failure 2",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "FAIL_2_2026-12-01_164932",
+          "source_file": "FAIL_2_2026-12-01_164932_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 90.115,
+          "sample_count": 9388,
+          "expected_repetitions": null,
+          "detected_repetitions": 22,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.8433,
+          "mean_lift_angle_deg": 127.8718,
+          "mean_lift_angular_speed": 91.3652,
+          "mean_peak_angular_speed": 192.8044,
+          "mean_angular_speed": 99.8092,
+          "mean_integrated_angular_activity": 270.5125,
+          "fatigue": {
+            "initial_peak_speed": 189.1938,
+            "final_peak_speed": 109.5426,
+            "velocity_loss_percent": 52.59,
+            "peak_velocity_loss_percent": 42.1,
+            "rom_loss_percent": 29.65,
+            "duration_change_percent": 50.95
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            0.12571,
+            4.39177,
+            -0.63219
+          ],
+          "detection_threshold": 35.82002
+        },
+        "right": {
+          "protocol_step": 11,
+          "condition": "failure",
+          "trial": 2,
+          "label": "Failure 2",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "FAIL_2_2026-12-01_164932",
+          "source_file": "FAIL_2_2026-12-01_164932_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 89.99,
+          "sample_count": 9375,
+          "expected_repetitions": null,
+          "detected_repetitions": 22,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.8695,
+          "mean_lift_angle_deg": 142.5132,
+          "mean_lift_angular_speed": 106.5545,
+          "mean_peak_angular_speed": 218.1659,
+          "mean_angular_speed": 111.3016,
+          "mean_integrated_angular_activity": 302.7626,
+          "fatigue": {
+            "initial_peak_speed": 212.836,
+            "final_peak_speed": 124.7865,
+            "velocity_loss_percent": 49.37,
+            "peak_velocity_loss_percent": 41.37,
+            "rom_loss_percent": -1.01,
+            "duration_change_percent": 78.39
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            -0.88958,
+            1.7286,
+            -1.645
+          ],
+          "detection_threshold": 39.59888
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": 11.25,
+        "peak_angular_speed_percent": 12.34,
+        "rep_duration_percent": 0.92,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    },
+    {
+      "protocol_step": 12,
+      "condition": "failure",
+      "trial": 3,
+      "label": "Failure 3",
+      "recording_id": "FAIL_3_2026-12-01_165415",
+      "sensors": {
+        "left_wrist": {
+          "source_file": "FAIL_3_2026-12-01_165415_IMU_left-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 6485,
+          "duration_s": 62.246
+        },
+        "left_arm": {
+          "source_file": "FAIL_3_2026-12-01_165415_IMU_left-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 6466,
+          "duration_s": 62.064
+        },
+        "right_wrist": {
+          "source_file": "FAIL_3_2026-12-01_165415_IMU_right-wrist.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 6476,
+          "duration_s": 62.16
+        },
+        "right_arm": {
+          "source_file": "FAIL_3_2026-12-01_165415_IMU_right-arm.csv",
+          "sample_rate_hz": 104.167,
+          "sample_count": 6475,
+          "duration_s": 62.15
+        }
+      },
+      "sides": {
+        "left": {
+          "protocol_step": 12,
+          "condition": "failure",
+          "trial": 3,
+          "label": "Failure 3",
+          "side": "left",
+          "sensor_id": "left-wrist",
+          "recording_id": "FAIL_3_2026-12-01_165415",
+          "source_file": "FAIL_3_2026-12-01_165415_IMU_left-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 62.246,
+          "sample_count": 6485,
+          "expected_repetitions": null,
+          "detected_repetitions": 16,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.7954,
+          "mean_lift_angle_deg": 123.8744,
+          "mean_lift_angular_speed": 95.5688,
+          "mean_peak_angular_speed": 188.4817,
+          "mean_angular_speed": 101.5138,
+          "mean_integrated_angular_activity": 269.0184,
+          "fatigue": {
+            "initial_peak_speed": 193.3861,
+            "final_peak_speed": 91.3241,
+            "velocity_loss_percent": 65.0,
+            "peak_velocity_loss_percent": 52.78,
+            "rom_loss_percent": 31.32,
+            "duration_change_percent": 87.65
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            1.1087,
+            2.50031,
+            -9.40883
+          ],
+          "detection_threshold": 34.43691
+        },
+        "right": {
+          "protocol_step": 12,
+          "condition": "failure",
+          "trial": 3,
+          "label": "Failure 3",
+          "side": "right",
+          "sensor_id": "right-wrist",
+          "recording_id": "FAIL_3_2026-12-01_165415",
+          "source_file": "FAIL_3_2026-12-01_165415_IMU_right-wrist.csv",
+          "axis_signs_xyz": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "sample_rate_hz": 104.167,
+          "duration_s": 62.16,
+          "sample_count": 6476,
+          "expected_repetitions": null,
+          "detected_repetitions": 16,
+          "lifting_direction_reversed": false,
+          "mean_rep_duration_s": 2.9124,
+          "mean_lift_angle_deg": 133.5644,
+          "mean_lift_angular_speed": 109.476,
+          "mean_peak_angular_speed": 204.8728,
+          "mean_angular_speed": 108.174,
+          "mean_integrated_angular_activity": 297.5368,
+          "fatigue": {
+            "initial_peak_speed": 213.9155,
+            "final_peak_speed": 105.9587,
+            "velocity_loss_percent": 62.59,
+            "peak_velocity_loss_percent": 50.47,
+            "rom_loss_percent": 26.96,
+            "duration_change_percent": 93.88
+          },
+          "mvc_stability": null,
+          "gyro_bias_xyz": [
+            5.92201,
+            -5.15303,
+            14.60813
+          ],
+          "detection_threshold": 38.12938
+        }
+      },
+      "asymmetry": {
+        "integrated_angular_activity_percent": 10.07,
+        "peak_angular_speed_percent": 8.33,
+        "rep_duration_percent": 4.1,
+        "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
+      }
+    }
+  ]
+}

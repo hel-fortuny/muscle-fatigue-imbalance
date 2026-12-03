@@ -8,7 +8,8 @@ run_session.py - process one recording session in one command
 data/sessions/maynard_2026-12-01_1612/ with EMG/, IMU/ and session.json.
 
 Processing is the same hook the backend calls on POST /api/analyse (processing.py), so the output
-is exactly what the app gets: <session>/ANALYSIS/results.json, imu_reps.csv and fig_*.png.
+is exactly what the app gets: <session>/ANALYSIS/results.json + fig_*.png, plus the IMU pipeline's
+imu_results.json, imu_repetitions.csv and figures (IMU_SP_Lucas).
 The terminal shows the takeaways, the warnings and the block the app reads (results.app).
 """
 

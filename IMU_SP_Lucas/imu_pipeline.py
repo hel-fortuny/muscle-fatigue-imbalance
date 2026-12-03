@@ -15,6 +15,17 @@ Output: imu_results.json, imu_repetitions.csv and figures, in <session>/ANALYSIS
 Analysis runs on the wrist IMUs (ANALYSIS_LOCATION). The arm IMUs are loaded and listed in the results
 but not analysed yet.
 
+Reps (detect_curl_reps): one rep = one lifting + one lowering rotation around the curl axis. Two checks on
+top of the peak detection:
+  - movements that are not curls (picking up / putting down the dumbbell) rotate the forearm much less than
+    a curl: reps rotating less than MIN_ROTATION_FRACTION of the recording's median rep are dropped;
+  - lifting direction (gravity check): the arm hangs down at the start of the recording and at the start of
+    every rep, so rep starts must be closer to that orientation (accelerometer) than the tops of the curl;
+    if not, lifting and lowering were swapped and the detection is run with the direction reversed.
+Each rep also gets its lifting phase (start -> top of the curl), range of motion (lift_angle_deg) and mean
+lifting speed, and its times on the shared session clock (start_ms, lift_end_ms, end_ms = time_ms in the
+CSVs), which is the same clock as the EMG files of that recording.
+
 Legacy protocol order (old JSON recordings only, labelled by position in chronological order):
   1-3 : MVC right arm  (sensor 213330002558)
   4-6 : MVC left arm   (sensor 201730001519)
@@ -86,6 +97,7 @@ LOWPASS_HZ = 5.0
 MIN_PHASE_DISTANCE_S = 0.65
 MIN_REP_DURATION_S = 0.60
 MAX_REP_DURATION_S = 8.0
+MIN_ROTATION_FRACTION = 0.5              # keep reps rotating >= half the median rep (up + down)
 
 
 @dataclass
@@ -99,6 +111,7 @@ class Recording:
     sample_rate_hz: float
     source: str
     location: str = "wrist"
+    t0_ms: float = 0.0                   # time_ms of the first sample (session CSVs: shared session clock)
 
 
 def _xyz(item: dict[str, Any]) -> list[float]:
@@ -213,16 +226,26 @@ def load_imu_csv(path: Path, side: str, location: str, recording_id: str) -> Rec
     if not np.isfinite(fs) or fs <= 0 or fs > 500:
         fs = CSV_FALLBACK_SAMPLE_RATE_HZ
 
+    # Samples arrive over Bluetooth at slightly uneven intervals (e.g. 7.7-11.7 ms at 104 Hz). The filters,
+    # peak distances and angle sums below assume one sample every 1/fs, so re-sample onto an even grid.
+    t_ms, keep = np.unique(t_ms, return_index=True)
+    acc, gyro = acc[keep], gyro[keep]
+    grid = np.arange(t_ms[0], t_ms[-1], 1000.0 / fs)
+    acc = np.column_stack([np.interp(grid, t_ms, acc[:, i]) for i in range(3)])
+    gyro = np.column_stack([np.interp(grid, t_ms, gyro[:, i]) for i in range(3)])
+    t_ms = grid
+
     return Recording(
         sensor_id=f"{side}-{location}",
         side=side,
         recording_id=recording_id,
-        time_s=(t_ms - t_ms[0]) / 1000.0,      # each sensor has its own clock: only relative time is meaningful
+        time_s=(t_ms - t_ms[0]) / 1000.0,      # seconds from this file's first sample
         acc=acc,
         gyro=gyro,
         sample_rate_hz=fs,
         source=path.name,
         location=location,
+        t0_ms=float(t_ms[0]),                  # time_ms = shared clock of all files of this recording (EMG too)
     )
 
 
@@ -247,7 +270,9 @@ def preprocess_recording(rec: Recording):
     return acc_f, gyro_f, gyro_bias
 
 
-def _dominant_curl_axis(gyro_filtered: np.ndarray) -> np.ndarray:
+def _dominant_curl_axis(gyro_filtered: np.ndarray, flip: bool = False) -> np.ndarray:
+    """Rotation around the main (curl) axis; the first movement in the file is taken as lifting (positive).
+    flip=True reverses it (used when the gravity check finds that the first movement was not a lift)."""
     centered = gyro_filtered - np.mean(gyro_filtered, axis=0)
     _, _, vt = np.linalg.svd(centered, full_matrices=False)
     axis = vt[0]
@@ -258,7 +283,7 @@ def _dominant_curl_axis(gyro_filtered: np.ndarray) -> np.ndarray:
         window = proj[first_idx : min(len(proj), first_idx + 40)]
         if np.sum(window) < 0:
             proj = -proj
-    return proj
+    return -proj if flip else proj
 
 
 def _expand_to_zero_crossing(signal: np.ndarray, peak_idx: int, direction: int, max_samples: int) -> int:
@@ -275,11 +300,11 @@ def _expand_to_zero_crossing(signal: np.ndarray, peak_idx: int, direction: int, 
     return idx
 
 
-def detect_repetitions(gyro_filtered: np.ndarray, fs: float):
+def detect_repetitions(gyro_filtered: np.ndarray, fs: float, flip: bool = False):
     magnitude = np.linalg.norm(gyro_filtered, axis=1)
     smooth_mag = lowpass(magnitude, fs, cutoff_hz=3.5)
 
-    dom = lowpass(_dominant_curl_axis(gyro_filtered), fs, cutoff_hz=3.0)
+    dom = lowpass(_dominant_curl_axis(gyro_filtered, flip), fs, cutoff_hz=3.0)
     ref_amp = float(np.percentile(np.abs(dom), 95))
     if ref_amp <= 0:
         return smooth_mag, np.empty(0, dtype=int), [], 0.0
@@ -314,27 +339,82 @@ def detect_repetitions(gyro_filtered: np.ndarray, fs: float):
     return smooth_mag, peaks_arr, reps, min_height
 
 
+def _curl_reps(gyro_filtered: np.ndarray, fs: float, flip: bool):
+    """detect_repetitions + lifting phase, range of motion and the non-curl filter, for one direction."""
+    _, _, bounds, threshold = detect_repetitions(gyro_filtered, fs, flip)
+    curl = lowpass(_dominant_curl_axis(gyro_filtered, flip), fs, cutoff_hz=3.0)   # same signal as the detection
+    reps = []
+    for start, end in bounds:
+        lift_peak = start + int(np.argmax(curl[start:end + 1]))
+        down = np.where(curl[lift_peak:end + 1] <= 0)[0]          # top of the curl: rotation turns to lowering
+        top = lift_peak + int(down[0]) if len(down) else lift_peak
+        lower_peak = top + int(np.argmin(curl[top:end + 1]))
+        reps.append({"start": start, "lift_peak": lift_peak, "top": top, "lower_peak": lower_peak, "end": end,
+                     "lift_angle_deg": float(np.clip(curl[start:top + 1], 0, None).sum() / fs),
+                     "rotation_deg": float(np.abs(curl[start:end + 1]).sum() / fs)})
+    if reps:
+        floor = MIN_ROTATION_FRACTION * float(np.median([r["rotation_deg"] for r in reps]))
+        reps = [r for r in reps if r["rotation_deg"] >= floor]
+    return reps, threshold
+
+
+def _lifting_is_flipped(reps, acc: np.ndarray, fs: float) -> bool:
+    """Gravity check: rep starts (arm hanging) must be closer to the orientation at the start of the
+    recording (arm hanging) than the tops of the curl. If not, lifting and lowering are swapped."""
+    if not reps:
+        return False
+    hanging = np.median(acc[:max(5, int(fs))], axis=0)
+
+    def angle(i):
+        a = np.median(acc[max(0, i - 5):i + 5], axis=0)
+        cos = a @ hanging / (np.linalg.norm(a) * np.linalg.norm(hanging))
+        return float(np.degrees(np.arccos(np.clip(cos, -1, 1))))
+
+    return bool(np.median([angle(r["start"]) for r in reps]) > np.median([angle(r["top"]) for r in reps]))
+
+
+def detect_curl_reps(acc_filtered: np.ndarray, gyro_filtered: np.ndarray, fs: float):
+    """Reps as dicts with sample indices (start, lift_peak, top, lower_peak, end) and lift_angle_deg,
+    plus the detection threshold and whether the lifting direction had to be reversed."""
+    reps, threshold = _curl_reps(gyro_filtered, fs, flip=False)
+    flipped = _lifting_is_flipped(reps, acc_filtered, fs)
+    if flipped:
+        reps, threshold = _curl_reps(gyro_filtered, fs, flip=True)
+    return reps, threshold, flipped
+
+
+def _loss(series: pd.Series, k: int):
+    start, end = float(series.iloc[:k].mean()), float(series.iloc[-k:].mean())
+    return round(100.0 * (start - end) / start, 2) if start > 0 else 0.0
+
+
 def _compute_fatigue_metrics(df: pd.DataFrame) -> dict[str, Any]:
+    """First vs last reps. Speeds are taken in the LIFTING phase only: near failure the weight is often
+    lowered faster (dropped), so the peak speed of the whole rep rises while lifting slows down.
+    Velocity loss = loss of mean lifting speed (Sanchez-Medina & Gonzalez-Badillo 2011)."""
     if df.empty or len(df) < 2:
         return {
             "initial_peak_speed": None,
             "final_peak_speed": None,
             "velocity_loss_percent": None,
+            "peak_velocity_loss_percent": None,
+            "rom_loss_percent": None,
             "duration_change_percent": None,
         }
     k = min(3, max(1, len(df) // 3))
-    init_spd = float(df["peak_angular_speed"].iloc[:k].mean())
-    final_spd = float(df["peak_angular_speed"].iloc[-k:].mean())
-    vel_loss = round(100.0 * (init_spd - final_spd) / init_spd, 2) if init_spd > 0 else 0.0
+    init_spd = float(df["peak_lift_angular_speed"].iloc[:k].mean())
+    final_spd = float(df["peak_lift_angular_speed"].iloc[-k:].mean())
 
     init_dur = float(df["duration_s"].iloc[:k].mean())
     final_dur = float(df["duration_s"].iloc[-k:].mean())
     dur_change = round(100.0 * (final_dur - init_dur) / init_dur, 2) if init_dur > 0 else 0.0
 
     return {
-        "initial_peak_speed": round(init_spd, 4),
+        "initial_peak_speed": round(init_spd, 4),                               # peak lifting speed
         "final_peak_speed": round(final_spd, 4),
-        "velocity_loss_percent": vel_loss,
+        "velocity_loss_percent": _loss(df["mean_lift_angular_speed"], k),       # mean lifting speed
+        "peak_velocity_loss_percent": _loss(df["peak_lift_angular_speed"], k),  # peak lifting speed
+        "rom_loss_percent": _loss(df["lift_angle_deg"], k),                     # range of motion while lifting
         "duration_change_percent": dur_change,
     }
 
@@ -353,36 +433,43 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         trim = int(2.0 * rec.sample_rate_hz)
         hold_gyro = gyro_f[trim:-trim] if len(gyro_f) > 2 * trim + 10 else gyro_f
         hold_mag = np.linalg.norm(hold_gyro, axis=1)
-        fatigue = {
-            "initial_peak_speed": None,
-            "final_peak_speed": None,
-            "velocity_loss_percent": None,
-            "duration_change_percent": None,
-        }
+        fatigue = _compute_fatigue_metrics(df)
+        lifting_direction_reversed = None
         mvc_stability = {
             "hold_mean_angular_speed": round(float(np.mean(hold_mag)), 4),
             "hold_rms_angular_speed": round(float(np.sqrt(np.mean(hold_mag ** 2))), 4),
             "hold_max_angular_speed": round(float(np.max(hold_mag)), 4),
         }
     else:
-        smooth_mag, peaks, rep_bounds, threshold = detect_repetitions(gyro_f, rec.sample_rate_hz)
+        fs = rec.sample_rate_hz
+        curl_reps, threshold, lifting_direction_reversed = detect_curl_reps(acc_f, gyro_f, fs)
+        rep_bounds = [(r["start"], r["end"]) for r in curl_reps]
+        peaks = np.asarray(sorted(p for r in curl_reps for p in (r["lift_peak"], r["lower_peak"])), dtype=int)
         mvc_stability = None
+
+        def clock_ms(i):        # shared session clock (time_ms in the CSVs, same as the EMG)
+            return round(rec.t0_ms + 1000.0 * float(rec.time_s[i]), 1)
+
         rep_rows = []
-        for rep_no, (start, end) in enumerate(rep_bounds, start=1):
-            segment = gyro_f[start:end + 1]
-            duration = (end - start) / rec.sample_rate_hz
-            seg_mag = np.linalg.norm(segment, axis=1)
-            integrated_activity = float(integrate(seg_mag, dx=1.0 / rec.sample_rate_hz))
-            peak_speed = float(np.max(seg_mag))
-            mean_speed = float(np.mean(seg_mag))
+        for rep_no, r in enumerate(curl_reps, start=1):
+            start, top, end = r["start"], r["top"], r["end"]
+            seg_mag = np.linalg.norm(gyro_f[start:end + 1], axis=1)
+            lift_mag = np.linalg.norm(gyro_f[start:top + 1], axis=1)
             rep_rows.append({
                 "rep": rep_no,
                 "start_s": round(float(rec.time_s[start]), 4),
                 "end_s": round(float(rec.time_s[end]), 4),
-                "duration_s": round(float(duration), 4),
-                "peak_angular_speed": round(peak_speed, 4),
-                "mean_angular_speed": round(mean_speed, 4),
-                "integrated_angular_activity": round(integrated_activity, 4),
+                "start_ms": clock_ms(start),
+                "lift_end_ms": clock_ms(top),
+                "end_ms": clock_ms(end),
+                "duration_s": round(float(rec.time_s[end] - rec.time_s[start]), 4),
+                "lift_s": round(float(rec.time_s[top] - rec.time_s[start]), 4),
+                "lift_angle_deg": round(r["lift_angle_deg"], 2),
+                "peak_angular_speed": round(float(np.max(seg_mag)), 4),
+                "mean_angular_speed": round(float(np.mean(seg_mag)), 4),
+                "peak_lift_angular_speed": round(float(np.max(lift_mag)), 4),
+                "mean_lift_angular_speed": round(float(np.mean(lift_mag)), 4),
+                "integrated_angular_activity": round(float(integrate(seg_mag, dx=1.0 / fs)), 4),
             })
         df = pd.DataFrame(rep_rows)
         fatigue = _compute_fatigue_metrics(df)
@@ -402,7 +489,10 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         "sample_count": len(rec.time_s),
         "expected_repetitions": protocol["expected_reps"],
         "detected_repetitions": len(df),
+        "lifting_direction_reversed": lifting_direction_reversed,
         "mean_rep_duration_s": _mean(df, "duration_s"),
+        "mean_lift_angle_deg": _mean(df, "lift_angle_deg"),
+        "mean_lift_angular_speed": _mean(df, "mean_lift_angular_speed"),
         "mean_peak_angular_speed": _mean(df, "peak_angular_speed"),
         "mean_angular_speed": _mean(df, "mean_angular_speed"),
         "mean_integrated_angular_activity": _mean(df, "integrated_angular_activity"),
@@ -534,7 +624,7 @@ def find_recordings(folder) -> tuple[list[dict[str, Any]], list[str]]:
 
     latest, misnamed = {}, []              # (step, side, location) -> ((date, time), path)
     for p in sorted((folder / "IMU").iterdir()):
-        if not p.is_file():
+        if not p.is_file() or p.name.startswith("."):          # e.g. .DS_Store
             continue
         m = IMU_FILE_RE.match(p.name)
         if not m:

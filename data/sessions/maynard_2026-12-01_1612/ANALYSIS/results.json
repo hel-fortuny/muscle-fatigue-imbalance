@@ -1,6 +1,6 @@
 {
   "session": "maynard_2026-12-01_1612",
-  "generated_at": "2026-12-03T12:32:28",
+  "generated_at": "2026-12-03T13:32:46",
   "exercise": {
     "exercise": "biceps_curl",
     "equipment": "dumbbell",
@@ -148,7 +148,7 @@
             "imu": {
               "duration_s": 2.995,
               "lift_s": 1.344,
-              "lift_angle_deg": 139.248,
+              "lift_angle_deg": 139.25,
               "peak_speed_dps": 186.439,
               "mean_lift_speed_dps": 119.664
             }
@@ -161,7 +161,7 @@
             "imu": {
               "duration_s": 3.072,
               "lift_s": 1.44,
-              "lift_angle_deg": 138.504,
+              "lift_angle_deg": 138.5,
               "peak_speed_dps": 158.88,
               "mean_lift_speed_dps": 100.462
             }
@@ -182,7 +182,7 @@
             "imu": {
               "duration_s": 2.842,
               "lift_s": 1.219,
-              "lift_angle_deg": 136.141,
+              "lift_angle_deg": 136.14,
               "peak_speed_dps": 188.596,
               "mean_lift_speed_dps": 128.703
             }
@@ -229,7 +229,7 @@
             "imu": {
               "duration_s": 2.995,
               "lift_s": 1.277,
-              "lift_angle_deg": 135.996,
+              "lift_angle_deg": 136.0,
               "peak_speed_dps": 154.943,
               "mean_lift_speed_dps": 107.006
             }
@@ -250,7 +250,7 @@
             "imu": {
               "duration_s": 2.938,
               "lift_s": 1.094,
-              "lift_angle_deg": 138.826,
+              "lift_angle_deg": 138.83,
               "peak_speed_dps": 203.601,
               "mean_lift_speed_dps": 142.569
             }
@@ -263,7 +263,7 @@
             "imu": {
               "duration_s": 2.938,
               "lift_s": 1.114,
-              "lift_angle_deg": 133.178,
+              "lift_angle_deg": 133.18,
               "peak_speed_dps": 192.238,
               "mean_lift_speed_dps": 120.705
             }
@@ -284,7 +284,7 @@
             "imu": {
               "duration_s": 2.957,
               "lift_s": 1.085,
-              "lift_angle_deg": 141.734,
+              "lift_angle_deg": 141.73,
               "peak_speed_dps": 205.074,
               "mean_lift_speed_dps": 144.908
             }
@@ -318,7 +318,7 @@
             "imu": {
               "duration_s": 2.726,
               "lift_s": 1.027,
-              "lift_angle_deg": 143.972,
+              "lift_angle_deg": 143.97,
               "peak_speed_dps": 217.656,
               "mean_lift_speed_dps": 155.639
             }
@@ -331,7 +331,7 @@
             "imu": {
               "duration_s": 2.736,
               "lift_s": 0.979,
-              "lift_angle_deg": 138.486,
+              "lift_angle_deg": 138.49,
               "peak_speed_dps": 208.569,
               "mean_lift_speed_dps": 142.219
             }
@@ -352,7 +352,7 @@
             "imu": {
               "duration_s": 2.861,
               "lift_s": 1.037,
-              "lift_angle_deg": 143.426,
+              "lift_angle_deg": 143.43,
               "peak_speed_dps": 209.093,
               "mean_lift_speed_dps": 154.07
             }
@@ -365,8 +365,8 @@
             "imu": {
               "duration_s": 2.851,
               "lift_s": 1.027,
-              "lift_angle_deg": 139.564,
-              "peak_speed_dps": 200.688,
+              "lift_angle_deg": 139.56,
+              "peak_speed_dps": 200.689,
               "mean_lift_speed_dps": 137.556
             }
           },
@@ -386,7 +386,7 @@
             "imu": {
               "duration_s": 3.101,
               "lift_s": 1.133,
-              "lift_angle_deg": 152.307,
+              "lift_angle_deg": 152.31,
               "peak_speed_dps": 227.154,
               "mean_lift_speed_dps": 149.751
             }
@@ -399,7 +399,7 @@
             "imu": {
               "duration_s": 3.014,
               "lift_s": 1.142,
-              "lift_angle_deg": 146.627,
+              "lift_angle_deg": 146.63,
               "peak_speed_dps": 204.508,
               "mean_lift_speed_dps": 131.178
             }
@@ -415,21 +415,21 @@
       "imu": {
         "left": {
           "n_reps": 8,
-          "velocity_loss_pct": -28.077,
+          "velocity_loss_pct": -28.078,
           "peak_velocity_loss_pct": -26.115,
-          "rom_loss_pct": -4.303,
-          "lift_duration_change_pct": -19.874,
+          "rom_loss_pct": -4.304,
+          "lift_duration_change_pct": -19.858,
           "mean_lift_speed_dps": 121.221,
-          "mean_rom_deg": 138.027
+          "mean_rom_deg": 138.028
         },
         "right": {
           "n_reps": 8,
           "velocity_loss_pct": -22.327,
           "peak_velocity_loss_pct": -16.322,
-          "rom_loss_pct": -7.387,
-          "lift_duration_change_pct": -15.334,
+          "rom_loss_pct": -7.39,
+          "lift_duration_change_pct": -15.356,
           "mean_lift_speed_dps": 140.462,
-          "mean_rom_deg": 142.068
+          "mean_rom_deg": 142.069
         }
       },
       "time_under_tension_s": 23.404,
@@ -489,7 +489,7 @@
             "imu": {
               "duration_s": 3.187,
               "lift_s": 1.344,
-              "lift_angle_deg": 137.058,
+              "lift_angle_deg": 137.06,
               "peak_speed_dps": 153.493,
               "mean_lift_speed_dps": 107.276
             }
@@ -502,7 +502,7 @@
             "imu": {
               "duration_s": 3.206,
               "lift_s": 1.382,
-              "lift_angle_deg": 136.648,
+              "lift_angle_deg": 136.65,
               "peak_speed_dps": 150.124,
               "mean_lift_speed_dps": 100.999
             }
@@ -523,9 +523,9 @@
             "imu": {
               "duration_s": 2.918,
               "lift_s": 1.219,
-              "lift_angle_deg": 138.332,
+              "lift_angle_deg": 138.33,
               "peak_speed_dps": 166.62,
-              "mean_lift_speed_dps": 117.069
+              "mean_lift_speed_dps": 117.07
             }
           },
           "left": {
@@ -536,7 +536,7 @@
             "imu": {
               "duration_s": 2.928,
               "lift_s": 1.21,
-              "lift_angle_deg": 131.958,
+              "lift_angle_deg": 131.96,
               "peak_speed_dps": 174.404,
               "mean_lift_speed_dps": 109.267
             }
@@ -557,7 +557,7 @@
             "imu": {
               "duration_s": 2.957,
               "lift_s": 1.181,
-              "lift_angle_deg": 133.784,
+              "lift_angle_deg": 133.78,
               "peak_speed_dps": 168.498,
               "mean_lift_speed_dps": 118.119
             }
@@ -570,7 +570,7 @@
             "imu": {
               "duration_s": 2.928,
               "lift_s": 1.152,
-              "lift_angle_deg": 133.033,
+              "lift_angle_deg": 133.03,
               "peak_speed_dps": 167.621,
               "mean_lift_speed_dps": 115.288
             }
@@ -591,7 +591,7 @@
             "imu": {
               "duration_s": 2.794,
               "lift_s": 1.085,
-              "lift_angle_deg": 140.538,
+              "lift_angle_deg": 140.54,
               "peak_speed_dps": 194.141,
               "mean_lift_speed_dps": 133.189
             }
@@ -604,7 +604,7 @@
             "imu": {
               "duration_s": 2.765,
               "lift_s": 1.056,
-              "lift_angle_deg": 132.166,
+              "lift_angle_deg": 132.17,
               "peak_speed_dps": 190.942,
               "mean_lift_speed_dps": 123.961
             }
@@ -625,7 +625,7 @@
             "imu": {
               "duration_s": 2.822,
               "lift_s": 1.162,
-              "lift_angle_deg": 135.032,
+              "lift_angle_deg": 135.03,
               "peak_speed_dps": 181.201,
               "mean_lift_speed_dps": 119.638
             }
@@ -638,8 +638,8 @@
             "imu": {
               "duration_s": 2.822,
               "lift_s": 1.171,
-              "lift_angle_deg": 137.861,
-              "peak_speed_dps": 185.12,
+              "lift_angle_deg": 137.86,
+              "peak_speed_dps": 185.119,
               "mean_lift_speed_dps": 116.048
             }
           },
@@ -659,7 +659,7 @@
             "imu": {
               "duration_s": 2.736,
               "lift_s": 1.056,
-              "lift_angle_deg": 132.739,
+              "lift_angle_deg": 132.74,
               "peak_speed_dps": 186.417,
               "mean_lift_speed_dps": 129.522
             }
@@ -672,7 +672,7 @@
             "imu": {
               "duration_s": 2.736,
               "lift_s": 1.066,
-              "lift_angle_deg": 138.398,
+              "lift_angle_deg": 138.4,
               "peak_speed_dps": 182.88,
               "mean_lift_speed_dps": 130.587
             }
@@ -693,7 +693,7 @@
             "imu": {
               "duration_s": 2.63,
               "lift_s": 1.018,
-              "lift_angle_deg": 134.814,
+              "lift_angle_deg": 134.81,
               "peak_speed_dps": 195.525,
               "mean_lift_speed_dps": 142.076
             }
@@ -706,7 +706,7 @@
             "imu": {
               "duration_s": 2.65,
               "lift_s": 1.008,
-              "lift_angle_deg": 138.231,
+              "lift_angle_deg": 138.23,
               "peak_speed_dps": 194.395,
               "mean_lift_speed_dps": 137.35
             }
@@ -727,7 +727,7 @@
             "imu": {
               "duration_s": 2.899,
               "lift_s": 1.133,
-              "lift_angle_deg": 131.502,
+              "lift_angle_deg": 131.5,
               "peak_speed_dps": 176.224,
               "mean_lift_speed_dps": 120.414
             }
@@ -740,7 +740,7 @@
             "imu": {
               "duration_s": 2.957,
               "lift_s": 1.104,
-              "lift_angle_deg": 131.031,
+              "lift_angle_deg": 131.03,
               "peak_speed_dps": 175.706,
               "mean_lift_speed_dps": 118.273
             }
@@ -756,21 +756,21 @@
       "imu": {
         "left": {
           "n_reps": 8,
-          "velocity_loss_pct": -21.571,
+          "velocity_loss_pct": -21.572,
           "peak_velocity_loss_pct": -14.043,
-          "rom_loss_pct": -0.244,
+          "rom_loss_pct": -0.242,
           "lift_duration_change_pct": -18.519,
-          "mean_lift_speed_dps": 118.972,
+          "mean_lift_speed_dps": 118.971,
           "mean_rom_deg": 134.916
         },
         "right": {
           "n_reps": 8,
-          "velocity_loss_pct": -17.003,
-          "peak_velocity_loss_pct": -16.131,
-          "rom_loss_pct": 3.295,
-          "lift_duration_change_pct": -16.075,
+          "velocity_loss_pct": -17.002,
+          "peak_velocity_loss_pct": -16.13,
+          "rom_loss_pct": 3.297,
+          "lift_duration_change_pct": -16.105,
           "mean_lift_speed_dps": 123.413,
-          "mean_rom_deg": 135.475
+          "mean_rom_deg": 135.474
         }
       },
       "time_under_tension_s": 21.529,
@@ -830,7 +830,7 @@
             "imu": {
               "duration_s": 3.504,
               "lift_s": 1.488,
-              "lift_angle_deg": 143.143,
+              "lift_angle_deg": 143.14,
               "peak_speed_dps": 153.831,
               "mean_lift_speed_dps": 102.81
             }
@@ -843,7 +843,7 @@
             "imu": {
               "duration_s": 3.485,
               "lift_s": 1.546,
-              "lift_angle_deg": 142.377,
+              "lift_angle_deg": 142.38,
               "peak_speed_dps": 142.164,
               "mean_lift_speed_dps": 93.487
             }
@@ -864,7 +864,7 @@
             "imu": {
               "duration_s": 3.082,
               "lift_s": 1.114,
-              "lift_angle_deg": 138.677,
+              "lift_angle_deg": 138.68,
               "peak_speed_dps": 182.994,
               "mean_lift_speed_dps": 130.485
             }
@@ -877,7 +877,7 @@
             "imu": {
               "duration_s": 3.12,
               "lift_s": 1.162,
-              "lift_angle_deg": 143.231,
+              "lift_angle_deg": 143.23,
               "peak_speed_dps": 179.03,
               "mean_lift_speed_dps": 122.853
             }
@@ -898,7 +898,7 @@
             "imu": {
               "duration_s": 3.12,
               "lift_s": 1.229,
-              "lift_angle_deg": 145.782,
+              "lift_angle_deg": 145.78,
               "peak_speed_dps": 182.057,
               "mean_lift_speed_dps": 125.338
             }
@@ -911,7 +911,7 @@
             "imu": {
               "duration_s": 3.091,
               "lift_s": 1.2,
-              "lift_angle_deg": 144.339,
+              "lift_angle_deg": 144.34,
               "peak_speed_dps": 172.521,
               "mean_lift_speed_dps": 119.12
             }
@@ -932,7 +932,7 @@
             "imu": {
               "duration_s": 3.091,
               "lift_s": 1.171,
-              "lift_angle_deg": 143.244,
+              "lift_angle_deg": 143.24,
               "peak_speed_dps": 186.205,
               "mean_lift_speed_dps": 127.685
             }
@@ -945,7 +945,7 @@
             "imu": {
               "duration_s": 3.082,
               "lift_s": 1.171,
-              "lift_angle_deg": 147.231,
+              "lift_angle_deg": 147.23,
               "peak_speed_dps": 183.015,
               "mean_lift_speed_dps": 123.479
             }
@@ -966,7 +966,7 @@
             "imu": {
               "duration_s": 2.851,
               "lift_s": 1.238,
-              "lift_angle_deg": 141.477,
+              "lift_angle_deg": 141.48,
               "peak_speed_dps": 175.241,
               "mean_lift_speed_dps": 119.606
             }
@@ -979,8 +979,8 @@
             "imu": {
               "duration_s": 2.88,
               "lift_s": 1.248,
-              "lift_angle_deg": 142.678,
-              "peak_speed_dps": 162.871,
+              "lift_angle_deg": 142.68,
+              "peak_speed_dps": 162.87,
               "mean_lift_speed_dps": 113.302
             }
           },
@@ -1000,7 +1000,7 @@
             "imu": {
               "duration_s": 2.976,
               "lift_s": 1.152,
-              "lift_angle_deg": 139.753,
+              "lift_angle_deg": 139.75,
               "peak_speed_dps": 185.023,
               "mean_lift_speed_dps": 126.464
             }
@@ -1034,7 +1034,7 @@
             "imu": {
               "duration_s": 2.774,
               "lift_s": 1.075,
-              "lift_angle_deg": 135.704,
+              "lift_angle_deg": 135.7,
               "peak_speed_dps": 194.398,
               "mean_lift_speed_dps": 133.001
             }
@@ -1047,7 +1047,7 @@
             "imu": {
               "duration_s": 2.784,
               "lift_s": 1.094,
-              "lift_angle_deg": 134.455,
+              "lift_angle_deg": 134.46,
               "peak_speed_dps": 182.571,
               "mean_lift_speed_dps": 121.366
             }
@@ -1068,7 +1068,7 @@
             "imu": {
               "duration_s": 2.678,
               "lift_s": 1.162,
-              "lift_angle_deg": 137.625,
+              "lift_angle_deg": 137.63,
               "peak_speed_dps": 182.864,
               "mean_lift_speed_dps": 124.744
             }
@@ -1081,7 +1081,7 @@
             "imu": {
               "duration_s": 2.726,
               "lift_s": 1.19,
-              "lift_angle_deg": 140.015,
+              "lift_angle_deg": 140.01,
               "peak_speed_dps": 173.28,
               "mean_lift_speed_dps": 117.178
             }
@@ -1097,21 +1097,21 @@
       "imu": {
         "left": {
           "n_reps": 8,
-          "velocity_loss_pct": -10.263,
+          "velocity_loss_pct": -10.264,
           "peak_velocity_loss_pct": -10.79,
           "rom_loss_pct": 3.9,
-          "lift_duration_change_pct": -15.657,
+          "lift_duration_change_pct": -15.603,
           "mean_lift_speed_dps": 116.472,
-          "mean_rom_deg": 141.913
+          "mean_rom_deg": 141.914
         },
         "right": {
           "n_reps": 8,
           "velocity_loss_pct": -10.48,
           "peak_velocity_loss_pct": -12.005,
           "rom_loss_pct": 3.013,
-          "lift_duration_change_pct": -14.028,
+          "lift_duration_change_pct": -14.022,
           "mean_lift_speed_dps": 123.767,
-          "mean_rom_deg": 140.676
+          "mean_rom_deg": 140.675
         }
       },
       "time_under_tension_s": 24.101,
@@ -1171,7 +1171,7 @@
             "imu": {
               "duration_s": 3.763,
               "lift_s": 1.584,
-              "lift_angle_deg": 149.014,
+              "lift_angle_deg": 149.01,
               "peak_speed_dps": 167.547,
               "mean_lift_speed_dps": 116.697
             }
@@ -1184,9 +1184,9 @@
             "imu": {
               "duration_s": 3.802,
               "lift_s": 1.613,
-              "lift_angle_deg": 148.545,
+              "lift_angle_deg": 148.54,
               "peak_speed_dps": 164.562,
-              "mean_lift_speed_dps": 111.767
+              "mean_lift_speed_dps": 111.766
             }
           },
           "symmetry_index_pct": 14.752
@@ -1205,8 +1205,8 @@
             "imu": {
               "duration_s": 3.331,
               "lift_s": 1.373,
-              "lift_angle_deg": 137.093,
-              "peak_speed_dps": 173.801,
+              "lift_angle_deg": 137.09,
+              "peak_speed_dps": 173.802,
               "mean_lift_speed_dps": 119.278
             }
           },
@@ -1218,7 +1218,7 @@
             "imu": {
               "duration_s": 3.293,
               "lift_s": 1.363,
-              "lift_angle_deg": 134.979,
+              "lift_angle_deg": 134.98,
               "peak_speed_dps": 163.89,
               "mean_lift_speed_dps": 114.631
             }
@@ -1239,7 +1239,7 @@
             "imu": {
               "duration_s": 3.274,
               "lift_s": 1.344,
-              "lift_angle_deg": 138.253,
+              "lift_angle_deg": 138.25,
               "peak_speed_dps": 163.38,
               "mean_lift_speed_dps": 121.955
             }
@@ -1252,7 +1252,7 @@
             "imu": {
               "duration_s": 3.216,
               "lift_s": 1.354,
-              "lift_angle_deg": 131.312,
+              "lift_angle_deg": 131.31,
               "peak_speed_dps": 153.103,
               "mean_lift_speed_dps": 112.372
             }
@@ -1273,7 +1273,7 @@
             "imu": {
               "duration_s": 3.12,
               "lift_s": 1.267,
-              "lift_angle_deg": 140.778,
+              "lift_angle_deg": 140.78,
               "peak_speed_dps": 183.264,
               "mean_lift_speed_dps": 130.688
             }
@@ -1286,7 +1286,7 @@
             "imu": {
               "duration_s": 3.178,
               "lift_s": 1.306,
-              "lift_angle_deg": 135.994,
+              "lift_angle_deg": 135.99,
               "peak_speed_dps": 177.25,
               "mean_lift_speed_dps": 120.573
             }
@@ -1307,7 +1307,7 @@
             "imu": {
               "duration_s": 2.861,
               "lift_s": 1.142,
-              "lift_angle_deg": 143.304,
+              "lift_angle_deg": 143.3,
               "peak_speed_dps": 199.078,
               "mean_lift_speed_dps": 143.382
             }
@@ -1320,7 +1320,7 @@
             "imu": {
               "duration_s": 2.832,
               "lift_s": 1.142,
-              "lift_angle_deg": 137.782,
+              "lift_angle_deg": 137.78,
               "peak_speed_dps": 195.372,
               "mean_lift_speed_dps": 136.242
             }
@@ -1341,7 +1341,7 @@
             "imu": {
               "duration_s": 2.813,
               "lift_s": 1.075,
-              "lift_angle_deg": 137.338,
+              "lift_angle_deg": 137.34,
               "peak_speed_dps": 198.069,
               "mean_lift_speed_dps": 145.711
             }
@@ -1354,7 +1354,7 @@
             "imu": {
               "duration_s": 2.794,
               "lift_s": 1.066,
-              "lift_angle_deg": 128.867,
+              "lift_angle_deg": 128.87,
               "peak_speed_dps": 202.648,
               "mean_lift_speed_dps": 134.189
             }
@@ -1375,8 +1375,8 @@
             "imu": {
               "duration_s": 2.774,
               "lift_s": 1.123,
-              "lift_angle_deg": 143.953,
-              "peak_speed_dps": 214.634,
+              "lift_angle_deg": 143.95,
+              "peak_speed_dps": 214.635,
               "mean_lift_speed_dps": 147.253
             }
           },
@@ -1388,7 +1388,7 @@
             "imu": {
               "duration_s": 2.822,
               "lift_s": 1.133,
-              "lift_angle_deg": 138.565,
+              "lift_angle_deg": 138.56,
               "peak_speed_dps": 201.831,
               "mean_lift_speed_dps": 140.949
             }
@@ -1422,7 +1422,7 @@
             "imu": {
               "duration_s": 2.746,
               "lift_s": 1.008,
-              "lift_angle_deg": 137.832,
+              "lift_angle_deg": 137.83,
               "peak_speed_dps": 216.791,
               "mean_lift_speed_dps": 152.85
             }
@@ -1443,7 +1443,7 @@
             "imu": {
               "duration_s": 2.65,
               "lift_s": 1.027,
-              "lift_angle_deg": 143.014,
+              "lift_angle_deg": 143.01,
               "peak_speed_dps": 226.212,
               "mean_lift_speed_dps": 157.844
             }
@@ -1477,7 +1477,7 @@
             "imu": {
               "duration_s": 2.582,
               "lift_s": 1.075,
-              "lift_angle_deg": 147.115,
+              "lift_angle_deg": 147.12,
               "peak_speed_dps": 216.417,
               "mean_lift_speed_dps": 155.941
             }
@@ -1491,7 +1491,7 @@
               "duration_s": 2.63,
               "lift_s": 1.123,
               "lift_angle_deg": 142.83,
-              "peak_speed_dps": 200.354,
+              "peak_speed_dps": 200.353,
               "mean_lift_speed_dps": 142.466
             }
           },
@@ -1511,7 +1511,7 @@
             "imu": {
               "duration_s": 2.669,
               "lift_s": 1.085,
-              "lift_angle_deg": 146.596,
+              "lift_angle_deg": 146.6,
               "peak_speed_dps": 210.709,
               "mean_lift_speed_dps": 152.023
             }
@@ -1524,7 +1524,7 @@
             "imu": {
               "duration_s": 2.65,
               "lift_s": 1.123,
-              "lift_angle_deg": 139.441,
+              "lift_angle_deg": 139.44,
               "peak_speed_dps": 195.855,
               "mean_lift_speed_dps": 139.898
             }
@@ -1545,7 +1545,7 @@
             "imu": {
               "duration_s": 2.63,
               "lift_s": 1.018,
-              "lift_angle_deg": 143.997,
+              "lift_angle_deg": 144.0,
               "peak_speed_dps": 226.363,
               "mean_lift_speed_dps": 157.591
             }
@@ -1558,7 +1558,7 @@
             "imu": {
               "duration_s": 2.621,
               "lift_s": 1.018,
-              "lift_angle_deg": 136.972,
+              "lift_angle_deg": 136.97,
               "peak_speed_dps": 217.578,
               "mean_lift_speed_dps": 149.435
             }
@@ -1579,7 +1579,7 @@
             "imu": {
               "duration_s": 2.467,
               "lift_s": 1.027,
-              "lift_angle_deg": 147.235,
+              "lift_angle_deg": 147.23,
               "peak_speed_dps": 234.954,
               "mean_lift_speed_dps": 163.496
             }
@@ -1592,7 +1592,7 @@
             "imu": {
               "duration_s": 2.458,
               "lift_s": 1.056,
-              "lift_angle_deg": 136.328,
+              "lift_angle_deg": 136.33,
               "peak_speed_dps": 212.098,
               "mean_lift_speed_dps": 144.088
             }
@@ -1613,9 +1613,9 @@
             "imu": {
               "duration_s": 2.659,
               "lift_s": 1.104,
-              "lift_angle_deg": 142.552,
+              "lift_angle_deg": 142.55,
               "peak_speed_dps": 217.181,
-              "mean_lift_speed_dps": 147.17
+              "mean_lift_speed_dps": 147.169
             }
           },
           "left": {
@@ -1626,7 +1626,7 @@
             "imu": {
               "duration_s": 2.63,
               "lift_s": 1.152,
-              "lift_angle_deg": 140.245,
+              "lift_angle_deg": 140.24,
               "peak_speed_dps": 195.927,
               "mean_lift_speed_dps": 135.493
             }
@@ -1647,9 +1647,9 @@
             "imu": {
               "duration_s": 2.688,
               "lift_s": 1.094,
-              "lift_angle_deg": 146.576,
+              "lift_angle_deg": 146.58,
               "peak_speed_dps": 213.426,
-              "mean_lift_speed_dps": 154.318
+              "mean_lift_speed_dps": 154.319
             }
           },
           "left": {
@@ -1660,7 +1660,7 @@
             "imu": {
               "duration_s": 2.707,
               "lift_s": 1.142,
-              "lift_angle_deg": 144.665,
+              "lift_angle_deg": 144.66,
               "peak_speed_dps": 196.682,
               "mean_lift_speed_dps": 140.579
             }
@@ -1681,7 +1681,7 @@
             "imu": {
               "duration_s": 2.822,
               "lift_s": 1.142,
-              "lift_angle_deg": 148.905,
+              "lift_angle_deg": 148.91,
               "peak_speed_dps": 209.991,
               "mean_lift_speed_dps": 147.686
             }
@@ -1694,7 +1694,7 @@
             "imu": {
               "duration_s": 2.794,
               "lift_s": 1.19,
-              "lift_angle_deg": 142.143,
+              "lift_angle_deg": 142.14,
               "peak_speed_dps": 194.871,
               "mean_lift_speed_dps": 134.475
             }
@@ -1715,7 +1715,7 @@
             "imu": {
               "duration_s": 2.611,
               "lift_s": 1.075,
-              "lift_angle_deg": 147.728,
+              "lift_angle_deg": 147.73,
               "peak_speed_dps": 217.222,
               "mean_lift_speed_dps": 158.353
             }
@@ -1749,7 +1749,7 @@
             "imu": {
               "duration_s": 2.621,
               "lift_s": 1.19,
-              "lift_angle_deg": 144.898,
+              "lift_angle_deg": 144.9,
               "peak_speed_dps": 210.415,
               "mean_lift_speed_dps": 141.646
             }
@@ -1762,7 +1762,7 @@
             "imu": {
               "duration_s": 2.698,
               "lift_s": 1.238,
-              "lift_angle_deg": 137.873,
+              "lift_angle_deg": 137.87,
               "peak_speed_dps": 179.375,
               "mean_lift_speed_dps": 128.271
             }
@@ -1783,7 +1783,7 @@
             "imu": {
               "duration_s": 2.803,
               "lift_s": 1.171,
-              "lift_angle_deg": 145.826,
+              "lift_angle_deg": 145.83,
               "peak_speed_dps": 209.635,
               "mean_lift_speed_dps": 144.462
             }
@@ -1817,9 +1817,9 @@
             "imu": {
               "duration_s": 2.736,
               "lift_s": 1.19,
-              "lift_angle_deg": 153.125,
+              "lift_angle_deg": 153.13,
               "peak_speed_dps": 215.708,
-              "mean_lift_speed_dps": 148.33
+              "mean_lift_speed_dps": 148.329
             }
           },
           "left": {
@@ -1830,7 +1830,7 @@
             "imu": {
               "duration_s": 2.966,
               "lift_s": 1.267,
-              "lift_angle_deg": 144.513,
+              "lift_angle_deg": 144.51,
               "peak_speed_dps": 186.734,
               "mean_lift_speed_dps": 130.214
             }
@@ -1851,7 +1851,7 @@
             "imu": {
               "duration_s": 2.803,
               "lift_s": 1.344,
-              "lift_angle_deg": 147.547,
+              "lift_angle_deg": 147.55,
               "peak_speed_dps": 197.422,
               "mean_lift_speed_dps": 129.058
             }
@@ -1864,7 +1864,7 @@
             "imu": {
               "duration_s": 2.794,
               "lift_s": 1.402,
-              "lift_angle_deg": 149.108,
+              "lift_angle_deg": 149.11,
               "peak_speed_dps": 187.868,
               "mean_lift_speed_dps": 121.796
             }
@@ -1885,7 +1885,7 @@
             "imu": {
               "duration_s": 2.87,
               "lift_s": 1.392,
-              "lift_angle_deg": 145.772,
+              "lift_angle_deg": 145.77,
               "peak_speed_dps": 176.287,
               "mean_lift_speed_dps": 122.78
             }
@@ -1898,9 +1898,9 @@
             "imu": {
               "duration_s": 2.899,
               "lift_s": 1.45,
-              "lift_angle_deg": 146.713,
-              "peak_speed_dps": 159.456,
-              "mean_lift_speed_dps": 116.955
+              "lift_angle_deg": 146.71,
+              "peak_speed_dps": 155.427,
+              "mean_lift_speed_dps": 116.954
             }
           },
           "symmetry_index_pct": 5.091
@@ -1921,7 +1921,7 @@
               "lift_s": 1.392,
               "lift_angle_deg": 150.92,
               "peak_speed_dps": 214.059,
-              "mean_lift_speed_dps": 128.878
+              "mean_lift_speed_dps": 128.879
             }
           },
           "left": {
@@ -1932,7 +1932,7 @@
             "imu": {
               "duration_s": 2.698,
               "lift_s": 1.344,
-              "lift_angle_deg": 138.393,
+              "lift_angle_deg": 138.39,
               "peak_speed_dps": 207.404,
               "mean_lift_speed_dps": 121.369
             }
@@ -1953,7 +1953,7 @@
             "imu": {
               "duration_s": 2.842,
               "lift_s": 1.306,
-              "lift_angle_deg": 144.315,
+              "lift_angle_deg": 144.31,
               "peak_speed_dps": 184.073,
               "mean_lift_speed_dps": 128.453
             }
@@ -1966,7 +1966,7 @@
             "imu": {
               "duration_s": 2.803,
               "lift_s": 1.354,
-              "lift_angle_deg": 138.221,
+              "lift_angle_deg": 138.22,
               "peak_speed_dps": 163.047,
               "mean_lift_speed_dps": 116.547
             }
@@ -1987,9 +1987,9 @@
             "imu": {
               "duration_s": 2.957,
               "lift_s": 1.296,
-              "lift_angle_deg": 143.021,
+              "lift_angle_deg": 143.02,
               "peak_speed_dps": 169.968,
-              "mean_lift_speed_dps": 129.596
+              "mean_lift_speed_dps": 129.595
             }
           },
           "left": {
@@ -2000,7 +2000,7 @@
             "imu": {
               "duration_s": 2.947,
               "lift_s": 1.363,
-              "lift_angle_deg": 133.685,
+              "lift_angle_deg": 133.68,
               "peak_speed_dps": 153.442,
               "mean_lift_speed_dps": 113.83
             }
@@ -2021,7 +2021,7 @@
             "imu": {
               "duration_s": 2.774,
               "lift_s": 1.296,
-              "lift_angle_deg": 138.938,
+              "lift_angle_deg": 138.94,
               "peak_speed_dps": 174.02,
               "mean_lift_speed_dps": 125.788
             }
@@ -2034,8 +2034,8 @@
             "imu": {
               "duration_s": 2.861,
               "lift_s": 1.363,
-              "lift_angle_deg": 129.329,
-              "peak_speed_dps": 150.203,
+              "lift_angle_deg": 129.33,
+              "peak_speed_dps": 148.532,
               "mean_lift_speed_dps": 109.372
             }
           },
@@ -2055,7 +2055,7 @@
             "imu": {
               "duration_s": 3.091,
               "lift_s": 1.776,
-              "lift_angle_deg": 147.973,
+              "lift_angle_deg": 147.97,
               "peak_speed_dps": 183.523,
               "mean_lift_speed_dps": 103.48
             }
@@ -2068,7 +2068,7 @@
             "imu": {
               "duration_s": 2.976,
               "lift_s": 1.766,
-              "lift_angle_deg": 137.052,
+              "lift_angle_deg": 137.05,
               "peak_speed_dps": 166.324,
               "mean_lift_speed_dps": 93.911
             }
@@ -2089,7 +2089,7 @@
             "imu": {
               "duration_s": 2.928,
               "lift_s": 1.363,
-              "lift_angle_deg": 150.121,
+              "lift_angle_deg": 150.12,
               "peak_speed_dps": 193.925,
               "mean_lift_speed_dps": 130.797
             }
@@ -2102,7 +2102,7 @@
             "imu": {
               "duration_s": 2.899,
               "lift_s": 1.392,
-              "lift_angle_deg": 138.278,
+              "lift_angle_deg": 138.28,
               "peak_speed_dps": 176.097,
               "mean_lift_speed_dps": 116.39
             }
@@ -2123,7 +2123,7 @@
             "imu": {
               "duration_s": 3.062,
               "lift_s": 1.546,
-              "lift_angle_deg": 147.929,
+              "lift_angle_deg": 147.93,
               "peak_speed_dps": 190.492,
               "mean_lift_speed_dps": 116.106
             }
@@ -2136,8 +2136,8 @@
             "imu": {
               "duration_s": 3.062,
               "lift_s": 1.565,
-              "lift_angle_deg": 136.185,
-              "peak_speed_dps": 163.24,
+              "lift_angle_deg": 136.19,
+              "peak_speed_dps": 163.239,
               "mean_lift_speed_dps": 104.299
             }
           },
@@ -2157,8 +2157,8 @@
             "imu": {
               "duration_s": 2.765,
               "lift_s": 1.402,
-              "lift_angle_deg": 139.269,
-              "peak_speed_dps": 180.038,
+              "lift_angle_deg": 139.27,
+              "peak_speed_dps": 180.037,
               "mean_lift_speed_dps": 120.702
             }
           },
@@ -2170,8 +2170,8 @@
             "imu": {
               "duration_s": 2.611,
               "lift_s": 1.411,
-              "lift_angle_deg": 128.277,
-              "peak_speed_dps": 167.228,
+              "lift_angle_deg": 128.28,
+              "peak_speed_dps": 166.994,
               "mean_lift_speed_dps": 106.276
             }
           },
@@ -2191,8 +2191,8 @@
             "imu": {
               "duration_s": 3.072,
               "lift_s": 1.699,
-              "lift_angle_deg": 144.811,
-              "peak_speed_dps": 189.325,
+              "lift_angle_deg": 144.81,
+              "peak_speed_dps": 185.916,
               "mean_lift_speed_dps": 104.79
             }
           },
@@ -2204,7 +2204,7 @@
             "imu": {
               "duration_s": 3.043,
               "lift_s": 1.766,
-              "lift_angle_deg": 134.555,
+              "lift_angle_deg": 134.55,
               "peak_speed_dps": 181.202,
               "mean_lift_speed_dps": 90.798
             }
@@ -2225,8 +2225,8 @@
             "imu": {
               "duration_s": 2.918,
               "lift_s": 1.594,
-              "lift_angle_deg": 147.959,
-              "peak_speed_dps": 194.643,
+              "lift_angle_deg": 147.96,
+              "peak_speed_dps": 167.5,
               "mean_lift_speed_dps": 112.66
             }
           },
@@ -2238,8 +2238,8 @@
             "imu": {
               "duration_s": 2.736,
               "lift_s": 1.555,
-              "lift_angle_deg": 137.087,
-              "peak_speed_dps": 176.945,
+              "lift_angle_deg": 137.09,
+              "peak_speed_dps": 165.696,
               "mean_lift_speed_dps": 105.528
             }
           },
@@ -2259,8 +2259,8 @@
             "imu": {
               "duration_s": 3.725,
               "lift_s": 2.256,
-              "lift_angle_deg": 151.956,
-              "peak_speed_dps": 177.755,
+              "lift_angle_deg": 151.96,
+              "peak_speed_dps": 137.691,
               "mean_lift_speed_dps": 85.361
             }
           },
@@ -2272,8 +2272,8 @@
             "imu": {
               "duration_s": 3.648,
               "lift_s": 2.314,
-              "lift_angle_deg": 136.808,
-              "peak_speed_dps": 157.523,
+              "lift_angle_deg": 136.81,
+              "peak_speed_dps": 133.556,
               "mean_lift_speed_dps": 74.598
             }
           },
@@ -2293,8 +2293,8 @@
             "imu": {
               "duration_s": 3.466,
               "lift_s": 1.997,
-              "lift_angle_deg": 160.825,
-              "peak_speed_dps": 185.841,
+              "lift_angle_deg": 160.82,
+              "peak_speed_dps": 161.645,
               "mean_lift_speed_dps": 101.055
             }
           },
@@ -2306,8 +2306,8 @@
             "imu": {
               "duration_s": 3.398,
               "lift_s": 2.026,
-              "lift_angle_deg": 153.144,
-              "peak_speed_dps": 173.097,
+              "lift_angle_deg": 153.14,
+              "peak_speed_dps": 157.947,
               "mean_lift_speed_dps": 91.223
             }
           },
@@ -2327,8 +2327,8 @@
             "imu": {
               "duration_s": 3.926,
               "lift_s": 2.122,
-              "lift_angle_deg": 169.011,
-              "peak_speed_dps": 140.879,
+              "lift_angle_deg": 169.01,
+              "peak_speed_dps": 128.256,
               "mean_lift_speed_dps": 99.285
             }
           },
@@ -2341,7 +2341,7 @@
               "duration_s": 4.099,
               "lift_s": 2.189,
               "lift_angle_deg": 164.11,
-              "peak_speed_dps": 155.573,
+              "peak_speed_dps": 125.974,
               "mean_lift_speed_dps": 90.159
             }
           },
@@ -2361,7 +2361,7 @@
             "imu": {
               "duration_s": 3.293,
               "lift_s": 1.67,
-              "lift_angle_deg": 163.519,
+              "lift_angle_deg": 163.52,
               "peak_speed_dps": 187.694,
               "mean_lift_speed_dps": 119.54
             }
@@ -2374,7 +2374,7 @@
             "imu": {
               "duration_s": 3.293,
               "lift_s": 1.69,
-              "lift_angle_deg": 155.488,
+              "lift_angle_deg": 155.49,
               "peak_speed_dps": 175.944,
               "mean_lift_speed_dps": 111.243
             }
@@ -2395,7 +2395,7 @@
             "imu": {
               "duration_s": 3.178,
               "lift_s": 1.795,
-              "lift_angle_deg": 155.668,
+              "lift_angle_deg": 155.67,
               "peak_speed_dps": 190.863,
               "mean_lift_speed_dps": 106.26
             }
@@ -2408,7 +2408,7 @@
             "imu": {
               "duration_s": 3.139,
               "lift_s": 1.834,
-              "lift_angle_deg": 141.327,
+              "lift_angle_deg": 141.33,
               "peak_speed_dps": 171.355,
               "mean_lift_speed_dps": 91.401
             }
@@ -2429,7 +2429,7 @@
             "imu": {
               "duration_s": 3.619,
               "lift_s": 1.622,
-              "lift_angle_deg": 180.612,
+              "lift_angle_deg": 180.61,
               "peak_speed_dps": 177.393,
               "mean_lift_speed_dps": 131.245
             }
@@ -2442,8 +2442,8 @@
             "imu": {
               "duration_s": 3.754,
               "lift_s": 1.69,
-              "lift_angle_deg": 158.729,
-              "peak_speed_dps": 158.645,
+              "lift_angle_deg": 158.73,
+              "peak_speed_dps": 157.461,
               "mean_lift_speed_dps": 110.036
             }
           },
@@ -2463,7 +2463,7 @@
             "imu": {
               "duration_s": 3.091,
               "lift_s": 1.574,
-              "lift_angle_deg": 167.809,
+              "lift_angle_deg": 167.81,
               "peak_speed_dps": 171.955,
               "mean_lift_speed_dps": 127.753
             }
@@ -2497,8 +2497,8 @@
             "imu": {
               "duration_s": 3.677,
               "lift_s": 2.294,
-              "lift_angle_deg": 171.951,
-              "peak_speed_dps": 175.583,
+              "lift_angle_deg": 171.95,
+              "peak_speed_dps": 132.988,
               "mean_lift_speed_dps": 96.121
             }
           },
@@ -2510,8 +2510,8 @@
             "imu": {
               "duration_s": 4.003,
               "lift_s": 2.371,
-              "lift_angle_deg": 162.562,
-              "peak_speed_dps": 194.42,
+              "lift_angle_deg": 162.56,
+              "peak_speed_dps": 118.707,
               "mean_lift_speed_dps": 85.377
             }
           },
@@ -2531,8 +2531,8 @@
             "imu": {
               "duration_s": 3.811,
               "lift_s": 2.179,
-              "lift_angle_deg": 181.026,
-              "peak_speed_dps": 162.357,
+              "lift_angle_deg": 181.03,
+              "peak_speed_dps": 142.975,
               "mean_lift_speed_dps": 101.844
             }
           },
@@ -2544,8 +2544,8 @@
             "imu": {
               "duration_s": 3.802,
               "lift_s": 2.237,
-              "lift_angle_deg": 174.134,
-              "peak_speed_dps": 140.678,
+              "lift_angle_deg": 174.13,
+              "peak_speed_dps": 132.523,
               "mean_lift_speed_dps": 94.087
             }
           },
@@ -2565,8 +2565,8 @@
             "imu": {
               "duration_s": 3.763,
               "lift_s": 2.198,
-              "lift_angle_deg": 144.109,
-              "peak_speed_dps": 173.384,
+              "lift_angle_deg": 144.11,
+              "peak_speed_dps": 121.142,
               "mean_lift_speed_dps": 84.112
             }
           },
@@ -2578,8 +2578,8 @@
             "imu": {
               "duration_s": 3.629,
               "lift_s": 2.294,
-              "lift_angle_deg": 134.131,
-              "peak_speed_dps": 149.188,
+              "lift_angle_deg": 134.13,
+              "peak_speed_dps": 111.373,
               "mean_lift_speed_dps": 73.874
             }
           },
@@ -2599,8 +2599,8 @@
             "imu": {
               "duration_s": 3.648,
               "lift_s": 2.477,
-              "lift_angle_deg": 164.812,
-              "peak_speed_dps": 219.774,
+              "lift_angle_deg": 164.81,
+              "peak_speed_dps": 145.312,
               "mean_lift_speed_dps": 85.707
             }
           },
@@ -2612,8 +2612,8 @@
             "imu": {
               "duration_s": 3.706,
               "lift_s": 2.477,
-              "lift_angle_deg": 152.131,
-              "peak_speed_dps": 177.422,
+              "lift_angle_deg": 152.13,
+              "peak_speed_dps": 151.304,
               "mean_lift_speed_dps": 78.463
             }
           },
@@ -2633,8 +2633,8 @@
             "imu": {
               "duration_s": 4.282,
               "lift_s": 2.554,
-              "lift_angle_deg": 157.279,
-              "peak_speed_dps": 145.317,
+              "lift_angle_deg": 157.28,
+              "peak_speed_dps": 116.156,
               "mean_lift_speed_dps": 81.888
             }
           },
@@ -2646,8 +2646,8 @@
             "imu": {
               "duration_s": 4.224,
               "lift_s": 2.659,
-              "lift_angle_deg": 146.086,
-              "peak_speed_dps": 139.557,
+              "lift_angle_deg": 146.09,
+              "peak_speed_dps": 102.258,
               "mean_lift_speed_dps": 71.252
             }
           },
@@ -2667,8 +2667,8 @@
             "imu": {
               "duration_s": 3.197,
               "lift_s": 1.843,
-              "lift_angle_deg": 161.185,
-              "peak_speed_dps": 171.326,
+              "lift_angle_deg": 161.19,
+              "peak_speed_dps": 138.532,
               "mean_lift_speed_dps": 109.265
             }
           },
@@ -2680,8 +2680,8 @@
             "imu": {
               "duration_s": 3.245,
               "lift_s": 1.92,
-              "lift_angle_deg": 152.965,
-              "peak_speed_dps": 163.077,
+              "lift_angle_deg": 152.97,
+              "peak_speed_dps": 131.933,
               "mean_lift_speed_dps": 96.895
             }
           },
@@ -2701,8 +2701,8 @@
             "imu": {
               "duration_s": 4.109,
               "lift_s": 2.093,
-              "lift_angle_deg": 165.833,
-              "peak_speed_dps": 155.678,
+              "lift_angle_deg": 165.83,
+              "peak_speed_dps": 117.263,
               "mean_lift_speed_dps": 96.748
             }
           },
@@ -2714,8 +2714,8 @@
             "imu": {
               "duration_s": 3.888,
               "lift_s": 2.093,
-              "lift_angle_deg": 156.518,
-              "peak_speed_dps": 170.491,
+              "lift_angle_deg": 156.52,
+              "peak_speed_dps": 113.345,
               "mean_lift_speed_dps": 89.612
             }
           },
@@ -2735,8 +2735,8 @@
             "imu": {
               "duration_s": 3.446,
               "lift_s": 1.882,
-              "lift_angle_deg": 169.201,
-              "peak_speed_dps": 209.924,
+              "lift_angle_deg": 169.2,
+              "peak_speed_dps": 165.198,
               "mean_lift_speed_dps": 109.713
             }
           },
@@ -2748,8 +2748,8 @@
             "imu": {
               "duration_s": 3.485,
               "lift_s": 1.882,
-              "lift_angle_deg": 160.067,
-              "peak_speed_dps": 178.677,
+              "lift_angle_deg": 160.07,
+              "peak_speed_dps": 142.977,
               "mean_lift_speed_dps": 101.447
             }
           },
@@ -2769,8 +2769,8 @@
             "imu": {
               "duration_s": 3.053,
               "lift_s": 1.834,
-              "lift_angle_deg": 174.164,
-              "peak_speed_dps": 204.518,
+              "lift_angle_deg": 174.16,
+              "peak_speed_dps": 166.918,
               "mean_lift_speed_dps": 116.258
             }
           },
@@ -2783,7 +2783,7 @@
               "duration_s": 3.014,
               "lift_s": 1.862,
               "lift_angle_deg": 162.12,
-              "peak_speed_dps": 168.309,
+              "peak_speed_dps": 156.591,
               "mean_lift_speed_dps": 102.485
             }
           },
@@ -2803,8 +2803,8 @@
             "imu": {
               "duration_s": 3.437,
               "lift_s": 1.642,
-              "lift_angle_deg": 160.531,
-              "peak_speed_dps": 189.348,
+              "lift_angle_deg": 160.53,
+              "peak_speed_dps": 135.638,
               "mean_lift_speed_dps": 115.591
             }
           },
@@ -2816,8 +2816,8 @@
             "imu": {
               "duration_s": 3.322,
               "lift_s": 1.728,
-              "lift_angle_deg": 148.215,
-              "peak_speed_dps": 171.375,
+              "lift_angle_deg": 148.21,
+              "peak_speed_dps": 131.562,
               "mean_lift_speed_dps": 102.811
             }
           },
@@ -2837,8 +2837,8 @@
             "imu": {
               "duration_s": 3.082,
               "lift_s": 1.805,
-              "lift_angle_deg": 149.691,
-              "peak_speed_dps": 175.73,
+              "lift_angle_deg": 149.69,
+              "peak_speed_dps": 151.59,
               "mean_lift_speed_dps": 104.461
             }
           },
@@ -2850,8 +2850,8 @@
             "imu": {
               "duration_s": 3.053,
               "lift_s": 1.872,
-              "lift_angle_deg": 147.615,
-              "peak_speed_dps": 189.813,
+              "lift_angle_deg": 147.62,
+              "peak_speed_dps": 147.601,
               "mean_lift_speed_dps": 95.259
             }
           },
@@ -2871,7 +2871,7 @@
             "imu": {
               "duration_s": 3.245,
               "lift_s": 1.92,
-              "lift_angle_deg": 172.821,
+              "lift_angle_deg": 172.82,
               "peak_speed_dps": 182.391,
               "mean_lift_speed_dps": 110.513
             }
@@ -2884,8 +2884,8 @@
             "imu": {
               "duration_s": 3.13,
               "lift_s": 1.901,
-              "lift_angle_deg": 148.845,
-              "peak_speed_dps": 175.235,
+              "lift_angle_deg": 148.85,
+              "peak_speed_dps": 153.026,
               "mean_lift_speed_dps": 94.776
             }
           },
@@ -2905,7 +2905,7 @@
             "imu": {
               "duration_s": 2.851,
               "lift_s": 1.498,
-              "lift_angle_deg": 132.263,
+              "lift_angle_deg": 132.26,
               "peak_speed_dps": 157.115,
               "mean_lift_speed_dps": 109.654
             }
@@ -2919,7 +2919,7 @@
               "duration_s": 2.861,
               "lift_s": 1.555,
               "lift_angle_deg": 120.28,
-              "peak_speed_dps": 132.366,
+              "peak_speed_dps": 130.288,
               "mean_lift_speed_dps": 94.784
             }
           },
@@ -2939,8 +2939,8 @@
             "imu": {
               "duration_s": 2.486,
               "lift_s": 1.267,
-              "lift_angle_deg": 67.111,
-              "peak_speed_dps": 212.604,
+              "lift_angle_deg": 67.11,
+              "peak_speed_dps": 134.762,
               "mean_lift_speed_dps": 72.734
             }
           },
@@ -2952,8 +2952,8 @@
             "imu": {
               "duration_s": 2.592,
               "lift_s": 1.392,
-              "lift_angle_deg": 64.353,
-              "peak_speed_dps": 175.009,
+              "lift_angle_deg": 64.35,
+              "peak_speed_dps": 103.675,
               "mean_lift_speed_dps": 60.102
             }
           },
@@ -2974,7 +2974,7 @@
               "duration_s": 4.358,
               "lift_s": 2.4,
               "lift_angle_deg": 91.2,
-              "peak_speed_dps": 133.193,
+              "peak_speed_dps": 98.068,
               "mean_lift_speed_dps": 57.258
             }
           },
@@ -2986,8 +2986,8 @@
             "imu": {
               "duration_s": 4.397,
               "lift_s": 2.65,
-              "lift_angle_deg": 84.491,
-              "peak_speed_dps": 131.908,
+              "lift_angle_deg": 84.49,
+              "peak_speed_dps": 81.36,
               "mean_lift_speed_dps": 48.636
             }
           },
@@ -3007,8 +3007,8 @@
             "imu": {
               "duration_s": 4.339,
               "lift_s": 2.784,
-              "lift_angle_deg": 188.699,
-              "peak_speed_dps": 180.451,
+              "lift_angle_deg": 188.7,
+              "peak_speed_dps": 122.981,
               "mean_lift_speed_dps": 89.486
             }
           },
@@ -3020,8 +3020,8 @@
             "imu": {
               "duration_s": 4.397,
               "lift_s": 2.918,
-              "lift_angle_deg": 162.712,
-              "peak_speed_dps": 162.955,
+              "lift_angle_deg": 162.71,
+              "peak_speed_dps": 121.199,
               "mean_lift_speed_dps": 72.689
             }
           },
@@ -3041,8 +3041,8 @@
             "imu": {
               "duration_s": 2.688,
               "lift_s": 1.421,
-              "lift_angle_deg": 92.245,
-              "peak_speed_dps": 202.586,
+              "lift_angle_deg": 92.24,
+              "peak_speed_dps": 149.88,
               "mean_lift_speed_dps": 83.66
             }
           },
@@ -3054,8 +3054,8 @@
             "imu": {
               "duration_s": 2.765,
               "lift_s": 1.526,
-              "lift_angle_deg": 101.754,
-              "peak_speed_dps": 201.272,
+              "lift_angle_deg": 101.75,
+              "peak_speed_dps": 150.856,
               "mean_lift_speed_dps": 82.122
             }
           },
@@ -3076,7 +3076,7 @@
               "duration_s": 3.437,
               "lift_s": 2.189,
               "lift_angle_deg": 134.87,
-              "peak_speed_dps": 180.22,
+              "peak_speed_dps": 116.296,
               "mean_lift_speed_dps": 81.408
             }
           },
@@ -3088,8 +3088,8 @@
             "imu": {
               "duration_s": 3.331,
               "lift_s": 2.026,
-              "lift_angle_deg": 125.101,
-              "peak_speed_dps": 175.86,
+              "lift_angle_deg": 125.1,
+              "peak_speed_dps": 113.157,
               "mean_lift_speed_dps": 78.549
             }
           },
@@ -3109,7 +3109,7 @@
             "imu": {
               "duration_s": 2.784,
               "lift_s": 1.68,
-              "lift_angle_deg": 172.823,
+              "lift_angle_deg": 172.82,
               "peak_speed_dps": 220.702,
               "mean_lift_speed_dps": 127.397
             }
@@ -3122,7 +3122,7 @@
             "imu": {
               "duration_s": 2.765,
               "lift_s": 1.699,
-              "lift_angle_deg": 153.741,
+              "lift_angle_deg": 153.74,
               "peak_speed_dps": 189.745,
               "mean_lift_speed_dps": 108.941
             }
@@ -3143,8 +3143,8 @@
             "imu": {
               "duration_s": 2.774,
               "lift_s": 1.526,
-              "lift_angle_deg": 167.258,
-              "peak_speed_dps": 212.268,
+              "lift_angle_deg": 167.26,
+              "peak_speed_dps": 175.208,
               "mean_lift_speed_dps": 127.429
             }
           },
@@ -3156,8 +3156,8 @@
             "imu": {
               "duration_s": 2.774,
               "lift_s": 1.603,
-              "lift_angle_deg": 156.754,
-              "peak_speed_dps": 181.759,
+              "lift_angle_deg": 156.75,
+              "peak_speed_dps": 146.659,
               "mean_lift_speed_dps": 112.139
             }
           },
@@ -3177,8 +3177,8 @@
             "imu": {
               "duration_s": 4.176,
               "lift_s": 3.12,
-              "lift_angle_deg": 159.969,
-              "peak_speed_dps": 240.337,
+              "lift_angle_deg": 159.97,
+              "peak_speed_dps": 132.571,
               "mean_lift_speed_dps": 70.859
             }
           },
@@ -3190,8 +3190,8 @@
             "imu": {
               "duration_s": 4.205,
               "lift_s": 3.168,
-              "lift_angle_deg": 153.124,
-              "peak_speed_dps": 203.323,
+              "lift_angle_deg": 153.12,
+              "peak_speed_dps": 124.394,
               "mean_lift_speed_dps": 63.602
             }
           },
@@ -3211,8 +3211,8 @@
             "imu": {
               "duration_s": 7.709,
               "lift_s": 1.094,
-              "lift_angle_deg": 61.749,
-              "peak_speed_dps": 252.001,
+              "lift_angle_deg": 61.75,
+              "peak_speed_dps": 133.381,
               "mean_lift_speed_dps": 76.819
             }
           },
@@ -3224,8 +3224,8 @@
             "imu": {
               "duration_s": 7.891,
               "lift_s": 1.037,
-              "lift_angle_deg": 50.494,
-              "peak_speed_dps": 295.694,
+              "lift_angle_deg": 50.49,
+              "peak_speed_dps": 113.582,
               "mean_lift_speed_dps": 67.317
             }
           },
@@ -3241,18 +3241,18 @@
         "left": {
           "n_reps": 61,
           "velocity_loss_pct": 28.253,
-          "peak_velocity_loss_pct": -41.37,
-          "rom_loss_pct": 13.129,
-          "lift_duration_change_pct": 34.134,
+          "peak_velocity_loss_pct": 20.126,
+          "rom_loss_pct": 13.131,
+          "lift_duration_change_pct": 34.146,
           "mean_lift_speed_dps": 107.434,
-          "mean_rom_deg": 139.403
+          "mean_rom_deg": 139.402
         },
         "right": {
           "n_reps": 61,
           "velocity_loss_pct": 23.139,
-          "peak_velocity_loss_pct": -39.601,
-          "rom_loss_pct": 8.338,
-          "lift_duration_change_pct": 33.457,
+          "peak_velocity_loss_pct": 12.595,
+          "rom_loss_pct": 8.335,
+          "lift_duration_change_pct": 33.482,
           "mean_lift_speed_dps": 118.739,
           "mean_rom_deg": 148.05
         }
@@ -3314,7 +3314,7 @@
             "imu": {
               "duration_s": 2.266,
               "lift_s": 1.142,
-              "lift_angle_deg": 143.775,
+              "lift_angle_deg": 143.78,
               "peak_speed_dps": 203.113,
               "mean_lift_speed_dps": 130.301
             }
@@ -3327,9 +3327,9 @@
             "imu": {
               "duration_s": 2.227,
               "lift_s": 1.142,
-              "lift_angle_deg": 134.675,
+              "lift_angle_deg": 134.68,
               "peak_speed_dps": 182.949,
-              "mean_lift_speed_dps": 127.455
+              "mean_lift_speed_dps": 127.454
             }
           },
           "symmetry_index_pct": -8.885
@@ -3348,8 +3348,8 @@
             "imu": {
               "duration_s": 1.882,
               "lift_s": 0.874,
-              "lift_angle_deg": 134.754,
-              "peak_speed_dps": 220.865,
+              "lift_angle_deg": 134.75,
+              "peak_speed_dps": 218.948,
               "mean_lift_speed_dps": 156.676
             }
           },
@@ -3361,8 +3361,8 @@
             "imu": {
               "duration_s": 1.862,
               "lift_s": 0.902,
-              "lift_angle_deg": 126.082,
-              "peak_speed_dps": 195.769,
+              "lift_angle_deg": 126.08,
+              "peak_speed_dps": 190.852,
               "mean_lift_speed_dps": 140.323
             }
           },
@@ -3382,8 +3382,8 @@
             "imu": {
               "duration_s": 1.939,
               "lift_s": 0.883,
-              "lift_angle_deg": 134.794,
-              "peak_speed_dps": 231.013,
+              "lift_angle_deg": 134.79,
+              "peak_speed_dps": 216.447,
               "mean_lift_speed_dps": 154.114
             }
           },
@@ -3395,7 +3395,7 @@
             "imu": {
               "duration_s": 1.958,
               "lift_s": 0.95,
-              "lift_angle_deg": 123.636,
+              "lift_angle_deg": 123.64,
               "peak_speed_dps": 193.781,
               "mean_lift_speed_dps": 130.677
             }
@@ -3416,8 +3416,8 @@
             "imu": {
               "duration_s": 1.901,
               "lift_s": 0.826,
-              "lift_angle_deg": 121.561,
-              "peak_speed_dps": 212.311,
+              "lift_angle_deg": 121.56,
+              "peak_speed_dps": 209.692,
               "mean_lift_speed_dps": 150.401
             }
           },
@@ -3429,8 +3429,8 @@
             "imu": {
               "duration_s": 1.882,
               "lift_s": 0.854,
-              "lift_angle_deg": 109.178,
-              "peak_speed_dps": 192.786,
+              "lift_angle_deg": 109.18,
+              "peak_speed_dps": 188.006,
               "mean_lift_speed_dps": 128.489
             }
           },
@@ -3450,7 +3450,7 @@
             "imu": {
               "duration_s": 1.968,
               "lift_s": 0.902,
-              "lift_angle_deg": 134.196,
+              "lift_angle_deg": 134.2,
               "peak_speed_dps": 232.104,
               "mean_lift_speed_dps": 157.782
             }
@@ -3463,7 +3463,7 @@
             "imu": {
               "duration_s": 1.968,
               "lift_s": 0.95,
-              "lift_angle_deg": 110.181,
+              "lift_angle_deg": 110.18,
               "peak_speed_dps": 187.81,
               "mean_lift_speed_dps": 121.456
             }
@@ -3484,8 +3484,8 @@
             "imu": {
               "duration_s": 2.611,
               "lift_s": 1.181,
-              "lift_angle_deg": 155.233,
-              "peak_speed_dps": 222.03,
+              "lift_angle_deg": 155.23,
+              "peak_speed_dps": 183.793,
               "mean_lift_speed_dps": 133.746
             }
           },
@@ -3497,8 +3497,8 @@
             "imu": {
               "duration_s": 2.803,
               "lift_s": 1.296,
-              "lift_angle_deg": 141.246,
-              "peak_speed_dps": 175.554,
+              "lift_angle_deg": 141.25,
+              "peak_speed_dps": 142.611,
               "mean_lift_speed_dps": 110.442
             }
           },
@@ -3518,7 +3518,7 @@
             "imu": {
               "duration_s": 1.968,
               "lift_s": 0.998,
-              "lift_angle_deg": 143.065,
+              "lift_angle_deg": 143.06,
               "peak_speed_dps": 228.539,
               "mean_lift_speed_dps": 152.108
             }
@@ -3531,7 +3531,7 @@
             "imu": {
               "duration_s": 1.997,
               "lift_s": 1.066,
-              "lift_angle_deg": 128.741,
+              "lift_angle_deg": 128.74,
               "peak_speed_dps": 199.519,
               "mean_lift_speed_dps": 123.601
             }
@@ -3552,8 +3552,8 @@
             "imu": {
               "duration_s": 2.237,
               "lift_s": 1.027,
-              "lift_angle_deg": 118.715,
-              "peak_speed_dps": 191.835,
+              "lift_angle_deg": 118.71,
+              "peak_speed_dps": 164.309,
               "mean_lift_speed_dps": 117.035
             }
           },
@@ -3565,8 +3565,8 @@
             "imu": {
               "duration_s": 2.246,
               "lift_s": 1.104,
-              "lift_angle_deg": 108.487,
-              "peak_speed_dps": 165.156,
+              "lift_angle_deg": 108.49,
+              "peak_speed_dps": 145.694,
               "mean_lift_speed_dps": 100.497
             }
           },
@@ -3586,8 +3586,8 @@
             "imu": {
               "duration_s": 2.63,
               "lift_s": 1.306,
-              "lift_angle_deg": 153.989,
-              "peak_speed_dps": 205.567,
+              "lift_angle_deg": 153.99,
+              "peak_speed_dps": 190.278,
               "mean_lift_speed_dps": 123.449
             }
           },
@@ -3599,8 +3599,8 @@
             "imu": {
               "duration_s": 2.63,
               "lift_s": 1.334,
-              "lift_angle_deg": 142.127,
-              "peak_speed_dps": 192.257,
+              "lift_angle_deg": 142.13,
+              "peak_speed_dps": 160.178,
               "mean_lift_speed_dps": 111.034
             }
           },
@@ -3620,8 +3620,8 @@
             "imu": {
               "duration_s": 2.554,
               "lift_s": 1.334,
-              "lift_angle_deg": 151.173,
-              "peak_speed_dps": 227.75,
+              "lift_angle_deg": 151.17,
+              "peak_speed_dps": 192.869,
               "mean_lift_speed_dps": 119.648
             }
           },
@@ -3633,8 +3633,8 @@
             "imu": {
               "duration_s": 2.726,
               "lift_s": 1.45,
-              "lift_angle_deg": 140.193,
-              "peak_speed_dps": 204.302,
+              "lift_angle_deg": 140.19,
+              "peak_speed_dps": 162.155,
               "mean_lift_speed_dps": 101.002
             }
           },
@@ -3654,8 +3654,8 @@
             "imu": {
               "duration_s": 2.362,
               "lift_s": 1.315,
-              "lift_angle_deg": 149.202,
-              "peak_speed_dps": 227.411,
+              "lift_angle_deg": 149.2,
+              "peak_speed_dps": 179.507,
               "mean_lift_speed_dps": 116.897
             }
           },
@@ -3668,7 +3668,7 @@
               "duration_s": 2.352,
               "lift_s": 1.344,
               "lift_angle_deg": 134.93,
-              "peak_speed_dps": 193.164,
+              "peak_speed_dps": 155.856,
               "mean_lift_speed_dps": 103.639
             }
           },
@@ -3688,8 +3688,8 @@
             "imu": {
               "duration_s": 3.331,
               "lift_s": 2.17,
-              "lift_angle_deg": 147.224,
-              "peak_speed_dps": 226.885,
+              "lift_angle_deg": 147.22,
+              "peak_speed_dps": 130.47,
               "mean_lift_speed_dps": 69.986
             }
           },
@@ -3702,7 +3702,7 @@
               "duration_s": 3.331,
               "lift_s": 2.227,
               "lift_angle_deg": 127.08,
-              "peak_speed_dps": 178.705,
+              "peak_speed_dps": 99.822,
               "mean_lift_speed_dps": 58.443
             }
           },
@@ -3722,8 +3722,8 @@
             "imu": {
               "duration_s": 2.16,
               "lift_s": 0.931,
-              "lift_angle_deg": 65.469,
-              "peak_speed_dps": 215.43,
+              "lift_angle_deg": 65.47,
+              "peak_speed_dps": 141.031,
               "mean_lift_speed_dps": 71.663
             }
           },
@@ -3735,8 +3735,8 @@
             "imu": {
               "duration_s": 3.85,
               "lift_s": 2.707,
-              "lift_angle_deg": 136.828,
-              "peak_speed_dps": 226.271,
+              "lift_angle_deg": 136.83,
+              "peak_speed_dps": 120.648,
               "mean_lift_speed_dps": 52.365
             }
           },
@@ -3756,8 +3756,8 @@
             "imu": {
               "duration_s": 3.571,
               "lift_s": 2.304,
-              "lift_angle_deg": 163.933,
-              "peak_speed_dps": 224.463,
+              "lift_angle_deg": 163.93,
+              "peak_speed_dps": 123.42,
               "mean_lift_speed_dps": 74.139
             }
           },
@@ -3769,8 +3769,8 @@
             "imu": {
               "duration_s": 3.552,
               "lift_s": 2.333,
-              "lift_angle_deg": 151.822,
-              "peak_speed_dps": 196.035,
+              "lift_angle_deg": 151.82,
+              "peak_speed_dps": 122.593,
               "mean_lift_speed_dps": 67.639
             }
           },
@@ -3790,8 +3790,8 @@
             "imu": {
               "duration_s": 4.637,
               "lift_s": 3.37,
-              "lift_angle_deg": 159.643,
-              "peak_speed_dps": 210.95,
+              "lift_angle_deg": 159.64,
+              "peak_speed_dps": 84.155,
               "mean_lift_speed_dps": 53.333
             }
           },
@@ -3803,8 +3803,8 @@
             "imu": {
               "duration_s": 4.714,
               "lift_s": 3.36,
-              "lift_angle_deg": 152.481,
-              "peak_speed_dps": 198.645,
+              "lift_angle_deg": 152.48,
+              "peak_speed_dps": 68.442,
               "mean_lift_speed_dps": 47.431
             }
           },
@@ -3824,8 +3824,8 @@
             "imu": {
               "duration_s": 3.254,
               "lift_s": 2.026,
-              "lift_angle_deg": 162.362,
-              "peak_speed_dps": 211.104,
+              "lift_angle_deg": 162.36,
+              "peak_speed_dps": 115.692,
               "mean_lift_speed_dps": 85.808
             }
           },
@@ -3837,8 +3837,8 @@
             "imu": {
               "duration_s": 3.178,
               "lift_s": 2.045,
-              "lift_angle_deg": 145.921,
-              "peak_speed_dps": 190.128,
+              "lift_angle_deg": 145.92,
+              "peak_speed_dps": 107.231,
               "mean_lift_speed_dps": 74.599
             }
           },
@@ -3858,8 +3858,8 @@
             "imu": {
               "duration_s": 3.206,
               "lift_s": 1.997,
-              "lift_angle_deg": 157.737,
-              "peak_speed_dps": 226.627,
+              "lift_angle_deg": 157.74,
+              "peak_speed_dps": 115.624,
               "mean_lift_speed_dps": 86.374
             }
           },
@@ -3871,9 +3871,9 @@
             "imu": {
               "duration_s": 3.197,
               "lift_s": 2.026,
-              "lift_angle_deg": 133.744,
-              "peak_speed_dps": 190.575,
-              "mean_lift_speed_dps": 68.223
+              "lift_angle_deg": 133.74,
+              "peak_speed_dps": 89.131,
+              "mean_lift_speed_dps": 68.224
             }
           },
           "symmetry_index_pct": 11.587
@@ -3892,8 +3892,8 @@
             "imu": {
               "duration_s": 3.754,
               "lift_s": 2.17,
-              "lift_angle_deg": 154.545,
-              "peak_speed_dps": 213.308,
+              "lift_angle_deg": 154.55,
+              "peak_speed_dps": 134.61,
               "mean_lift_speed_dps": 73.984
             }
           },
@@ -3905,8 +3905,8 @@
             "imu": {
               "duration_s": 3.341,
               "lift_s": 2.15,
-              "lift_angle_deg": 138.183,
-              "peak_speed_dps": 191.938,
+              "lift_angle_deg": 138.18,
+              "peak_speed_dps": 118.915,
               "mean_lift_speed_dps": 66.77
             }
           },
@@ -3926,8 +3926,8 @@
             "imu": {
               "duration_s": 4.042,
               "lift_s": 1.939,
-              "lift_angle_deg": 166.458,
-              "peak_speed_dps": 186.581,
+              "lift_angle_deg": 166.46,
+              "peak_speed_dps": 130.841,
               "mean_lift_speed_dps": 93.451
             }
           },
@@ -3939,9 +3939,9 @@
             "imu": {
               "duration_s": 3.61,
               "lift_s": 1.93,
-              "lift_angle_deg": 157.218,
-              "peak_speed_dps": 196.372,
-              "mean_lift_speed_dps": 87.048
+              "lift_angle_deg": 157.22,
+              "peak_speed_dps": 142.365,
+              "mean_lift_speed_dps": 87.047
             }
           },
           "symmetry_index_pct": -0.707
@@ -3960,8 +3960,8 @@
             "imu": {
               "duration_s": 4.234,
               "lift_s": 2.765,
-              "lift_angle_deg": 176.527,
-              "peak_speed_dps": 208.234,
+              "lift_angle_deg": 176.53,
+              "peak_speed_dps": 117.108,
               "mean_lift_speed_dps": 69.399
             }
           },
@@ -3973,8 +3973,8 @@
             "imu": {
               "duration_s": 2.573,
               "lift_s": 1.2,
-              "lift_angle_deg": 69.091,
-              "peak_speed_dps": 186.537,
+              "lift_angle_deg": 69.09,
+              "peak_speed_dps": 111.294,
               "mean_lift_speed_dps": 60.607
             }
           },
@@ -3994,8 +3994,8 @@
             "imu": {
               "duration_s": 2.698,
               "lift_s": 1.603,
-              "lift_angle_deg": 153.698,
-              "peak_speed_dps": 228.556,
+              "lift_angle_deg": 153.7,
+              "peak_speed_dps": 157.289,
               "mean_lift_speed_dps": 100.151
             }
           },
@@ -4007,8 +4007,8 @@
             "imu": {
               "duration_s": 2.669,
               "lift_s": 1.584,
-              "lift_angle_deg": 128.343,
-              "peak_speed_dps": 181.917,
+              "lift_angle_deg": 128.34,
+              "peak_speed_dps": 129.193,
               "mean_lift_speed_dps": 84.631
             }
           },
@@ -4028,8 +4028,8 @@
             "imu": {
               "duration_s": 3.926,
               "lift_s": 1.805,
-              "lift_angle_deg": 87.248,
-              "peak_speed_dps": 244.976,
+              "lift_angle_deg": 87.25,
+              "peak_speed_dps": 99.963,
               "mean_lift_speed_dps": 53.755
             }
           },
@@ -4041,8 +4041,8 @@
             "imu": {
               "duration_s": 3.888,
               "lift_s": 1.795,
-              "lift_angle_deg": 72.989,
-              "peak_speed_dps": 221.528,
+              "lift_angle_deg": 72.99,
+              "peak_speed_dps": 88.141,
               "mean_lift_speed_dps": 43.662
             }
           },
@@ -4058,20 +4058,20 @@
         "left": {
           "n_reps": 22,
           "velocity_loss_pct": 52.592,
-          "peak_velocity_loss_pct": -3.054,
-          "rom_loss_pct": 29.649,
-          "lift_duration_change_pct": 52.939,
+          "peak_velocity_loss_pct": 42.1,
+          "rom_loss_pct": 29.651,
+          "lift_duration_change_pct": 52.885,
           "mean_lift_speed_dps": 91.365,
           "mean_rom_deg": 127.872
         },
         "right": {
           "n_reps": 22,
           "velocity_loss_pct": 49.374,
-          "peak_velocity_loss_pct": -4.088,
-          "rom_loss_pct": -1.004,
-          "lift_duration_change_pct": 112.935,
+          "peak_velocity_loss_pct": 41.37,
+          "rom_loss_pct": -1.006,
+          "lift_duration_change_pct": 112.914,
           "mean_lift_speed_dps": 106.555,
-          "mean_rom_deg": 142.514
+          "mean_rom_deg": 142.513
         }
       },
       "time_under_tension_s": 62.844,
@@ -4131,7 +4131,7 @@
             "imu": {
               "duration_s": 2.554,
               "lift_s": 1.229,
-              "lift_angle_deg": 153.611,
+              "lift_angle_deg": 153.61,
               "peak_speed_dps": 208.181,
               "mean_lift_speed_dps": 125.644
             }
@@ -4144,7 +4144,7 @@
             "imu": {
               "duration_s": 2.477,
               "lift_s": 1.248,
-              "lift_angle_deg": 146.371,
+              "lift_angle_deg": 146.37,
               "peak_speed_dps": 192.134,
               "mean_lift_speed_dps": 117.126
             }
@@ -4165,9 +4165,9 @@
             "imu": {
               "duration_s": 2.314,
               "lift_s": 1.008,
-              "lift_angle_deg": 144.622,
-              "peak_speed_dps": 225.384,
-              "mean_lift_speed_dps": 143.307
+              "lift_angle_deg": 144.62,
+              "peak_speed_dps": 225.385,
+              "mean_lift_speed_dps": 143.306
             }
           },
           "left": {
@@ -4178,7 +4178,7 @@
             "imu": {
               "duration_s": 2.323,
               "lift_s": 1.085,
-              "lift_angle_deg": 139.418,
+              "lift_angle_deg": 139.42,
               "peak_speed_dps": 193.445,
               "mean_lift_speed_dps": 126.329
             }
@@ -4199,7 +4199,7 @@
             "imu": {
               "duration_s": 2.189,
               "lift_s": 0.922,
-              "lift_angle_deg": 137.689,
+              "lift_angle_deg": 137.69,
               "peak_speed_dps": 208.181,
               "mean_lift_speed_dps": 148.78
             }
@@ -4212,7 +4212,7 @@
             "imu": {
               "duration_s": 2.198,
               "lift_s": 0.97,
-              "lift_angle_deg": 138.222,
+              "lift_angle_deg": 138.22,
               "peak_speed_dps": 194.579,
               "mean_lift_speed_dps": 140.168
             }
@@ -4233,7 +4233,7 @@
             "imu": {
               "duration_s": 2.15,
               "lift_s": 0.989,
-              "lift_angle_deg": 138.061,
+              "lift_angle_deg": 138.06,
               "peak_speed_dps": 209.737,
               "mean_lift_speed_dps": 147.542
             }
@@ -4246,9 +4246,9 @@
             "imu": {
               "duration_s": 2.17,
               "lift_s": 1.008,
-              "lift_angle_deg": 123.544,
+              "lift_angle_deg": 123.54,
               "peak_speed_dps": 181.851,
-              "mean_lift_speed_dps": 120.547
+              "mean_lift_speed_dps": 120.546
             }
           },
           "symmetry_index_pct": 1.546
@@ -4267,7 +4267,7 @@
             "imu": {
               "duration_s": 2.304,
               "lift_s": 1.066,
-              "lift_angle_deg": 150.289,
+              "lift_angle_deg": 150.29,
               "peak_speed_dps": 233.265,
               "mean_lift_speed_dps": 142.224
             }
@@ -4281,7 +4281,7 @@
               "duration_s": 2.227,
               "lift_s": 1.123,
               "lift_angle_deg": 132.79,
-              "peak_speed_dps": 187.478,
+              "peak_speed_dps": 174.101,
               "mean_lift_speed_dps": 116.004
             }
           },
@@ -4301,8 +4301,8 @@
             "imu": {
               "duration_s": 2.237,
               "lift_s": 1.046,
-              "lift_angle_deg": 134.112,
-              "peak_speed_dps": 196.253,
+              "lift_angle_deg": 134.11,
+              "peak_speed_dps": 180.025,
               "mean_lift_speed_dps": 129.66
             }
           },
@@ -4314,8 +4314,8 @@
             "imu": {
               "duration_s": 2.275,
               "lift_s": 1.114,
-              "lift_angle_deg": 122.413,
-              "peak_speed_dps": 173.447,
+              "lift_angle_deg": 122.41,
+              "peak_speed_dps": 148.715,
               "mean_lift_speed_dps": 106.904
             }
           },
@@ -4335,8 +4335,8 @@
             "imu": {
               "duration_s": 2.688,
               "lift_s": 1.085,
-              "lift_angle_deg": 145.457,
-              "peak_speed_dps": 198.974,
+              "lift_angle_deg": 145.46,
+              "peak_speed_dps": 196.866,
               "mean_lift_speed_dps": 133.409
             }
           },
@@ -4348,8 +4348,8 @@
             "imu": {
               "duration_s": 2.544,
               "lift_s": 1.152,
-              "lift_angle_deg": 133.221,
-              "peak_speed_dps": 171.987,
+              "lift_angle_deg": 133.22,
+              "peak_speed_dps": 164.796,
               "mean_lift_speed_dps": 113.143
             }
           },
@@ -4369,7 +4369,7 @@
             "imu": {
               "duration_s": 2.256,
               "lift_s": 1.162,
-              "lift_angle_deg": 154.193,
+              "lift_angle_deg": 154.19,
               "peak_speed_dps": 227.426,
               "mean_lift_speed_dps": 136.98
             }
@@ -4382,8 +4382,8 @@
             "imu": {
               "duration_s": 2.285,
               "lift_s": 1.229,
-              "lift_angle_deg": 151.298,
-              "peak_speed_dps": 216.478,
+              "lift_angle_deg": 151.3,
+              "peak_speed_dps": 196.76,
               "mean_lift_speed_dps": 124.018
             }
           },
@@ -4403,8 +4403,8 @@
             "imu": {
               "duration_s": 2.717,
               "lift_s": 1.478,
-              "lift_angle_deg": 149.601,
-              "peak_speed_dps": 209.711,
+              "lift_angle_deg": 149.6,
+              "peak_speed_dps": 145.944,
               "mean_lift_speed_dps": 103.08
             }
           },
@@ -4416,8 +4416,8 @@
             "imu": {
               "duration_s": 2.746,
               "lift_s": 1.517,
-              "lift_angle_deg": 141.352,
-              "peak_speed_dps": 194.554,
+              "lift_angle_deg": 141.35,
+              "peak_speed_dps": 117.621,
               "mean_lift_speed_dps": 90.312
             }
           },
@@ -4437,8 +4437,8 @@
             "imu": {
               "duration_s": 3.014,
               "lift_s": 1.142,
-              "lift_angle_deg": 128.933,
-              "peak_speed_dps": 184.256,
+              "lift_angle_deg": 128.93,
+              "peak_speed_dps": 159.771,
               "mean_lift_speed_dps": 112.722
             }
           },
@@ -4450,8 +4450,8 @@
             "imu": {
               "duration_s": 2.419,
               "lift_s": 1.133,
-              "lift_angle_deg": 114.116,
-              "peak_speed_dps": 172.823,
+              "lift_angle_deg": 114.12,
+              "peak_speed_dps": 134.426,
               "mean_lift_speed_dps": 97.208
             }
           },
@@ -4471,8 +4471,8 @@
             "imu": {
               "duration_s": 2.707,
               "lift_s": 1.421,
-              "lift_angle_deg": 163.171,
-              "peak_speed_dps": 210.162,
+              "lift_angle_deg": 163.17,
+              "peak_speed_dps": 174.886,
               "mean_lift_speed_dps": 118.81
             }
           },
@@ -4484,8 +4484,8 @@
             "imu": {
               "duration_s": 2.63,
               "lift_s": 1.334,
-              "lift_angle_deg": 143.613,
-              "peak_speed_dps": 166.366,
+              "lift_angle_deg": 143.61,
+              "peak_speed_dps": 148.042,
               "mean_lift_speed_dps": 109.911
             }
           },
@@ -4505,8 +4505,8 @@
             "imu": {
               "duration_s": 3.235,
               "lift_s": 2.026,
-              "lift_angle_deg": 145.531,
-              "peak_speed_dps": 199.483,
+              "lift_angle_deg": 145.53,
+              "peak_speed_dps": 128.986,
               "mean_lift_speed_dps": 73.112
             }
           },
@@ -4518,8 +4518,8 @@
             "imu": {
               "duration_s": 3.235,
               "lift_s": 2.026,
-              "lift_angle_deg": 141.988,
-              "peak_speed_dps": 181.427,
+              "lift_angle_deg": 141.99,
+              "peak_speed_dps": 110.979,
               "mean_lift_speed_dps": 68.711
             }
           },
@@ -4539,8 +4539,8 @@
             "imu": {
               "duration_s": 2.554,
               "lift_s": 0.922,
-              "lift_angle_deg": 73.385,
-              "peak_speed_dps": 124.061,
+              "lift_angle_deg": 73.38,
+              "peak_speed_dps": 119.551,
               "mean_lift_speed_dps": 80.07
             }
           },
@@ -4552,8 +4552,8 @@
             "imu": {
               "duration_s": 2.064,
               "lift_s": 0.931,
-              "lift_angle_deg": 62.453,
-              "peak_speed_dps": 133.931,
+              "lift_angle_deg": 62.45,
+              "peak_speed_dps": 102.477,
               "mean_lift_speed_dps": 64.437
             }
           },
@@ -4573,8 +4573,8 @@
             "imu": {
               "duration_s": 3.869,
               "lift_s": 1.795,
-              "lift_angle_deg": 73.335,
-              "peak_speed_dps": 160.115,
+              "lift_angle_deg": 73.33,
+              "peak_speed_dps": 84.587,
               "mean_lift_speed_dps": 46.532
             }
           },
@@ -4586,8 +4586,8 @@
             "imu": {
               "duration_s": 3.6,
               "lift_s": 1.824,
-              "lift_angle_deg": 70.497,
-              "peak_speed_dps": 186.207,
+              "lift_angle_deg": 70.5,
+              "peak_speed_dps": 68.872,
               "mean_lift_speed_dps": 36.441
             }
           },
@@ -4607,8 +4607,8 @@
             "imu": {
               "duration_s": 5.069,
               "lift_s": 3.302,
-              "lift_angle_deg": 160.958,
-              "peak_speed_dps": 206.624,
+              "lift_angle_deg": 160.96,
+              "peak_speed_dps": 114.538,
               "mean_lift_speed_dps": 52.924
             }
           },
@@ -4620,8 +4620,8 @@
             "imu": {
               "duration_s": 4.867,
               "lift_s": 3.35,
-              "lift_angle_deg": 147.214,
-              "peak_speed_dps": 183.639,
+              "lift_angle_deg": 147.21,
+              "peak_speed_dps": 99.237,
               "mean_lift_speed_dps": 43.435
             }
           },
@@ -4641,8 +4641,8 @@
             "imu": {
               "duration_s": 4.742,
               "lift_s": 1.728,
-              "lift_angle_deg": 84.098,
-              "peak_speed_dps": 276.15,
+              "lift_angle_deg": 84.1,
+              "peak_speed_dps": 118.751,
               "mean_lift_speed_dps": 56.821
             }
           },
@@ -4655,7 +4655,7 @@
               "duration_s": 4.666,
               "lift_s": 1.43,
               "lift_angle_deg": 73.49,
-              "peak_speed_dps": 285.362,
+              "peak_speed_dps": 105.863,
               "mean_lift_speed_dps": 54.407
             }
           },
@@ -4671,20 +4671,20 @@
         "left": {
           "n_reps": 16,
           "velocity_loss_pct": 64.996,
-          "peak_velocity_loss_pct": -12.936,
+          "peak_velocity_loss_pct": 52.776,
           "rom_loss_pct": 31.322,
-          "lift_duration_change_pct": 99.939,
+          "lift_duration_change_pct": 100.0,
           "mean_lift_speed_dps": 95.569,
-          "mean_rom_deg": 123.875
+          "mean_rom_deg": 123.874
         },
         "right": {
           "n_reps": 16,
           "velocity_loss_pct": 62.589,
-          "peak_velocity_loss_pct": -0.178,
+          "peak_velocity_loss_pct": 50.467,
           "rom_loss_pct": 26.961,
-          "lift_duration_change_pct": 116.049,
+          "lift_duration_change_pct": 116.109,
           "mean_lift_speed_dps": 109.476,
-          "mean_rom_deg": 133.565
+          "mean_rom_deg": 133.564
         }
       },
       "time_under_tension_s": 45.663,
@@ -4751,8 +4751,8 @@
         "right": 23.139
       },
       "rom_loss_pct": {
-        "left": 13.129,
-        "right": 8.338
+        "left": 13.131,
+        "right": 8.335
       },
       "velocity_loss_pct_per_set": {
         "left": [
@@ -4857,6 +4857,45 @@
     "fig_signal.png",
     "fig_fatigue.png",
     "fig_asymmetry.png",
-    "fig_sets.png"
-  ]
+    "fig_sets.png",
+    "fig_imu_left_right_comparison.png",
+    "fig_Failure_1_left_FAIL_1_2026-12-01_164252.png",
+    "fig_Failure_1_right_FAIL_1_2026-12-01_164252.png"
+  ],
+  "imu_analysis": {
+    "figures": [
+      "fig_imu_left_right_comparison.png",
+      "fig_Set_1_left_SET_1_2026-12-01_162930.png",
+      "fig_Set_1_right_SET_1_2026-12-01_162930.png",
+      "fig_Set_2_left_SET_2_2026-12-01_163205.png",
+      "fig_Set_2_right_SET_2_2026-12-01_163205.png",
+      "fig_Set_3_left_SET_3_2026-12-01_163519.png",
+      "fig_Set_3_right_SET_3_2026-12-01_163519.png",
+      "fig_Failure_1_left_FAIL_1_2026-12-01_164252.png",
+      "fig_Failure_1_right_FAIL_1_2026-12-01_164252.png",
+      "fig_Failure_2_left_FAIL_2_2026-12-01_164932.png",
+      "fig_Failure_2_right_FAIL_2_2026-12-01_164932.png",
+      "fig_Failure_3_left_FAIL_3_2026-12-01_165415.png",
+      "fig_Failure_3_right_FAIL_3_2026-12-01_165415.png",
+      "fig_MVC_Right_1_left_MVC_R1_2026-12-01_162027.png",
+      "fig_MVC_Right_1_right_MVC_R1_2026-12-01_162027.png",
+      "fig_MVC_Left_1_left_MVC_L1_2026-12-01_162051.png",
+      "fig_MVC_Left_1_right_MVC_L1_2026-12-01_162051.png",
+      "fig_MVC_Right_2_left_MVC_R2_2026-12-01_162206.png",
+      "fig_MVC_Right_2_right_MVC_R2_2026-12-01_162206.png",
+      "fig_MVC_Left_2_left_MVC_L2_2026-12-01_162311.png",
+      "fig_MVC_Left_2_right_MVC_L2_2026-12-01_162311.png",
+      "fig_MVC_Right_3_left_MVC_R3_2026-12-01_162443.png",
+      "fig_MVC_Right_3_right_MVC_R3_2026-12-01_162443.png",
+      "fig_MVC_Left_3_left_MVC_L3_2026-12-01_162517.png",
+      "fig_MVC_Left_3_right_MVC_L3_2026-12-01_162517.png"
+    ],
+    "warnings": [
+      "Not analysed (rest or not recognised from the name): REST"
+    ],
+    "files": [
+      "imu_results.json",
+      "imu_repetitions.csv"
+    ]
+  }
 }
