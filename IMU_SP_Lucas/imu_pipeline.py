@@ -1,17 +1,31 @@
 """
-Bilateral wrist-IMU processing for biceps-curl and MVC protocol recordings.
+Bilateral IMU processing for biceps-curl and MVC protocol recordings (4 IMUs: wrist + upper arm, left + right).
 
-Protocol order (chronological by recording timestamp):
-  1–3 : MVC right arm  (sensor 213330002558)
-  4–6 : MVC left arm   (sensor 201730001519)
-  7–9 : Failure sets 1, 2, 3 (bilateral)
-  10–12: 3 x 8-rep sets 1, 2, 3 (bilateral)
+Input : a session folder as defined in RECORDING_CONVENTION.md
+            <Username>_<YYYY-MM-DD>_<HHMM>/IMU/<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<side>-<location>.csv  (+ session.json)
+            side = left | right, location = wrist | arm
+        or that session's IMU/ folder itself,
+        or (legacy) a folder of paired OpenSignals *_<sensor_id>_imu_stream.json files.
+        What each recording is (MVC / failure / set) is read from its step name, see classify().
+        Only the latest recording per step and sensor is used; recordings that session.json marks
+        as "redo" or "failed" are skipped.
+Output: imu_results.json, imu_repetitions.csv and figures, in <session>/ANALYSIS/ for a session folder
+        (or the --output folder).
+
+Analysis runs on the wrist IMUs (ANALYSIS_LOCATION). The arm IMUs are loaded and listed in the results
+but not analysed yet.
+
+Legacy protocol order (old JSON recordings only, labelled by position in chronological order):
+  1-3 : MVC right arm  (sensor 213330002558)
+  4-6 : MVC left arm   (sensor 201730001519)
+  7-9 : Failure sets 1, 2, 3 (bilateral)
+  10-12: 3 x 8-rep sets 1, 2, 3 (bilateral)
 
 Dependencies:
   pip install numpy scipy pandas matplotlib
 
 Usage:
-  uv run python IMU_pipeline.py --input . --output IMU_ANALYSIS
+  uv run python IMU_pipeline.py --input <session folder> [--output <output folder>]
 """
 from __future__ import annotations
 
@@ -22,11 +36,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import imu_figures
 import numpy as np
 import pandas as pd
 from scipy.signal import butter, find_peaks, sosfiltfilt
-
-import IMU_plotting_2 as imu_figures
 
 # Corrected sensor-to-side mapping verified against unilateral MVC trials 1-6:
 #   213330002558 -> right wrist (recordings 1-3)
@@ -58,7 +71,17 @@ PROTOCOL_STEPS = [
     {"step": 12, "condition": "set_8reps", "trial": 3, "label": "8-Rep Set 3", "is_mvc": False, "expected_reps": 8},
 ]
 
-DEFAULT_SAMPLE_RATE_HZ = 52.0
+DEFAULT_SAMPLE_RATE_HZ = 52.0            # legacy JSON recordings
+CSV_FALLBACK_SAMPLE_RATE_HZ = 104.0      # session CSVs: only used if the time column is unusable
+
+# Session-folder input (RECORDING_CONVENTION.md)
+IMU_FILE_RE = re.compile(
+    r"^(?P<step>[A-Z0-9_]+?)_(?P<date>\d{4}-\d{2}-\d{2})_(?P<time>\d{6})"
+    r"_IMU_(?P<side>left|right)-(?P<location>wrist|arm)\.csv$"
+)
+SIDES = ("left", "right")
+ANALYSIS_LOCATION = "wrist"              # rep detection and metrics run on this IMU
+SET_EXPECTED_REPS = None                 # reps per normal set, if fixed (None = not checked)
 LOWPASS_HZ = 5.0
 MIN_PHASE_DISTANCE_S = 0.65
 MIN_REP_DURATION_S = 0.60
@@ -75,6 +98,7 @@ class Recording:
     gyro: np.ndarray
     sample_rate_hz: float
     source: str
+    location: str = "wrist"
 
 
 def _xyz(item: dict[str, Any]) -> list[float]:
@@ -163,6 +187,42 @@ def load_imu_recording(path: Path, sensor_id: str, side: str) -> Recording:
         gyro=gyro,
         sample_rate_hz=fs,
         source=path.name,
+    )
+
+
+CSV_COLUMNS = ["time_ms", "acc_x", "acc_y", "acc_z", "gyro_x", "gyro_y", "gyro_z"]
+
+
+def load_imu_csv(path: Path, side: str, location: str, recording_id: str) -> Recording:
+    """One IMU CSV: time_ms, acc_x/y/z, gyro_x/y/z (+ magn_x/y/z, not used), one row per sample."""
+    df = pd.read_csv(path)
+    missing = [c for c in CSV_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"{path.name}: missing column(s) {missing}; found {list(df.columns)}")
+    df = df.dropna(subset=CSV_COLUMNS).sort_values("time_ms")
+    if len(df) < 20:
+        raise ValueError(f"Too few IMU samples in {path.name}: {len(df)}")
+
+    t_ms = df["time_ms"].to_numpy(float)
+    acc = apply_axis_signs(df[["acc_x", "acc_y", "acc_z"]].to_numpy(float), side)
+    gyro = apply_axis_signs(df[["gyro_x", "gyro_y", "gyro_z"]].to_numpy(float), side)
+
+    dt = np.diff(t_ms)
+    dt = dt[dt > 0]
+    fs = 1000.0 / float(np.median(dt)) if len(dt) else CSV_FALLBACK_SAMPLE_RATE_HZ
+    if not np.isfinite(fs) or fs <= 0 or fs > 500:
+        fs = CSV_FALLBACK_SAMPLE_RATE_HZ
+
+    return Recording(
+        sensor_id=f"{side}-{location}",
+        side=side,
+        recording_id=recording_id,
+        time_s=(t_ms - t_ms[0]) / 1000.0,      # each sensor has its own clock: only relative time is meaningful
+        acc=acc,
+        gyro=gyro,
+        sample_rate_hz=fs,
+        source=path.name,
+        location=location,
     )
 
 
@@ -407,6 +467,126 @@ def _get_protocol_meta(index_zero_based: int) -> dict[str, Any]:
     }
 
 
+def classify(label: str) -> dict[str, Any]:
+    """Protocol info from a step name (same rules as emg_pipeline.classify): mvc | failure | set | rest | unknown."""
+    s = label.lower()
+    nums = re.findall(r"\d+", s)
+    trial = int(nums[-1]) if nums else 1
+    m = re.search(r"mvc[_\- ]?(right|left|r|l)", s)
+    if m:
+        side = "right" if m.group(1).startswith("r") else "left"
+        return {"condition": f"mvc_{side}", "trial": trial, "label": f"MVC {side.title()} {trial}",
+                "is_mvc": True, "expected_reps": 0}
+    if "rest" in s:
+        return {"condition": "rest", "trial": trial, "label": f"Rest {trial}", "is_mvc": False, "expected_reps": None}
+    if "fail" in s:
+        return {"condition": "failure", "trial": trial, "label": f"Failure {trial}",
+                "is_mvc": False, "expected_reps": None}
+    if re.search(r"rep|set|fixed|light", s):
+        return {"condition": "set", "trial": trial, "label": f"Set {trial}",
+                "is_mvc": False, "expected_reps": SET_EXPECTED_REPS}
+    return {"condition": "unknown", "trial": trial, "label": label, "is_mvc": False, "expected_reps": None}
+
+
+def is_session_folder(folder) -> bool:
+    """True for a session folder following RECORDING_CONVENTION.md (has an IMU/ subfolder)."""
+    return (Path(folder) / "IMU").is_dir()
+
+
+def resolve_session_dir(folder) -> Path:
+    """Accept the session folder or its IMU/ subfolder; return the session folder."""
+    folder = Path(folder)
+    if not is_session_folder(folder) and folder.resolve().name.upper() == "IMU" and any(folder.glob("*_IMU_*.csv")):
+        return folder.resolve().parent
+    return folder
+
+
+def _find_legacy(folder: Path) -> list[dict[str, Any]]:
+    """Old paired JSON recordings: the n-th recording (sorted by ID) is step n of PROTOCOL_STEPS."""
+    groups = []
+    for idx, (recording_id, sensor_files) in enumerate(sorted(discover_recordings(folder).items())):
+        groups.append({
+            "protocol": _get_protocol_meta(idx),
+            "recording_id": recording_id,
+            "files": {(SENSOR_SIDES[sid], "wrist"): path for sid, path in sensor_files.items()},
+            "sensor_ids": {(SENSOR_SIDES[sid], "wrist"): sid for sid in sensor_files},
+            "format": "json",
+        })
+    return groups
+
+
+def find_recordings(folder) -> tuple[list[dict[str, Any]], list[str]]:
+    """All analysable recordings in `folder` as groups (one group = one step, up to 4 IMU files), plus warnings.
+
+    Session folder (RECORDING_CONVENTION.md): IMU/<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<side>-<location>.csv.
+      Only the latest file per step and sensor is used; files that session.json marks as
+      "redo" or "failed" are skipped. Groups are in chronological order.
+    Any other folder: legacy paired JSON recordings, labelled by their position in time.
+    """
+    folder = Path(folder)
+    if not is_session_folder(folder):
+        return _find_legacy(folder), []
+
+    info_file = folder / "session.json"
+    info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.is_file() else {}
+    skipped = {Path(f).name for r in info.get("recordings", [])
+               if r.get("status") in ("redo", "failed") for f in r.get("files", [])}
+
+    latest, misnamed = {}, []              # (step, side, location) -> ((date, time), path)
+    for p in sorted((folder / "IMU").iterdir()):
+        if not p.is_file():
+            continue
+        m = IMU_FILE_RE.match(p.name)
+        if not m:
+            misnamed.append(p.name)
+            continue
+        if p.name in skipped:
+            continue
+        key, stamp = (m["step"], m["side"], m["location"]), (m["date"], m["time"])
+        if key not in latest or stamp > latest[key][0]:
+            latest[key] = (stamp, p)
+
+    by_step: dict[str, dict[str, Any]] = {}
+    for (step, side, location), (stamp, path) in latest.items():
+        g = by_step.setdefault(step, {"files": {}, "stamps": []})
+        g["files"][(side, location)] = path
+        g["stamps"].append(stamp)
+
+    warnings, groups, not_analysed = [], [], []
+    for step, g in sorted(by_step.items(), key=lambda kv: min(kv[1]["stamps"])):
+        protocol = classify(step)
+        if protocol["condition"] in ("rest", "unknown"):
+            not_analysed.append(step)
+            continue
+        date, time = min(g["stamps"])
+        if not protocol["is_mvc"]:      # MVC trials may be recorded one arm at a time
+            absent = [f"{s}-{loc}" for s in SIDES for loc in ("wrist", "arm") if (s, loc) not in g["files"]]
+            if absent:
+                warnings.append(f"{step}: no file for {', '.join(absent)}")
+        groups.append({"protocol": protocol, "recording_id": f"{step}_{date}_{time}",
+                       "files": g["files"], "format": "csv"})
+    for i, group in enumerate(groups, start=1):
+        group["protocol"]["step"] = i       # position in the session, for display only
+
+    if not_analysed:
+        warnings.append(f"Not analysed (rest or not recognised from the name): {', '.join(not_analysed)}")
+    if misnamed:
+        warnings.append("Files in IMU/ that do not follow RECORDING_CONVENTION.md and were skipped: "
+                        f"{', '.join(sorted(misnamed))}")
+    return groups, warnings
+
+
+def load_group(group: dict[str, Any]) -> dict[tuple[str, str], Recording]:
+    """Load every IMU file of one group -> {(side, location): Recording}."""
+    recs = {}
+    for (side, location), path in group["files"].items():
+        if group["format"] == "csv":
+            recs[(side, location)] = load_imu_csv(path, side, location, group["recording_id"])
+        else:
+            recs[(side, location)] = load_imu_recording(path, group["sensor_ids"][(side, location)], side)
+    return recs
+
+
 def _fmt_pct(val: Any) -> str:
     return f"{val:.2f}%" if val is not None else "N/A"
 
@@ -469,44 +649,65 @@ def _print_rep_summary(all_results: list[dict[str, Any]]) -> None:
     print("-" * len(header) + "\n")
 
 
-def run_pipeline(input_dir: Path, output_dir: Path):
+def run_pipeline(input_dir: Path, output_dir: Path | None = None):
+    session_dir = resolve_session_dir(input_dir)
+    session_format = is_session_folder(session_dir)
+    if output_dir is None:
+        output_dir = session_dir / "ANALYSIS" if session_format else Path("IMU_ANALYSIS")
     output_dir.mkdir(parents=True, exist_ok=True)
-    recording_groups = discover_recordings(input_dir)
-    if not recording_groups:
+
+    groups, warnings = find_recordings(session_dir)
+    if not groups:
+        if session_format:
+            raise FileNotFoundError(
+                f"No analysable recordings in {session_dir / 'IMU'}. Expected files named "
+                "<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<side>-<location>.csv (see RECORDING_CONVENTION.md)."
+            )
         raise FileNotFoundError(
-            "No paired-format *_<sensor_id>_imu_stream.json files found. "
-            "Extract the OpenSignals ZIP first."
+            f"Nothing to analyse in {session_dir}. Pass a session folder (with an IMU/ subfolder) or a folder "
+            "with extracted *_<sensor_id>_imu_stream.json files (OpenSignals ZIP)."
         )
 
     all_results = []
     all_rep_tables = []
     plot_payload = {}
-    for idx, (recording_id, sensor_files) in enumerate(sorted(recording_groups.items())):
-        protocol = _get_protocol_meta(idx)
+    for group in groups:
+        protocol = group["protocol"]
+        recording_id = group["recording_id"]
         group_result = {
             "protocol_step": protocol["step"],
             "condition": protocol["condition"],
             "trial": protocol["trial"],
             "label": protocol["label"],
             "recording_id": recording_id,
+            "sensors": {},
             "sides": {},
         }
-        for sensor_id, side in SENSOR_SIDES.items():
-            path = sensor_files.get(sensor_id)
-            if path is None:
-                continue
-            rec = load_imu_recording(path, sensor_id, side)
-            summary, reps, signals = analyse_one(rec, protocol)
-            group_result["sides"][side] = summary
-            if not reps.empty:
-                reps.insert(0, "protocol_step", protocol["step"])
-                reps.insert(1, "condition", protocol["condition"])
-                reps.insert(2, "trial", protocol["trial"])
-                reps.insert(3, "label", protocol["label"])
-                reps.insert(4, "recording_id", recording_id)
-                reps.insert(5, "side", side)
-                all_rep_tables.append(reps)
-            plot_payload.setdefault(side, []).append((recording_id, signals))
+        recordings = load_group(group)
+        for side in SIDES:
+            for location in ("wrist", "arm"):
+                rec = recordings.get((side, location))
+                if rec is None:
+                    continue
+                group_result["sensors"][f"{side}_{location}"] = {
+                    "source_file": rec.source,
+                    "sample_rate_hz": round(rec.sample_rate_hz, 3),
+                    "sample_count": len(rec.time_s),
+                    "duration_s": round(float(rec.time_s[-1]), 3),
+                }
+                if location != ANALYSIS_LOCATION:
+                    continue
+                summary, reps, signals = analyse_one(rec, protocol)
+                group_result["sides"][side] = summary
+                if not reps.empty:
+                    reps.insert(0, "protocol_step", protocol["step"])
+                    reps.insert(1, "condition", protocol["condition"])
+                    reps.insert(2, "trial", protocol["trial"])
+                    reps.insert(3, "label", protocol["label"])
+                    reps.insert(4, "recording_id", recording_id)
+                    reps.insert(5, "side", side)
+                    all_rep_tables.append(reps)
+                plot_payload.setdefault(side, []).append((recording_id, signals))
 
         left = group_result["sides"].get("left", {})
         right = group_result["sides"].get("right", {})
@@ -532,33 +733,49 @@ def run_pipeline(input_dir: Path, output_dir: Path):
     rep_df = pd.concat(all_rep_tables, ignore_index=True) if all_rep_tables else pd.DataFrame()
     rep_df.to_csv(output_dir / "imu_repetitions.csv", index=False)
 
+    limitations = [
+        ("Rep detection and metrics use the wrist IMUs only; the arm IMUs are loaded but not analysed yet."
+         if session_format else "One IMU per wrist cannot directly measure elbow joint angle or elbow ROM."),
+        "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
+        "MVC trials are isometric holds; dynamic repetition counts are omitted for MVC.",
+        "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s.",
+    ]
     output = {
-        "method": "wrist IMU dominant-axis curl cycle detection; protocol-aware MVC, failure, and 8-rep set analysis",
-        "sensor_mapping": SENSOR_SIDES,
+        "method": "wrist IMU dominant-axis curl cycle detection; protocol-aware MVC, failure, and set analysis",
+        "input_format": "session_csv" if session_format else "legacy_json",
+        "session": session_dir.name,
+        "analysed_location": ANALYSIS_LOCATION,
         "axis_signs_xyz": {side: list(signs) for side, signs in AXIS_SIGNS.items()},
-        "protocol_steps": PROTOCOL_STEPS,
-        "measurement_limitations": [
-            "One IMU per wrist cannot directly measure elbow joint angle or elbow ROM.",
-            "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
-            "MVC trials (steps 1-6) are isometric holds; dynamic repetition counts are omitted for MVC.",
-            "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s.",
-        ],
+        "protocol_steps": [g["protocol"] for g in groups],
+        "measurement_limitations": limitations,
+        "warnings": warnings,
         "recordings": all_results,
     }
+    if not session_format:
+        output["sensor_mapping"] = SENSOR_SIDES
     (output_dir / "imu_results.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
     imu_figures.make_all(plot_payload, output_dir)
 
     print(f"Processed {len(all_results)} recording group(s).")
+    if warnings:
+        print("Warnings:", *warnings, sep="\n  - ")
     _print_rep_summary(all_results)
     print(f"Results: {output_dir / 'imu_results.json'}")
     print(f"Repetitions: {output_dir / 'imu_repetitions.csv'}")
     return output
 
 
+def process_session(session_dir) -> dict:
+    """Entry point for the backend (same name as emg_pipeline.process_session): writes <session>/ANALYSIS/."""
+    return run_pipeline(Path(session_dir))
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Process bilateral wrist IMU recordings.")
-    parser.add_argument("--input", default=Path("."), type=Path, help="Directory containing extracted JSON files")
-    parser.add_argument("--output", default=Path("IMU_ANALYSIS"), type=Path)
+    parser = argparse.ArgumentParser(description="Process bilateral IMU recordings (wrist + arm, left + right).")
+    parser.add_argument("--input", default=Path("."), type=Path,
+                        help="Session folder (or its IMU/ folder); legacy: folder with extracted JSON files")
+    parser.add_argument("--output", default=None, type=Path,
+                        help="Output folder (default: <session>/ANALYSIS, legacy: IMU_ANALYSIS)")
     args = parser.parse_args()
     run_pipeline(args.input, args.output)
 
