@@ -109,36 +109,35 @@ values.
 
 ### Finding files: `find_recordings()`
 
-The pipeline reads two kinds of folder:
+The pipeline reads a **session folder** as the recording app writes it (see `RECORDING_CONVENTION.md`), e.g.
+`maynard_2026-12-01_1612/EMG/MVC_R1_2026-12-01_162027_EMG.csv`. Each EMG file has the columns `time_ms`,
+`right_mV`, `left_mV`. The step name at the start of the file name says what the recording is.
 
-| Folder | Example | Label taken from |
-|---|---|---|
-| Session folder (see `RECORDING_CONVENTION.md`) | `Lucas_2026-12-03_1405/EMG/MVC_R1_2026-12-03_140845_EMG.csv` | the step name at the start of the file name |
-| Old OpenSignals exports | `Lucas_MVC_R1.txt` | file name |
+Only the **latest** recording of each step is used, and recordings that `session.json` marks as `redo` or
+`failed` are skipped. Files in `EMG/` that do not follow the naming are skipped **with a warning**. Results go
+to `<session>/ANALYSIS/`.
 
-In a session folder, only the **latest** recording of each step is used, and recordings that `session.json`
-marks as `redo` or `failed` are skipped. Files in `EMG/` that do not follow the naming are skipped **with a
-warning**. Results go to `<session>/ANALYSIS/`. Old recordings can be converted into a session folder with
-`convert_old_recordings.py`.
+**One command:** `.venv/bin/python EMG_SP_Rafa/run_session.py <session folder>`. It goes through
+`processing.py`, the same hook the backend calls, so the output is what the app gets.
+
+**Weight:** from `exercise.json`, else from `dumbbell_kg` in `session.json` (where the backend saves it).
 
 ### Telling recordings apart: `classify()`
 
-The label is lower-cased and matched against simple patterns, in this order:
+| Step name | Type |
+|---|---|
+| `REST` | `rest` |
+| `MVC_R1`…`MVC_R3`, `MVC_L1`…`MVC_L3` | `mvc` + side + trial number |
+| `SET_1`…`SET_3` | `set` (normal set) |
+| `FAIL_1`…`FAIL_3` | `failure` (set to failure) |
 
-| Pattern in the name | Type | Example |
-|---|---|---|
-| `mvc` followed by `r`/`right` or `l`/`left` | `mvc` + side | `MVC_R1`, `Lucas_MVC_L2` |
-| `rest` | `rest` | `REST`, `Lucas_resting` |
-| `fail` | `failure` (set to failure) | `FAIL_1`, `Lucas_Reps2Fail_1` |
-| `rep`, `set`, `fixed` or `light` | `set` (normal set) | `SET_3`, `Lucas_Reps_3` |
+Anything else is skipped and listed in the warnings.
 
-`fail` is checked before `rep`, because `Reps2Fail` contains both. The **last number** in the name is the
-set or trial number. Anything not recognised is skipped and listed in the warnings.
+### From ADC numbers to millivolts
 
-### From ADC numbers to millivolts: `adc_to_mv()`
-
-The sensor stores each sample as a 16-bit integer (0 to 65 535). The biosignalsplux EMG transfer function
-turns it into millivolts:
+The recorder (`movesense_recorder.py`) already saves the EMG in millivolts. For reference: the sensor stores
+each sample as a 16-bit integer (0 to 65 535), and the biosignalsplux EMG transfer function turns it into
+millivolts:
 
 $$
 \text{EMG}_{\text{mV}} = \left(\frac{\text{ADC}}{2^{16}} - 0.5\right) \cdot \frac{V_{CC}}{G} \cdot 1000,
@@ -279,6 +278,48 @@ The result is a list of (start, peak, end) times, one per rep. For Lucas, the th
 8 reps each, which matches the protocol. The sets to failure give 36, 20 and 16.
 
 **Check it visually** in `fig_signal.png`: every shaded band should cover one rep.
+
+### Reps from the IMU (preferred, when IMU data exists)
+
+The pipeline order is recording → IMU SP → EMG SP: the IMU says **where** each rep is, the EMG says how
+hard and how tired the muscle is **inside** it. The shared file is `ANALYSIS/imu_reps.csv`, one row per rep
+per arm, with times on the shared `time_ms` clock (columns are listed in `imu_reps.py`).
+
+- **Who writes it.** Until `IMU_SP_Lucas` writes this file itself, `imu_reps.py` makes it by running Lucas's
+  own rep detection (`preprocess_recording` + `detect_repetitions`) on the **wrist** sensors. Lucas's file is
+  imported, not changed. Rows already in the file (e.g. from Lucas) are kept.
+- **Lucas's method.** The gyroscope's main rotation axis is the elbow's curl axis. On it, lifting gives a
+  positive peak and lowering a negative one; one rep = one positive + one negative peak, with its start and
+  end where the rotation crosses zero. The crossing between the two peaks is the **top of the curl** (end of
+  the lifting phase).
+- **Two additions in `imu_reps.py`.**
+  1. *Setup movements.* Picking up or putting down the dumbbell is also detected as a rep. A full curl turns
+     the forearm about 110–165° up and the same down; those movements mostly turn less than 60°. Reps whose
+     total rotation is below half the recording's median are dropped (DEMO). Partial reps near failure
+     (70–100° up) are kept.
+  2. *Lifting direction (gravity check).* Lucas's code takes the direction of the first movement in the
+     file as "lifting". If the file starts with another movement, lifting and lowering are swapped. The arm
+     hangs down at the start of the recording and at the start of every real rep, so rep starts must be
+     closer to that orientation (accelerometer) than the tops of the curl; if not, the direction is reversed.
+- **Matching the EMG.** Each arm has its own IMU, so each arm gets its own rep window. Left and right reps are
+  paired by time overlap (both arms curl together). A rep without a partner on the other arm is left out.
+- **Fallback.** No IMU file, no `time_ms` column, or fewer than 3 paired reps → the EMG rep detection above.
+  `rep_source` in each set says which one was used.
+
+**What the IMU adds per arm and per set** (`sets[i].imu`), first vs last reps, like the EMG measures:
+
+| Measure | What it is | Meaning |
+|---|---|---|
+| `velocity_loss_pct` | drop in mean wrist rotation speed while lifting | fatigue (Sánchez-Medina & González-Badillo 2011) |
+| `rom_loss_pct` | drop in forearm rotation while lifting = range of motion | fatigue: shorter reps near failure |
+| `lift_duration_change_pct` | change in lifting time | fatigue: slower reps |
+
+In the summary, `movement.faster_slowing_side` is the arm that lost more lifting speed: at least 5
+percentage points more on average (DEMO) and in most sets to failure. The takeaways say when the muscle
+signal and the lifting speed agree on which arm tired faster.
+
+For the maynard session, the IMU reps give exactly 8 / 8 / 8 in the normal sets and 22 and 16 in the sets
+to failure, on both arms.
 
 ---
 
@@ -520,12 +561,18 @@ changes:
 
 | Key | Value |
 |---|---|
-| `reps.left`, `reps.right` | reps in the first set to failure (same number for both: the arms move together) |
-| `fatigue.<side>.emg_median_freq_change_percent` | MDF change in the first set to failure |
+| `session_id` | the session folder name |
+| `main_set`, `duration_s` | the set the values below come from (the first set to failure) and its length |
+| `reps.left`, `reps.right` | reps in that set: per arm from the IMU, else the EMG count for both |
+| `fatigue.<side>.emg_median_freq_change_percent` | MDF change in that set |
 | `fatigue.<side>.fatigue_index` | $\min(100, \max(0,\ -5 \cdot \text{MDF change}))$, so 0 = no drop, 100 = a drop of 20 % or more (our own scale) |
+| `fatigue.<side>.velocity_loss_percent` | IMU lifting-speed loss in that set (`null` without IMU) |
 | `imbalance.emg_rms_percent` | $\lvert$mean SI$\rvert$ over the session |
 | `imbalance.weaker_side` | the arm that works harder (only if $\lvert$SI$\rvert$ ≥ 10 %) |
-| `imbalance.range_of_motion_percent` | `null`, comes from the IMU (Lucas) |
+| `imbalance.range_of_motion_percent` | $\lvert$left–right difference$\rvert$ in IMU range of motion, in that set (`null` without IMU) |
+
+The backend returns the whole `results.json` on `POST /api/analyse` and `GET /api/results/<session_id>`;
+this block is `results.app`, and the figures are linked as `/api/files/<session_id>/ANALYSIS/<figure>`.
 
 ---
 
@@ -591,7 +638,7 @@ Values marked **DEMO** are our own choices, not values from the literature. They
 | What | Function in `emg_pipeline.py` |
 |---|---|
 | find files, read labels | `find_recordings()`, `classify()` |
-| load, ADC → mV, clipping | `load_recording()`, `adc_to_mv()` |
+| load, clipping | `load_recording()` |
 | filters | `preprocess()` |
 | envelope, RMS, moving RMS | `envelope()`, `rms()`, `moving_rms()` |
 | MDF, FInsm5 | `spectrum_features()` |

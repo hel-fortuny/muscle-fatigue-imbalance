@@ -1,0 +1,4862 @@
+{
+  "session": "maynard_2026-12-01_1612",
+  "generated_at": "2026-12-03T12:32:28",
+  "exercise": {
+    "exercise": "biceps_curl",
+    "equipment": "dumbbell",
+    "arms": "both",
+    "weight_kg": 4.0,
+    "weight_is_per_hand": true,
+    "steps": {
+      "FAIL_1": {
+        "weight_kg": 4.0
+      },
+      "FAIL_2": {
+        "weight_kg": 4.0
+      },
+      "FAIL_3": {
+        "weight_kg": 4.0
+      },
+      "SET_1": {
+        "weight_kg": 4.0
+      },
+      "SET_2": {
+        "weight_kg": 4.0
+      },
+      "SET_3": {
+        "weight_kg": 4.0
+      }
+    }
+  },
+  "recordings": [
+    {
+      "name": "FAIL_1",
+      "kind": "failure",
+      "side": null,
+      "duration_s": 252.6
+    },
+    {
+      "name": "FAIL_2",
+      "kind": "failure",
+      "side": null,
+      "duration_s": 90.3
+    },
+    {
+      "name": "FAIL_3",
+      "kind": "failure",
+      "side": null,
+      "duration_s": 62.3
+    },
+    {
+      "name": "MVC_L1",
+      "kind": "mvc",
+      "side": "left",
+      "duration_s": 11.9
+    },
+    {
+      "name": "MVC_L2",
+      "kind": "mvc",
+      "side": "left",
+      "duration_s": 10.8
+    },
+    {
+      "name": "MVC_L3",
+      "kind": "mvc",
+      "side": "left",
+      "duration_s": 10.7
+    },
+    {
+      "name": "MVC_R1",
+      "kind": "mvc",
+      "side": "right",
+      "duration_s": 10.8
+    },
+    {
+      "name": "MVC_R2",
+      "kind": "mvc",
+      "side": "right",
+      "duration_s": 13.3
+    },
+    {
+      "name": "MVC_R3",
+      "kind": "mvc",
+      "side": "right",
+      "duration_s": 15.2
+    },
+    {
+      "name": "REST",
+      "kind": "rest",
+      "side": null,
+      "duration_s": 32.5
+    },
+    {
+      "name": "SET_1",
+      "kind": "set",
+      "side": null,
+      "duration_s": 34.6
+    },
+    {
+      "name": "SET_2",
+      "kind": "set",
+      "side": null,
+      "duration_s": 31.2
+    },
+    {
+      "name": "SET_3",
+      "kind": "set",
+      "side": null,
+      "duration_s": 34.9
+    }
+  ],
+  "mvc": {
+    "left": {
+      "rms_mV": 0.656,
+      "trials": {
+        "MVC_L1": 0.656,
+        "MVC_L2": 0.529,
+        "MVC_L3": 0.624
+      }
+    },
+    "right": {
+      "rms_mV": 0.735,
+      "trials": {
+        "MVC_R1": 0.735,
+        "MVC_R2": 0.577,
+        "MVC_R3": 0.667
+      }
+    }
+  },
+  "sets": [
+    {
+      "name": "SET_1",
+      "kind": "set",
+      "index": 1,
+      "duration_s": 34.604,
+      "n_reps": 8,
+      "reps": [
+        {
+          "rep": 1,
+          "t_start_s": 7.114,
+          "t_peak_s": 8.548,
+          "t_end_s": 10.194,
+          "duration_s": 3.034,
+          "right": {
+            "rms_mV": 0.408,
+            "rms_pct_mvc": 55.451,
+            "mdf_hz": 70.641,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.995,
+              "lift_s": 1.344,
+              "lift_angle_deg": 139.248,
+              "peak_speed_dps": 186.439,
+              "mean_lift_speed_dps": 119.664
+            }
+          },
+          "left": {
+            "rms_mV": 0.278,
+            "rms_pct_mvc": 42.334,
+            "mdf_hz": 64.415,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.072,
+              "lift_s": 1.44,
+              "lift_angle_deg": 138.504,
+              "peak_speed_dps": 158.88,
+              "mean_lift_speed_dps": 100.462
+            }
+          },
+          "symmetry_index_pct": 26.829
+        },
+        {
+          "rep": 2,
+          "t_start_s": 10.214,
+          "t_peak_s": 11.462,
+          "t_end_s": 13.064,
+          "duration_s": 2.833,
+          "right": {
+            "rms_mV": 0.422,
+            "rms_pct_mvc": 57.355,
+            "mdf_hz": 66.324,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.842,
+              "lift_s": 1.219,
+              "lift_angle_deg": 136.141,
+              "peak_speed_dps": 188.596,
+              "mean_lift_speed_dps": 128.703
+            }
+          },
+          "left": {
+            "rms_mV": 0.3,
+            "rms_pct_mvc": 45.645,
+            "mdf_hz": 64.479,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.822,
+              "lift_s": 1.267,
+              "lift_angle_deg": 135.88,
+              "peak_speed_dps": 162.412,
+              "mean_lift_speed_dps": 109.36
+            }
+          },
+          "symmetry_index_pct": 22.738
+        },
+        {
+          "rep": 3,
+          "t_start_s": 13.066,
+          "t_peak_s": 14.351,
+          "t_end_s": 16.088,
+          "duration_s": 3.0,
+          "right": {
+            "rms_mV": 0.454,
+            "rms_pct_mvc": 61.716,
+            "mdf_hz": 64.827,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.005,
+              "lift_s": 1.277,
+              "lift_angle_deg": 140.89,
+              "peak_speed_dps": 174.668,
+              "mean_lift_speed_dps": 128.391
+            }
+          },
+          "left": {
+            "rms_mV": 0.305,
+            "rms_pct_mvc": 46.508,
+            "mdf_hz": 67.221,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.995,
+              "lift_s": 1.277,
+              "lift_angle_deg": 135.996,
+              "peak_speed_dps": 154.943,
+              "mean_lift_speed_dps": 107.006
+            }
+          },
+          "symmetry_index_pct": 28.104
+        },
+        {
+          "rep": 4,
+          "t_start_s": 16.09,
+          "t_peak_s": 17.207,
+          "t_end_s": 19.054,
+          "duration_s": 2.937,
+          "right": {
+            "rms_mV": 0.466,
+            "rms_pct_mvc": 63.331,
+            "mdf_hz": 66.661,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.938,
+              "lift_s": 1.094,
+              "lift_angle_deg": 138.826,
+              "peak_speed_dps": 203.601,
+              "mean_lift_speed_dps": 142.569
+            }
+          },
+          "left": {
+            "rms_mV": 0.326,
+            "rms_pct_mvc": 49.724,
+            "mdf_hz": 66.388,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.938,
+              "lift_s": 1.114,
+              "lift_angle_deg": 133.178,
+              "peak_speed_dps": 192.238,
+              "mean_lift_speed_dps": 120.705
+            }
+          },
+          "symmetry_index_pct": 24.072
+        },
+        {
+          "rep": 5,
+          "t_start_s": 19.066,
+          "t_peak_s": 20.178,
+          "t_end_s": 22.04,
+          "duration_s": 2.957,
+          "right": {
+            "rms_mV": 0.511,
+            "rms_pct_mvc": 69.509,
+            "mdf_hz": 65.393,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.957,
+              "lift_s": 1.085,
+              "lift_angle_deg": 141.734,
+              "peak_speed_dps": 205.074,
+              "mean_lift_speed_dps": 144.908
+            }
+          },
+          "left": {
+            "rms_mV": 0.326,
+            "rms_pct_mvc": 49.751,
+            "mdf_hz": 64.393,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.957,
+              "lift_s": 1.123,
+              "lift_angle_deg": 135.98,
+              "peak_speed_dps": 195.485,
+              "mean_lift_speed_dps": 121.285
+            }
+          },
+          "symmetry_index_pct": 33.135
+        },
+        {
+          "rep": 6,
+          "t_start_s": 22.042,
+          "t_peak_s": 23.049,
+          "t_end_s": 24.778,
+          "duration_s": 2.731,
+          "right": {
+            "rms_mV": 0.521,
+            "rms_pct_mvc": 70.928,
+            "mdf_hz": 66.269,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.726,
+              "lift_s": 1.027,
+              "lift_angle_deg": 143.972,
+              "peak_speed_dps": 217.656,
+              "mean_lift_speed_dps": 155.639
+            }
+          },
+          "left": {
+            "rms_mV": 0.393,
+            "rms_pct_mvc": 59.834,
+            "mdf_hz": 65.064,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.736,
+              "lift_s": 0.979,
+              "lift_angle_deg": 138.486,
+              "peak_speed_dps": 208.569,
+              "mean_lift_speed_dps": 142.219
+            }
+          },
+          "symmetry_index_pct": 16.969
+        },
+        {
+          "rep": 7,
+          "t_start_s": 24.805,
+          "t_peak_s": 25.838,
+          "t_end_s": 27.666,
+          "duration_s": 2.857,
+          "right": {
+            "rms_mV": 0.519,
+            "rms_pct_mvc": 70.65,
+            "mdf_hz": 64.598,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.861,
+              "lift_s": 1.037,
+              "lift_angle_deg": 143.426,
+              "peak_speed_dps": 209.093,
+              "mean_lift_speed_dps": 154.07
+            }
+          },
+          "left": {
+            "rms_mV": 0.388,
+            "rms_pct_mvc": 59.117,
+            "mdf_hz": 63.901,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.851,
+              "lift_s": 1.027,
+              "lift_angle_deg": 139.564,
+              "peak_speed_dps": 200.688,
+              "mean_lift_speed_dps": 137.556
+            }
+          },
+          "symmetry_index_pct": 17.775
+        },
+        {
+          "rep": 8,
+          "t_start_s": 27.714,
+          "t_peak_s": 28.857,
+          "t_end_s": 30.814,
+          "duration_s": 3.057,
+          "right": {
+            "rms_mV": 0.468,
+            "rms_pct_mvc": 63.639,
+            "mdf_hz": 57.225,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.101,
+              "lift_s": 1.133,
+              "lift_angle_deg": 152.307,
+              "peak_speed_dps": 227.154,
+              "mean_lift_speed_dps": 149.751
+            }
+          },
+          "left": {
+            "rms_mV": 0.319,
+            "rms_pct_mvc": 48.553,
+            "mdf_hz": 65.478,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.014,
+              "lift_s": 1.142,
+              "lift_angle_deg": 146.627,
+              "peak_speed_dps": 204.508,
+              "mean_lift_speed_dps": 131.178
+            }
+          },
+          "symmetry_index_pct": 26.894
+        }
+      ],
+      "rep_source": "imu",
+      "clipping_pct": {
+        "right": 0.402,
+        "left": 0.032
+      },
+      "imu": {
+        "left": {
+          "n_reps": 8,
+          "velocity_loss_pct": -28.077,
+          "peak_velocity_loss_pct": -26.115,
+          "rom_loss_pct": -4.303,
+          "lift_duration_change_pct": -19.874,
+          "mean_lift_speed_dps": 121.221,
+          "mean_rom_deg": 138.027
+        },
+        "right": {
+          "n_reps": 8,
+          "velocity_loss_pct": -22.327,
+          "peak_velocity_loss_pct": -16.322,
+          "rom_loss_pct": -7.387,
+          "lift_duration_change_pct": -15.334,
+          "mean_lift_speed_dps": 140.462,
+          "mean_rom_deg": 142.068
+        }
+      },
+      "time_under_tension_s": 23.404,
+      "mean_rep_s": 2.926,
+      "rep_duration_change_pct": 0.801,
+      "effort_pct_mvc": {
+        "left": 50.183,
+        "right": 64.073
+      },
+      "fatigue": {
+        "left": {
+          "mdf_start_hz": 65.372,
+          "mdf_change_pct": 0.376,
+          "mdf_slope_pct_per_rep": -0.071,
+          "rms_change_pct": 22.382,
+          "finsm5_change_pct": 35.379,
+          "onset_rep": null,
+          "level": "not_assessed",
+          "confirmed_by_amplitude": false
+        },
+        "right": {
+          "mdf_start_hz": 67.264,
+          "mdf_change_pct": -11.055,
+          "mdf_slope_pct_per_rep": -1.761,
+          "rms_change_pct": 19.044,
+          "finsm5_change_pct": 102.091,
+          "onset_rep": null,
+          "level": "not_assessed",
+          "confirmed_by_amplitude": false
+        }
+      },
+      "asymmetry": {
+        "mean_si_pct": 24.564,
+        "si_start_pct": 24.783,
+        "si_end_pct": 22.334
+      },
+      "weight_kg": 4.0
+    },
+    {
+      "name": "SET_2",
+      "kind": "set",
+      "index": 2,
+      "duration_s": 31.234,
+      "n_reps": 8,
+      "reps": [
+        {
+          "rep": 1,
+          "t_start_s": 5.603,
+          "t_peak_s": 5.807,
+          "t_end_s": 7.373,
+          "duration_s": 1.757,
+          "right": {
+            "rms_mV": 0.277,
+            "rms_pct_mvc": 37.738,
+            "mdf_hz": 60.596,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.187,
+              "lift_s": 1.344,
+              "lift_angle_deg": 137.058,
+              "peak_speed_dps": 153.493,
+              "mean_lift_speed_dps": 107.276
+            }
+          },
+          "left": {
+            "rms_mV": 0.195,
+            "rms_pct_mvc": 29.732,
+            "mdf_hz": 68.531,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.206,
+              "lift_s": 1.382,
+              "lift_angle_deg": 136.648,
+              "peak_speed_dps": 150.124,
+              "mean_lift_speed_dps": 100.999
+            }
+          },
+          "symmetry_index_pct": 23.733
+        },
+        {
+          "rep": 2,
+          "t_start_s": 7.395,
+          "t_peak_s": 8.613,
+          "t_end_s": 10.323,
+          "duration_s": 2.924,
+          "right": {
+            "rms_mV": 0.39,
+            "rms_pct_mvc": 53.011,
+            "mdf_hz": 67.905,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.918,
+              "lift_s": 1.219,
+              "lift_angle_deg": 138.332,
+              "peak_speed_dps": 166.62,
+              "mean_lift_speed_dps": 117.069
+            }
+          },
+          "left": {
+            "rms_mV": 0.269,
+            "rms_pct_mvc": 40.982,
+            "mdf_hz": 69.844,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.928,
+              "lift_s": 1.21,
+              "lift_angle_deg": 131.958,
+              "peak_speed_dps": 174.404,
+              "mean_lift_speed_dps": 109.267
+            }
+          },
+          "symmetry_index_pct": 25.596
+        },
+        {
+          "rep": 3,
+          "t_start_s": 10.34,
+          "t_peak_s": 11.508,
+          "t_end_s": 13.297,
+          "duration_s": 2.942,
+          "right": {
+            "rms_mV": 0.383,
+            "rms_pct_mvc": 52.141,
+            "mdf_hz": 62.678,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.957,
+              "lift_s": 1.181,
+              "lift_angle_deg": 133.784,
+              "peak_speed_dps": 168.498,
+              "mean_lift_speed_dps": 118.119
+            }
+          },
+          "left": {
+            "rms_mV": 0.314,
+            "rms_pct_mvc": 47.79,
+            "mdf_hz": 69.133,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.928,
+              "lift_s": 1.152,
+              "lift_angle_deg": 133.033,
+              "peak_speed_dps": 167.621,
+              "mean_lift_speed_dps": 115.288
+            }
+          },
+          "symmetry_index_pct": 8.707
+        },
+        {
+          "rep": 4,
+          "t_start_s": 13.325,
+          "t_peak_s": 14.397,
+          "t_end_s": 16.119,
+          "duration_s": 2.779,
+          "right": {
+            "rms_mV": 0.445,
+            "rms_pct_mvc": 60.581,
+            "mdf_hz": 66.276,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.794,
+              "lift_s": 1.085,
+              "lift_angle_deg": 140.538,
+              "peak_speed_dps": 194.141,
+              "mean_lift_speed_dps": 133.189
+            }
+          },
+          "left": {
+            "rms_mV": 0.336,
+            "rms_pct_mvc": 51.26,
+            "mdf_hz": 70.683,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.765,
+              "lift_s": 1.056,
+              "lift_angle_deg": 132.166,
+              "peak_speed_dps": 190.942,
+              "mean_lift_speed_dps": 123.961
+            }
+          },
+          "symmetry_index_pct": 16.668
+        },
+        {
+          "rep": 5,
+          "t_start_s": 16.121,
+          "t_peak_s": 17.296,
+          "t_end_s": 18.961,
+          "duration_s": 2.823,
+          "right": {
+            "rms_mV": 0.49,
+            "rms_pct_mvc": 66.62,
+            "mdf_hz": 63.309,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.822,
+              "lift_s": 1.162,
+              "lift_angle_deg": 135.032,
+              "peak_speed_dps": 181.201,
+              "mean_lift_speed_dps": 119.638
+            }
+          },
+          "left": {
+            "rms_mV": 0.343,
+            "rms_pct_mvc": 52.203,
+            "mdf_hz": 69.57,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.822,
+              "lift_s": 1.171,
+              "lift_angle_deg": 137.861,
+              "peak_speed_dps": 185.12,
+              "mean_lift_speed_dps": 116.048
+            }
+          },
+          "symmetry_index_pct": 24.267
+        },
+        {
+          "rep": 6,
+          "t_start_s": 18.963,
+          "t_peak_s": 20.037,
+          "t_end_s": 21.725,
+          "duration_s": 2.736,
+          "right": {
+            "rms_mV": 0.477,
+            "rms_pct_mvc": 64.915,
+            "mdf_hz": 63.561,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.736,
+              "lift_s": 1.056,
+              "lift_angle_deg": 132.739,
+              "peak_speed_dps": 186.417,
+              "mean_lift_speed_dps": 129.522
+            }
+          },
+          "left": {
+            "rms_mV": 0.416,
+            "rms_pct_mvc": 63.345,
+            "mdf_hz": 65.842,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.736,
+              "lift_s": 1.066,
+              "lift_angle_deg": 138.398,
+              "peak_speed_dps": 182.88,
+              "mean_lift_speed_dps": 130.587
+            }
+          },
+          "symmetry_index_pct": 2.447
+        },
+        {
+          "rep": 7,
+          "t_start_s": 21.718,
+          "t_peak_s": 22.739,
+          "t_end_s": 24.368,
+          "duration_s": 2.64,
+          "right": {
+            "rms_mV": 0.478,
+            "rms_pct_mvc": 65.028,
+            "mdf_hz": 62.096,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.018,
+              "lift_angle_deg": 134.814,
+              "peak_speed_dps": 195.525,
+              "mean_lift_speed_dps": 142.076
+            }
+          },
+          "left": {
+            "rms_mV": 0.417,
+            "rms_pct_mvc": 63.569,
+            "mdf_hz": 65.689,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.65,
+              "lift_s": 1.008,
+              "lift_angle_deg": 138.231,
+              "peak_speed_dps": 194.395,
+              "mean_lift_speed_dps": 137.35
+            }
+          },
+          "symmetry_index_pct": 2.269
+        },
+        {
+          "rep": 8,
+          "t_start_s": 24.385,
+          "t_peak_s": 25.504,
+          "t_end_s": 27.344,
+          "duration_s": 2.928,
+          "right": {
+            "rms_mV": 0.497,
+            "rms_pct_mvc": 67.61,
+            "mdf_hz": 64.266,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.899,
+              "lift_s": 1.133,
+              "lift_angle_deg": 131.502,
+              "peak_speed_dps": 176.224,
+              "mean_lift_speed_dps": 120.414
+            }
+          },
+          "left": {
+            "rms_mV": 0.413,
+            "rms_pct_mvc": 62.87,
+            "mdf_hz": 65.041,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.957,
+              "lift_s": 1.104,
+              "lift_angle_deg": 131.031,
+              "peak_speed_dps": 175.706,
+              "mean_lift_speed_dps": 118.273
+            }
+          },
+          "symmetry_index_pct": 7.265
+        }
+      ],
+      "rep_source": "imu",
+      "clipping_pct": {
+        "right": 0.317,
+        "left": 0.048
+      },
+      "imu": {
+        "left": {
+          "n_reps": 8,
+          "velocity_loss_pct": -21.571,
+          "peak_velocity_loss_pct": -14.043,
+          "rom_loss_pct": -0.244,
+          "lift_duration_change_pct": -18.519,
+          "mean_lift_speed_dps": 118.972,
+          "mean_rom_deg": 134.916
+        },
+        "right": {
+          "n_reps": 8,
+          "velocity_loss_pct": -17.003,
+          "peak_velocity_loss_pct": -16.131,
+          "rom_loss_pct": 3.295,
+          "lift_duration_change_pct": -16.075,
+          "mean_lift_speed_dps": 123.413,
+          "mean_rom_deg": 135.475
+        }
+      },
+      "time_under_tension_s": 21.529,
+      "mean_rep_s": 2.691,
+      "rep_duration_change_pct": 18.962,
+      "effort_pct_mvc": {
+        "left": 51.469,
+        "right": 58.455
+      },
+      "fatigue": {
+        "left": {
+          "mdf_start_hz": 69.169,
+          "mdf_change_pct": -5.524,
+          "mdf_slope_pct_per_rep": -0.967,
+          "rms_change_pct": 78.806,
+          "finsm5_change_pct": 72.174,
+          "onset_rep": null,
+          "level": "not_assessed",
+          "confirmed_by_amplitude": false
+        },
+        "right": {
+          "mdf_start_hz": 63.726,
+          "mdf_change_pct": -1.664,
+          "mdf_slope_pct_per_rep": -0.069,
+          "rms_change_pct": 46.16,
+          "finsm5_change_pct": 24.834,
+          "onset_rep": null,
+          "level": "not_assessed",
+          "confirmed_by_amplitude": false
+        }
+      },
+      "asymmetry": {
+        "mean_si_pct": 13.869,
+        "si_start_pct": 24.664,
+        "si_end_pct": 4.767
+      },
+      "weight_kg": 4.0
+    },
+    {
+      "name": "SET_3",
+      "kind": "set",
+      "index": 3,
+      "duration_s": 34.875,
+      "n_reps": 8,
+      "reps": [
+        {
+          "rep": 1,
+          "t_start_s": 6.784,
+          "t_peak_s": 8.312,
+          "t_end_s": 10.312,
+          "duration_s": 3.494,
+          "right": {
+            "rms_mV": 0.352,
+            "rms_pct_mvc": 47.834,
+            "mdf_hz": 75.389,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.504,
+              "lift_s": 1.488,
+              "lift_angle_deg": 143.143,
+              "peak_speed_dps": 153.831,
+              "mean_lift_speed_dps": 102.81
+            }
+          },
+          "left": {
+            "rms_mV": 0.268,
+            "rms_pct_mvc": 40.798,
+            "mdf_hz": 66.326,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.485,
+              "lift_s": 1.546,
+              "lift_angle_deg": 142.377,
+              "peak_speed_dps": 142.164,
+              "mean_lift_speed_dps": 93.487
+            }
+          },
+          "symmetry_index_pct": 15.877
+        },
+        {
+          "rep": 2,
+          "t_start_s": 10.288,
+          "t_peak_s": 11.447,
+          "t_end_s": 13.413,
+          "duration_s": 3.101,
+          "right": {
+            "rms_mV": 0.389,
+            "rms_pct_mvc": 52.846,
+            "mdf_hz": 66.261,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.082,
+              "lift_s": 1.114,
+              "lift_angle_deg": 138.677,
+              "peak_speed_dps": 182.994,
+              "mean_lift_speed_dps": 130.485
+            }
+          },
+          "left": {
+            "rms_mV": 0.29,
+            "rms_pct_mvc": 44.153,
+            "mdf_hz": 67.007,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.12,
+              "lift_s": 1.162,
+              "lift_angle_deg": 143.231,
+              "peak_speed_dps": 179.03,
+              "mean_lift_speed_dps": 122.853
+            }
+          },
+          "symmetry_index_pct": 17.924
+        },
+        {
+          "rep": 3,
+          "t_start_s": 13.432,
+          "t_peak_s": 14.649,
+          "t_end_s": 16.552,
+          "duration_s": 3.106,
+          "right": {
+            "rms_mV": 0.424,
+            "rms_pct_mvc": 57.719,
+            "mdf_hz": 67.963,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.12,
+              "lift_s": 1.229,
+              "lift_angle_deg": 145.782,
+              "peak_speed_dps": 182.057,
+              "mean_lift_speed_dps": 125.338
+            }
+          },
+          "left": {
+            "rms_mV": 0.295,
+            "rms_pct_mvc": 44.993,
+            "mdf_hz": 68.924,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.091,
+              "lift_s": 1.2,
+              "lift_angle_deg": 144.339,
+              "peak_speed_dps": 172.521,
+              "mean_lift_speed_dps": 119.12
+            }
+          },
+          "symmetry_index_pct": 24.779
+        },
+        {
+          "rep": 4,
+          "t_start_s": 16.557,
+          "t_peak_s": 17.74,
+          "t_end_s": 19.672,
+          "duration_s": 3.086,
+          "right": {
+            "rms_mV": 0.442,
+            "rms_pct_mvc": 60.07,
+            "mdf_hz": 69.473,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.091,
+              "lift_s": 1.171,
+              "lift_angle_deg": 143.244,
+              "peak_speed_dps": 186.205,
+              "mean_lift_speed_dps": 127.685
+            }
+          },
+          "left": {
+            "rms_mV": 0.345,
+            "rms_pct_mvc": 52.542,
+            "mdf_hz": 67.82,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.082,
+              "lift_s": 1.171,
+              "lift_angle_deg": 147.231,
+              "peak_speed_dps": 183.015,
+              "mean_lift_speed_dps": 123.479
+            }
+          },
+          "symmetry_index_pct": 13.37
+        },
+        {
+          "rep": 5,
+          "t_start_s": 19.667,
+          "t_peak_s": 20.927,
+          "t_end_s": 22.552,
+          "duration_s": 2.865,
+          "right": {
+            "rms_mV": 0.474,
+            "rms_pct_mvc": 64.518,
+            "mdf_hz": 65.24,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.851,
+              "lift_s": 1.238,
+              "lift_angle_deg": 141.477,
+              "peak_speed_dps": 175.241,
+              "mean_lift_speed_dps": 119.606
+            }
+          },
+          "left": {
+            "rms_mV": 0.347,
+            "rms_pct_mvc": 52.84,
+            "mdf_hz": 63.493,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.88,
+              "lift_s": 1.248,
+              "lift_angle_deg": 142.678,
+              "peak_speed_dps": 162.871,
+              "mean_lift_speed_dps": 113.302
+            }
+          },
+          "symmetry_index_pct": 19.902
+        },
+        {
+          "rep": 6,
+          "t_start_s": 22.576,
+          "t_peak_s": 23.73,
+          "t_end_s": 25.567,
+          "duration_s": 2.966,
+          "right": {
+            "rms_mV": 0.505,
+            "rms_pct_mvc": 68.74,
+            "mdf_hz": 66.962,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.976,
+              "lift_s": 1.152,
+              "lift_angle_deg": 139.753,
+              "peak_speed_dps": 185.023,
+              "mean_lift_speed_dps": 126.464
+            }
+          },
+          "left": {
+            "rms_mV": 0.372,
+            "rms_pct_mvc": 56.756,
+            "mdf_hz": 65.39,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.957,
+              "lift_s": 1.142,
+              "lift_angle_deg": 140.98,
+              "peak_speed_dps": 173.839,
+              "mean_lift_speed_dps": 120.994
+            }
+          },
+          "symmetry_index_pct": 19.098
+        },
+        {
+          "rep": 7,
+          "t_start_s": 25.552,
+          "t_peak_s": 26.654,
+          "t_end_s": 28.36,
+          "duration_s": 2.779,
+          "right": {
+            "rms_mV": 0.525,
+            "rms_pct_mvc": 71.446,
+            "mdf_hz": 65.334,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.774,
+              "lift_s": 1.075,
+              "lift_angle_deg": 135.704,
+              "peak_speed_dps": 194.398,
+              "mean_lift_speed_dps": 133.001
+            }
+          },
+          "left": {
+            "rms_mV": 0.413,
+            "rms_pct_mvc": 62.891,
+            "mdf_hz": 69.737,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.784,
+              "lift_s": 1.094,
+              "lift_angle_deg": 134.455,
+              "peak_speed_dps": 182.571,
+              "mean_lift_speed_dps": 121.366
+            }
+          },
+          "symmetry_index_pct": 12.736
+        },
+        {
+          "rep": 8,
+          "t_start_s": 28.365,
+          "t_peak_s": 29.548,
+          "t_end_s": 31.091,
+          "duration_s": 2.703,
+          "right": {
+            "rms_mV": 0.549,
+            "rms_pct_mvc": 74.715,
+            "mdf_hz": 64.58,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.678,
+              "lift_s": 1.162,
+              "lift_angle_deg": 137.625,
+              "peak_speed_dps": 182.864,
+              "mean_lift_speed_dps": 124.744
+            }
+          },
+          "left": {
+            "rms_mV": 0.427,
+            "rms_pct_mvc": 65.12,
+            "mdf_hz": 61.14,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.726,
+              "lift_s": 1.19,
+              "lift_angle_deg": 140.015,
+              "peak_speed_dps": 173.28,
+              "mean_lift_speed_dps": 117.178
+            }
+          },
+          "symmetry_index_pct": 13.722
+        }
+      ],
+      "rep_source": "imu",
+      "clipping_pct": {
+        "right": 0.29,
+        "left": 0.032
+      },
+      "imu": {
+        "left": {
+          "n_reps": 8,
+          "velocity_loss_pct": -10.263,
+          "peak_velocity_loss_pct": -10.79,
+          "rom_loss_pct": 3.9,
+          "lift_duration_change_pct": -15.657,
+          "mean_lift_speed_dps": 116.472,
+          "mean_rom_deg": 141.913
+        },
+        "right": {
+          "n_reps": 8,
+          "velocity_loss_pct": -10.48,
+          "peak_velocity_loss_pct": -12.005,
+          "rom_loss_pct": 3.013,
+          "lift_duration_change_pct": -14.028,
+          "mean_lift_speed_dps": 123.767,
+          "mean_rom_deg": 140.676
+        }
+      },
+      "time_under_tension_s": 24.101,
+      "mean_rep_s": 3.013,
+      "rep_duration_change_pct": -16.89,
+      "effort_pct_mvc": {
+        "left": 52.512,
+        "right": 62.236
+      },
+      "fatigue": {
+        "left": {
+          "mdf_start_hz": 67.419,
+          "mdf_change_pct": -1.842,
+          "mdf_slope_pct_per_rep": -0.664,
+          "rms_change_pct": 50.688,
+          "finsm5_change_pct": 51.534,
+          "onset_rep": null,
+          "level": "not_assessed",
+          "confirmed_by_amplitude": false
+        },
+        "right": {
+          "mdf_start_hz": 69.871,
+          "mdf_change_pct": -8.286,
+          "mdf_slope_pct_per_rep": -1.491,
+          "rms_change_pct": 45.173,
+          "finsm5_change_pct": 37.276,
+          "onset_rep": null,
+          "level": "not_assessed",
+          "confirmed_by_amplitude": false
+        }
+      },
+      "asymmetry": {
+        "mean_si_pct": 17.176,
+        "si_start_pct": 16.9,
+        "si_end_pct": 13.229
+      },
+      "weight_kg": 4.0
+    },
+    {
+      "name": "FAIL_1",
+      "kind": "failure",
+      "index": 1,
+      "duration_s": 252.553,
+      "n_reps": 61,
+      "reps": [
+        {
+          "rep": 1,
+          "t_start_s": 5.929,
+          "t_peak_s": 7.545,
+          "t_end_s": 9.731,
+          "duration_s": 3.783,
+          "right": {
+            "rms_mV": 0.357,
+            "rms_pct_mvc": 48.583,
+            "mdf_hz": 73.431,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.763,
+              "lift_s": 1.584,
+              "lift_angle_deg": 149.014,
+              "peak_speed_dps": 167.547,
+              "mean_lift_speed_dps": 116.697
+            }
+          },
+          "left": {
+            "rms_mV": 0.275,
+            "rms_pct_mvc": 41.908,
+            "mdf_hz": 68.676,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.802,
+              "lift_s": 1.613,
+              "lift_angle_deg": 148.545,
+              "peak_speed_dps": 164.562,
+              "mean_lift_speed_dps": 111.767
+            }
+          },
+          "symmetry_index_pct": 14.752
+        },
+        {
+          "rep": 2,
+          "t_start_s": 9.766,
+          "t_peak_s": 11.14,
+          "t_end_s": 13.097,
+          "duration_s": 3.312,
+          "right": {
+            "rms_mV": 0.42,
+            "rms_pct_mvc": 57.108,
+            "mdf_hz": 71.605,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.331,
+              "lift_s": 1.373,
+              "lift_angle_deg": 137.093,
+              "peak_speed_dps": 173.801,
+              "mean_lift_speed_dps": 119.278
+            }
+          },
+          "left": {
+            "rms_mV": 0.289,
+            "rms_pct_mvc": 44.075,
+            "mdf_hz": 76.163,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.293,
+              "lift_s": 1.363,
+              "lift_angle_deg": 134.979,
+              "peak_speed_dps": 163.89,
+              "mean_lift_speed_dps": 114.631
+            }
+          },
+          "symmetry_index_pct": 25.761
+        },
+        {
+          "rep": 3,
+          "t_start_s": 13.11,
+          "t_peak_s": 14.462,
+          "t_end_s": 16.39,
+          "duration_s": 3.244,
+          "right": {
+            "rms_mV": 0.402,
+            "rms_pct_mvc": 54.743,
+            "mdf_hz": 68.45,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.274,
+              "lift_s": 1.344,
+              "lift_angle_deg": 138.253,
+              "peak_speed_dps": 163.38,
+              "mean_lift_speed_dps": 121.955
+            }
+          },
+          "left": {
+            "rms_mV": 0.292,
+            "rms_pct_mvc": 44.49,
+            "mdf_hz": 69.789,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.216,
+              "lift_s": 1.354,
+              "lift_angle_deg": 131.312,
+              "peak_speed_dps": 153.103,
+              "mean_lift_speed_dps": 112.372
+            }
+          },
+          "symmetry_index_pct": 20.665
+        },
+        {
+          "rep": 4,
+          "t_start_s": 16.355,
+          "t_peak_s": 17.669,
+          "t_end_s": 19.532,
+          "duration_s": 3.148,
+          "right": {
+            "rms_mV": 0.49,
+            "rms_pct_mvc": 66.605,
+            "mdf_hz": 69.198,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.12,
+              "lift_s": 1.267,
+              "lift_angle_deg": 140.778,
+              "peak_speed_dps": 183.264,
+              "mean_lift_speed_dps": 130.688
+            }
+          },
+          "left": {
+            "rms_mV": 0.342,
+            "rms_pct_mvc": 52.144,
+            "mdf_hz": 64.833,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.178,
+              "lift_s": 1.306,
+              "lift_angle_deg": 135.994,
+              "peak_speed_dps": 177.25,
+              "mean_lift_speed_dps": 120.573
+            }
+          },
+          "symmetry_index_pct": 24.357
+        },
+        {
+          "rep": 5,
+          "t_start_s": 19.558,
+          "t_peak_s": 20.702,
+          "t_end_s": 22.419,
+          "duration_s": 2.846,
+          "right": {
+            "rms_mV": 0.506,
+            "rms_pct_mvc": 68.797,
+            "mdf_hz": 68.805,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.861,
+              "lift_s": 1.142,
+              "lift_angle_deg": 143.304,
+              "peak_speed_dps": 199.078,
+              "mean_lift_speed_dps": 143.382
+            }
+          },
+          "left": {
+            "rms_mV": 0.337,
+            "rms_pct_mvc": 51.303,
+            "mdf_hz": 68.271,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.832,
+              "lift_s": 1.142,
+              "lift_angle_deg": 137.782,
+              "peak_speed_dps": 195.372,
+              "mean_lift_speed_dps": 136.242
+            }
+          },
+          "symmetry_index_pct": 29.131
+        },
+        {
+          "rep": 6,
+          "t_start_s": 22.431,
+          "t_peak_s": 23.505,
+          "t_end_s": 25.251,
+          "duration_s": 2.804,
+          "right": {
+            "rms_mV": 0.524,
+            "rms_pct_mvc": 71.326,
+            "mdf_hz": 63.963,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.813,
+              "lift_s": 1.075,
+              "lift_angle_deg": 137.338,
+              "peak_speed_dps": 198.069,
+              "mean_lift_speed_dps": 145.711
+            }
+          },
+          "left": {
+            "rms_mV": 0.37,
+            "rms_pct_mvc": 56.452,
+            "mdf_hz": 63.657,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.794,
+              "lift_s": 1.066,
+              "lift_angle_deg": 128.867,
+              "peak_speed_dps": 202.648,
+              "mean_lift_speed_dps": 134.189
+            }
+          },
+          "symmetry_index_pct": 23.282
+        },
+        {
+          "rep": 7,
+          "t_start_s": 25.254,
+          "t_peak_s": 26.395,
+          "t_end_s": 28.076,
+          "duration_s": 2.798,
+          "right": {
+            "rms_mV": 0.496,
+            "rms_pct_mvc": 67.508,
+            "mdf_hz": 63.338,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.774,
+              "lift_s": 1.123,
+              "lift_angle_deg": 143.953,
+              "peak_speed_dps": 214.634,
+              "mean_lift_speed_dps": 147.253
+            }
+          },
+          "left": {
+            "rms_mV": 0.379,
+            "rms_pct_mvc": 57.801,
+            "mdf_hz": 67.13,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.822,
+              "lift_s": 1.133,
+              "lift_angle_deg": 138.565,
+              "peak_speed_dps": 201.831,
+              "mean_lift_speed_dps": 140.949
+            }
+          },
+          "symmetry_index_pct": 15.493
+        },
+        {
+          "rep": 8,
+          "t_start_s": 28.083,
+          "t_peak_s": 29.126,
+          "t_end_s": 30.886,
+          "duration_s": 2.775,
+          "right": {
+            "rms_mV": 0.508,
+            "rms_pct_mvc": 69.129,
+            "mdf_hz": 66.692,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.803,
+              "lift_s": 1.056,
+              "lift_angle_deg": 144.96,
+              "peak_speed_dps": 222.898,
+              "mean_lift_speed_dps": 156.759
+            }
+          },
+          "left": {
+            "rms_mV": 0.373,
+            "rms_pct_mvc": 56.893,
+            "mdf_hz": 63.704,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.746,
+              "lift_s": 1.008,
+              "lift_angle_deg": 137.832,
+              "peak_speed_dps": 216.791,
+              "mean_lift_speed_dps": 152.85
+            }
+          },
+          "symmetry_index_pct": 19.419
+        },
+        {
+          "rep": 9,
+          "t_start_s": 30.889,
+          "t_peak_s": 31.929,
+          "t_end_s": 33.565,
+          "duration_s": 2.621,
+          "right": {
+            "rms_mV": 0.468,
+            "rms_pct_mvc": 63.688,
+            "mdf_hz": 63.012,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.65,
+              "lift_s": 1.027,
+              "lift_angle_deg": 143.014,
+              "peak_speed_dps": 226.212,
+              "mean_lift_speed_dps": 157.844
+            }
+          },
+          "left": {
+            "rms_mV": 0.42,
+            "rms_pct_mvc": 63.986,
+            "mdf_hz": 62.658,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.592,
+              "lift_s": 1.027,
+              "lift_angle_deg": 143.09,
+              "peak_speed_dps": 221.381,
+              "mean_lift_speed_dps": 154.287
+            }
+          },
+          "symmetry_index_pct": -0.466
+        },
+        {
+          "rep": 10,
+          "t_start_s": 33.529,
+          "t_peak_s": 34.66,
+          "t_end_s": 36.176,
+          "duration_s": 2.607,
+          "right": {
+            "rms_mV": 0.522,
+            "rms_pct_mvc": 71.054,
+            "mdf_hz": 62.558,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.582,
+              "lift_s": 1.075,
+              "lift_angle_deg": 147.115,
+              "peak_speed_dps": 216.417,
+              "mean_lift_speed_dps": 155.941
+            }
+          },
+          "left": {
+            "rms_mV": 0.427,
+            "rms_pct_mvc": 65.017,
+            "mdf_hz": 62.673,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.123,
+              "lift_angle_deg": 142.83,
+              "peak_speed_dps": 200.354,
+              "mean_lift_speed_dps": 142.466
+            }
+          },
+          "symmetry_index_pct": 8.873
+        },
+        {
+          "rep": 11,
+          "t_start_s": 36.198,
+          "t_peak_s": 37.305,
+          "t_end_s": 38.873,
+          "duration_s": 2.659,
+          "right": {
+            "rms_mV": 0.527,
+            "rms_pct_mvc": 71.621,
+            "mdf_hz": 59.442,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.669,
+              "lift_s": 1.085,
+              "lift_angle_deg": 146.596,
+              "peak_speed_dps": 210.709,
+              "mean_lift_speed_dps": 152.023
+            }
+          },
+          "left": {
+            "rms_mV": 0.39,
+            "rms_pct_mvc": 59.503,
+            "mdf_hz": 57.887,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.65,
+              "lift_s": 1.123,
+              "lift_angle_deg": 139.441,
+              "peak_speed_dps": 195.855,
+              "mean_lift_speed_dps": 139.898
+            }
+          },
+          "symmetry_index_pct": 18.484
+        },
+        {
+          "rep": 12,
+          "t_start_s": 38.895,
+          "t_peak_s": 39.916,
+          "t_end_s": 41.533,
+          "duration_s": 2.626,
+          "right": {
+            "rms_mV": 0.516,
+            "rms_pct_mvc": 70.151,
+            "mdf_hz": 59.673,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.018,
+              "lift_angle_deg": 143.997,
+              "peak_speed_dps": 226.363,
+              "mean_lift_speed_dps": 157.591
+            }
+          },
+          "left": {
+            "rms_mV": 0.398,
+            "rms_pct_mvc": 60.594,
+            "mdf_hz": 57.219,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.621,
+              "lift_s": 1.018,
+              "lift_angle_deg": 136.972,
+              "peak_speed_dps": 217.578,
+              "mean_lift_speed_dps": 149.435
+            }
+          },
+          "symmetry_index_pct": 14.62
+        },
+        {
+          "rep": 13,
+          "t_start_s": 41.564,
+          "t_peak_s": 42.609,
+          "t_end_s": 44.038,
+          "duration_s": 2.462,
+          "right": {
+            "rms_mV": 0.522,
+            "rms_pct_mvc": 70.995,
+            "mdf_hz": 60.248,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.467,
+              "lift_s": 1.027,
+              "lift_angle_deg": 147.235,
+              "peak_speed_dps": 234.954,
+              "mean_lift_speed_dps": 163.496
+            }
+          },
+          "left": {
+            "rms_mV": 0.449,
+            "rms_pct_mvc": 68.375,
+            "mdf_hz": 57.508,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.458,
+              "lift_s": 1.056,
+              "lift_angle_deg": 136.328,
+              "peak_speed_dps": 212.098,
+              "mean_lift_speed_dps": 144.088
+            }
+          },
+          "symmetry_index_pct": 3.76
+        },
+        {
+          "rep": 14,
+          "t_start_s": 44.051,
+          "t_peak_s": 45.187,
+          "t_end_s": 46.726,
+          "duration_s": 2.644,
+          "right": {
+            "rms_mV": 0.505,
+            "rms_pct_mvc": 68.668,
+            "mdf_hz": 55.704,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.659,
+              "lift_s": 1.104,
+              "lift_angle_deg": 142.552,
+              "peak_speed_dps": 217.181,
+              "mean_lift_speed_dps": 147.17
+            }
+          },
+          "left": {
+            "rms_mV": 0.368,
+            "rms_pct_mvc": 56.135,
+            "mdf_hz": 59.553,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.152,
+              "lift_angle_deg": 140.245,
+              "peak_speed_dps": 195.927,
+              "mean_lift_speed_dps": 135.493
+            }
+          },
+          "symmetry_index_pct": 20.085
+        },
+        {
+          "rep": 15,
+          "t_start_s": 46.7,
+          "t_peak_s": 47.846,
+          "t_end_s": 49.443,
+          "duration_s": 2.697,
+          "right": {
+            "rms_mV": 0.557,
+            "rms_pct_mvc": 75.827,
+            "mdf_hz": 59.799,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.688,
+              "lift_s": 1.094,
+              "lift_angle_deg": 146.576,
+              "peak_speed_dps": 213.426,
+              "mean_lift_speed_dps": 154.318
+            }
+          },
+          "left": {
+            "rms_mV": 0.429,
+            "rms_pct_mvc": 65.431,
+            "mdf_hz": 58.904,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.707,
+              "lift_s": 1.142,
+              "lift_angle_deg": 144.665,
+              "peak_speed_dps": 196.682,
+              "mean_lift_speed_dps": 140.579
+            }
+          },
+          "symmetry_index_pct": 14.72
+        },
+        {
+          "rep": 16,
+          "t_start_s": 49.455,
+          "t_peak_s": 50.639,
+          "t_end_s": 52.313,
+          "duration_s": 2.808,
+          "right": {
+            "rms_mV": 0.555,
+            "rms_pct_mvc": 75.446,
+            "mdf_hz": 57.871,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.822,
+              "lift_s": 1.142,
+              "lift_angle_deg": 148.905,
+              "peak_speed_dps": 209.991,
+              "mean_lift_speed_dps": 147.686
+            }
+          },
+          "left": {
+            "rms_mV": 0.44,
+            "rms_pct_mvc": 67.102,
+            "mdf_hz": 55.736,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.794,
+              "lift_s": 1.19,
+              "lift_angle_deg": 142.143,
+              "peak_speed_dps": 194.871,
+              "mean_lift_speed_dps": 134.475
+            }
+          },
+          "symmetry_index_pct": 11.707
+        },
+        {
+          "rep": 17,
+          "t_start_s": 52.287,
+          "t_peak_s": 53.409,
+          "t_end_s": 54.953,
+          "duration_s": 2.631,
+          "right": {
+            "rms_mV": 0.469,
+            "rms_pct_mvc": 63.73,
+            "mdf_hz": 56.279,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.611,
+              "lift_s": 1.075,
+              "lift_angle_deg": 147.728,
+              "peak_speed_dps": 217.222,
+              "mean_lift_speed_dps": 158.353
+            }
+          },
+          "left": {
+            "rms_mV": 0.387,
+            "rms_pct_mvc": 58.933,
+            "mdf_hz": 56.001,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.65,
+              "lift_s": 1.114,
+              "lift_angle_deg": 141.27,
+              "peak_speed_dps": 204.147,
+              "mean_lift_speed_dps": 141.249
+            }
+          },
+          "symmetry_index_pct": 7.822
+        },
+        {
+          "rep": 18,
+          "t_start_s": 55.167,
+          "t_peak_s": 56.395,
+          "t_end_s": 57.865,
+          "duration_s": 2.659,
+          "right": {
+            "rms_mV": 0.521,
+            "rms_pct_mvc": 70.907,
+            "mdf_hz": 60.37,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.621,
+              "lift_s": 1.19,
+              "lift_angle_deg": 144.898,
+              "peak_speed_dps": 210.415,
+              "mean_lift_speed_dps": 141.646
+            }
+          },
+          "left": {
+            "rms_mV": 0.416,
+            "rms_pct_mvc": 63.354,
+            "mdf_hz": 56.654,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.698,
+              "lift_s": 1.238,
+              "lift_angle_deg": 137.873,
+              "peak_speed_dps": 179.375,
+              "mean_lift_speed_dps": 128.271
+            }
+          },
+          "symmetry_index_pct": 11.25
+        },
+        {
+          "rep": 19,
+          "t_start_s": 57.98,
+          "t_peak_s": 59.261,
+          "t_end_s": 60.877,
+          "duration_s": 2.78,
+          "right": {
+            "rms_mV": 0.477,
+            "rms_pct_mvc": 64.942,
+            "mdf_hz": 62.887,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.803,
+              "lift_s": 1.171,
+              "lift_angle_deg": 145.826,
+              "peak_speed_dps": 209.635,
+              "mean_lift_speed_dps": 144.462
+            }
+          },
+          "left": {
+            "rms_mV": 0.415,
+            "rms_pct_mvc": 63.207,
+            "mdf_hz": 46.344,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.755,
+              "lift_s": 1.296,
+              "lift_angle_deg": 132.55,
+              "peak_speed_dps": 184.087,
+              "mean_lift_speed_dps": 117.691
+            }
+          },
+          "symmetry_index_pct": 2.708
+        },
+        {
+          "rep": 20,
+          "t_start_s": 61.014,
+          "t_peak_s": 62.27,
+          "t_end_s": 63.98,
+          "duration_s": 2.851,
+          "right": {
+            "rms_mV": 0.505,
+            "rms_pct_mvc": 68.699,
+            "mdf_hz": 54.103,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.736,
+              "lift_s": 1.19,
+              "lift_angle_deg": 153.125,
+              "peak_speed_dps": 215.708,
+              "mean_lift_speed_dps": 148.33
+            }
+          },
+          "left": {
+            "rms_mV": 0.409,
+            "rms_pct_mvc": 62.302,
+            "mdf_hz": 48.961,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.966,
+              "lift_s": 1.267,
+              "lift_angle_deg": 144.513,
+              "peak_speed_dps": 186.734,
+              "mean_lift_speed_dps": 130.214
+            }
+          },
+          "symmetry_index_pct": 9.767
+        },
+        {
+          "rep": 21,
+          "t_start_s": 64.172,
+          "t_peak_s": 65.567,
+          "t_end_s": 67.021,
+          "duration_s": 2.799,
+          "right": {
+            "rms_mV": 0.519,
+            "rms_pct_mvc": 70.544,
+            "mdf_hz": 56.705,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.803,
+              "lift_s": 1.344,
+              "lift_angle_deg": 147.547,
+              "peak_speed_dps": 197.422,
+              "mean_lift_speed_dps": 129.058
+            }
+          },
+          "left": {
+            "rms_mV": 0.442,
+            "rms_pct_mvc": 67.383,
+            "mdf_hz": 56.393,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.794,
+              "lift_s": 1.402,
+              "lift_angle_deg": 149.108,
+              "peak_speed_dps": 187.868,
+              "mean_lift_speed_dps": 121.796
+            }
+          },
+          "symmetry_index_pct": 4.584
+        },
+        {
+          "rep": 22,
+          "t_start_s": 67.071,
+          "t_peak_s": 68.505,
+          "t_end_s": 69.971,
+          "duration_s": 2.885,
+          "right": {
+            "rms_mV": 0.517,
+            "rms_pct_mvc": 70.386,
+            "mdf_hz": 56.128,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.87,
+              "lift_s": 1.392,
+              "lift_angle_deg": 145.772,
+              "peak_speed_dps": 176.287,
+              "mean_lift_speed_dps": 122.78
+            }
+          },
+          "left": {
+            "rms_mV": 0.439,
+            "rms_pct_mvc": 66.892,
+            "mdf_hz": 58.235,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.899,
+              "lift_s": 1.45,
+              "lift_angle_deg": 146.713,
+              "peak_speed_dps": 159.456,
+              "mean_lift_speed_dps": 116.955
+            }
+          },
+          "symmetry_index_pct": 5.091
+        },
+        {
+          "rep": 23,
+          "t_start_s": 70.678,
+          "t_peak_s": 72.067,
+          "t_end_s": 73.501,
+          "duration_s": 2.76,
+          "right": {
+            "rms_mV": 0.54,
+            "rms_pct_mvc": 73.452,
+            "mdf_hz": 48.108,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.822,
+              "lift_s": 1.392,
+              "lift_angle_deg": 150.92,
+              "peak_speed_dps": 214.059,
+              "mean_lift_speed_dps": 128.878
+            }
+          },
+          "left": {
+            "rms_mV": 0.453,
+            "rms_pct_mvc": 69.076,
+            "mdf_hz": 52.249,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.698,
+              "lift_s": 1.344,
+              "lift_angle_deg": 138.393,
+              "peak_speed_dps": 207.404,
+              "mean_lift_speed_dps": 121.369
+            }
+          },
+          "symmetry_index_pct": 6.142
+        },
+        {
+          "rep": 24,
+          "t_start_s": 73.503,
+          "t_peak_s": 74.851,
+          "t_end_s": 76.381,
+          "duration_s": 2.823,
+          "right": {
+            "rms_mV": 0.545,
+            "rms_pct_mvc": 74.141,
+            "mdf_hz": 56.784,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.842,
+              "lift_s": 1.306,
+              "lift_angle_deg": 144.315,
+              "peak_speed_dps": 184.073,
+              "mean_lift_speed_dps": 128.453
+            }
+          },
+          "left": {
+            "rms_mV": 0.433,
+            "rms_pct_mvc": 66.054,
+            "mdf_hz": 52.123,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.803,
+              "lift_s": 1.354,
+              "lift_angle_deg": 138.221,
+              "peak_speed_dps": 163.047,
+              "mean_lift_speed_dps": 116.547
+            }
+          },
+          "symmetry_index_pct": 11.536
+        },
+        {
+          "rep": 25,
+          "t_start_s": 76.355,
+          "t_peak_s": 77.716,
+          "t_end_s": 79.376,
+          "duration_s": 2.952,
+          "right": {
+            "rms_mV": 0.489,
+            "rms_pct_mvc": 66.462,
+            "mdf_hz": 56.679,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.957,
+              "lift_s": 1.296,
+              "lift_angle_deg": 143.021,
+              "peak_speed_dps": 169.968,
+              "mean_lift_speed_dps": 129.596
+            }
+          },
+          "left": {
+            "rms_mV": 0.441,
+            "rms_pct_mvc": 67.213,
+            "mdf_hz": 47.749,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.947,
+              "lift_s": 1.363,
+              "lift_angle_deg": 133.685,
+              "peak_speed_dps": 153.442,
+              "mean_lift_speed_dps": 113.83
+            }
+          },
+          "symmetry_index_pct": -1.124
+        },
+        {
+          "rep": 26,
+          "t_start_s": 79.35,
+          "t_peak_s": 80.707,
+          "t_end_s": 82.211,
+          "duration_s": 2.817,
+          "right": {
+            "rms_mV": 0.52,
+            "rms_pct_mvc": 70.758,
+            "mdf_hz": 56.669,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.774,
+              "lift_s": 1.296,
+              "lift_angle_deg": 138.938,
+              "peak_speed_dps": 174.02,
+              "mean_lift_speed_dps": 125.788
+            }
+          },
+          "left": {
+            "rms_mV": 0.414,
+            "rms_pct_mvc": 63.125,
+            "mdf_hz": 51.641,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.861,
+              "lift_s": 1.363,
+              "lift_angle_deg": 129.329,
+              "peak_speed_dps": 150.203,
+              "mean_lift_speed_dps": 109.372
+            }
+          },
+          "symmetry_index_pct": 11.404
+        },
+        {
+          "rep": 27,
+          "t_start_s": 82.534,
+          "t_peak_s": 84.321,
+          "t_end_s": 85.625,
+          "duration_s": 3.034,
+          "right": {
+            "rms_mV": 0.508,
+            "rms_pct_mvc": 69.148,
+            "mdf_hz": 54.949,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.091,
+              "lift_s": 1.776,
+              "lift_angle_deg": 147.973,
+              "peak_speed_dps": 183.523,
+              "mean_lift_speed_dps": 103.48
+            }
+          },
+          "left": {
+            "rms_mV": 0.442,
+            "rms_pct_mvc": 67.429,
+            "mdf_hz": 53.985,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.976,
+              "lift_s": 1.766,
+              "lift_angle_deg": 137.052,
+              "peak_speed_dps": 166.324,
+              "mean_lift_speed_dps": 93.911
+            }
+          },
+          "symmetry_index_pct": 2.517
+        },
+        {
+          "rep": 28,
+          "t_start_s": 86.118,
+          "t_peak_s": 87.508,
+          "t_end_s": 89.072,
+          "duration_s": 2.913,
+          "right": {
+            "rms_mV": 0.492,
+            "rms_pct_mvc": 66.917,
+            "mdf_hz": 54.228,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.928,
+              "lift_s": 1.363,
+              "lift_angle_deg": 150.121,
+              "peak_speed_dps": 193.925,
+              "mean_lift_speed_dps": 130.797
+            }
+          },
+          "left": {
+            "rms_mV": 0.414,
+            "rms_pct_mvc": 63.16,
+            "mdf_hz": 48.597,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.899,
+              "lift_s": 1.392,
+              "lift_angle_deg": 138.278,
+              "peak_speed_dps": 176.097,
+              "mean_lift_speed_dps": 116.39
+            }
+          },
+          "symmetry_index_pct": 5.777
+        },
+        {
+          "rep": 29,
+          "t_start_s": 89.43,
+          "t_peak_s": 90.989,
+          "t_end_s": 92.499,
+          "duration_s": 3.062,
+          "right": {
+            "rms_mV": 0.535,
+            "rms_pct_mvc": 72.73,
+            "mdf_hz": 54.191,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.062,
+              "lift_s": 1.546,
+              "lift_angle_deg": 147.929,
+              "peak_speed_dps": 190.492,
+              "mean_lift_speed_dps": 116.106
+            }
+          },
+          "left": {
+            "rms_mV": 0.452,
+            "rms_pct_mvc": 68.896,
+            "mdf_hz": 51.744,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.062,
+              "lift_s": 1.565,
+              "lift_angle_deg": 136.185,
+              "peak_speed_dps": 163.24,
+              "mean_lift_speed_dps": 104.299
+            }
+          },
+          "symmetry_index_pct": 5.414
+        },
+        {
+          "rep": 30,
+          "t_start_s": 93.037,
+          "t_peak_s": 94.445,
+          "t_end_s": 95.801,
+          "duration_s": 2.688,
+          "right": {
+            "rms_mV": 0.557,
+            "rms_pct_mvc": 75.743,
+            "mdf_hz": 46.494,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.765,
+              "lift_s": 1.402,
+              "lift_angle_deg": 139.269,
+              "peak_speed_dps": 180.038,
+              "mean_lift_speed_dps": 120.702
+            }
+          },
+          "left": {
+            "rms_mV": 0.459,
+            "rms_pct_mvc": 69.948,
+            "mdf_hz": 46.43,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.611,
+              "lift_s": 1.411,
+              "lift_angle_deg": 128.277,
+              "peak_speed_dps": 167.228,
+              "mean_lift_speed_dps": 106.276
+            }
+          },
+          "symmetry_index_pct": 7.955
+        },
+        {
+          "rep": 31,
+          "t_start_s": 96.025,
+          "t_peak_s": 97.785,
+          "t_end_s": 99.152,
+          "duration_s": 3.058,
+          "right": {
+            "rms_mV": 0.557,
+            "rms_pct_mvc": 75.821,
+            "mdf_hz": 52.547,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.072,
+              "lift_s": 1.699,
+              "lift_angle_deg": 144.811,
+              "peak_speed_dps": 189.325,
+              "mean_lift_speed_dps": 104.79
+            }
+          },
+          "left": {
+            "rms_mV": 0.464,
+            "rms_pct_mvc": 70.781,
+            "mdf_hz": 47.33,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.043,
+              "lift_s": 1.766,
+              "lift_angle_deg": 134.555,
+              "peak_speed_dps": 181.202,
+              "mean_lift_speed_dps": 90.798
+            }
+          },
+          "symmetry_index_pct": 6.876
+        },
+        {
+          "rep": 32,
+          "t_start_s": 99.478,
+          "t_peak_s": 101.069,
+          "t_end_s": 102.397,
+          "duration_s": 2.828,
+          "right": {
+            "rms_mV": 0.565,
+            "rms_pct_mvc": 76.908,
+            "mdf_hz": 51.195,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.918,
+              "lift_s": 1.594,
+              "lift_angle_deg": 147.959,
+              "peak_speed_dps": 194.643,
+              "mean_lift_speed_dps": 112.66
+            }
+          },
+          "left": {
+            "rms_mV": 0.459,
+            "rms_pct_mvc": 69.957,
+            "mdf_hz": 50.791,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.736,
+              "lift_s": 1.555,
+              "lift_angle_deg": 137.087,
+              "peak_speed_dps": 176.945,
+              "mean_lift_speed_dps": 105.528
+            }
+          },
+          "symmetry_index_pct": 9.466
+        },
+        {
+          "rep": 33,
+          "t_start_s": 102.611,
+          "t_peak_s": 104.922,
+          "t_end_s": 106.39,
+          "duration_s": 3.687,
+          "right": {
+            "rms_mV": 0.551,
+            "rms_pct_mvc": 74.911,
+            "mdf_hz": 53.596,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.725,
+              "lift_s": 2.256,
+              "lift_angle_deg": 151.956,
+              "peak_speed_dps": 177.755,
+              "mean_lift_speed_dps": 85.361
+            }
+          },
+          "left": {
+            "rms_mV": 0.466,
+            "rms_pct_mvc": 70.996,
+            "mdf_hz": 42.444,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.648,
+              "lift_s": 2.314,
+              "lift_angle_deg": 136.808,
+              "peak_speed_dps": 157.523,
+              "mean_lift_speed_dps": 74.598
+            }
+          },
+          "symmetry_index_pct": 5.368
+        },
+        {
+          "rep": 34,
+          "t_start_s": 107.66,
+          "t_peak_s": 109.675,
+          "t_end_s": 111.133,
+          "duration_s": 3.433,
+          "right": {
+            "rms_mV": 0.557,
+            "rms_pct_mvc": 75.731,
+            "mdf_hz": 56.116,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.466,
+              "lift_s": 1.997,
+              "lift_angle_deg": 160.825,
+              "peak_speed_dps": 185.841,
+              "mean_lift_speed_dps": 101.055
+            }
+          },
+          "left": {
+            "rms_mV": 0.469,
+            "rms_pct_mvc": 71.519,
+            "mdf_hz": 51.033,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.398,
+              "lift_s": 2.026,
+              "lift_angle_deg": 153.144,
+              "peak_speed_dps": 173.097,
+              "mean_lift_speed_dps": 91.223
+            }
+          },
+          "symmetry_index_pct": 5.721
+        },
+        {
+          "rep": 35,
+          "t_start_s": 111.587,
+          "t_peak_s": 113.764,
+          "t_end_s": 115.686,
+          "duration_s": 4.013,
+          "right": {
+            "rms_mV": 0.534,
+            "rms_pct_mvc": 72.689,
+            "mdf_hz": 53.781,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.926,
+              "lift_s": 2.122,
+              "lift_angle_deg": 169.011,
+              "peak_speed_dps": 140.879,
+              "mean_lift_speed_dps": 99.285
+            }
+          },
+          "left": {
+            "rms_mV": 0.431,
+            "rms_pct_mvc": 65.63,
+            "mdf_hz": 52.636,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.099,
+              "lift_s": 2.189,
+              "lift_angle_deg": 164.11,
+              "peak_speed_dps": 155.573,
+              "mean_lift_speed_dps": 90.159
+            }
+          },
+          "symmetry_index_pct": 10.206
+        },
+        {
+          "rep": 36,
+          "t_start_s": 116.78,
+          "t_peak_s": 118.463,
+          "t_end_s": 120.08,
+          "duration_s": 3.293,
+          "right": {
+            "rms_mV": 0.468,
+            "rms_pct_mvc": 63.66,
+            "mdf_hz": 53.899,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.293,
+              "lift_s": 1.67,
+              "lift_angle_deg": 163.519,
+              "peak_speed_dps": 187.694,
+              "mean_lift_speed_dps": 119.54
+            }
+          },
+          "left": {
+            "rms_mV": 0.456,
+            "rms_pct_mvc": 69.524,
+            "mdf_hz": 49.163,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.293,
+              "lift_s": 1.69,
+              "lift_angle_deg": 155.488,
+              "peak_speed_dps": 175.944,
+              "mean_lift_speed_dps": 111.243
+            }
+          },
+          "symmetry_index_pct": -8.805
+        },
+        {
+          "rep": 37,
+          "t_start_s": 122.569,
+          "t_peak_s": 124.411,
+          "t_end_s": 125.801,
+          "duration_s": 3.158,
+          "right": {
+            "rms_mV": 0.557,
+            "rms_pct_mvc": 75.732,
+            "mdf_hz": 52.289,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.178,
+              "lift_s": 1.795,
+              "lift_angle_deg": 155.668,
+              "peak_speed_dps": 190.863,
+              "mean_lift_speed_dps": 106.26
+            }
+          },
+          "left": {
+            "rms_mV": 0.477,
+            "rms_pct_mvc": 72.714,
+            "mdf_hz": 51.845,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.139,
+              "lift_s": 1.834,
+              "lift_angle_deg": 141.327,
+              "peak_speed_dps": 171.355,
+              "mean_lift_speed_dps": 91.401
+            }
+          },
+          "symmetry_index_pct": 4.066
+        },
+        {
+          "rep": 38,
+          "t_start_s": 127.791,
+          "t_peak_s": 129.465,
+          "t_end_s": 131.545,
+          "duration_s": 3.687,
+          "right": {
+            "rms_mV": 0.464,
+            "rms_pct_mvc": 63.159,
+            "mdf_hz": 51.923,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.619,
+              "lift_s": 1.622,
+              "lift_angle_deg": 180.612,
+              "peak_speed_dps": 177.393,
+              "mean_lift_speed_dps": 131.245
+            }
+          },
+          "left": {
+            "rms_mV": 0.387,
+            "rms_pct_mvc": 59.0,
+            "mdf_hz": 54.804,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.754,
+              "lift_s": 1.69,
+              "lift_angle_deg": 158.729,
+              "peak_speed_dps": 158.645,
+              "mean_lift_speed_dps": 110.036
+            }
+          },
+          "symmetry_index_pct": 6.809
+        },
+        {
+          "rep": 39,
+          "t_start_s": 132.188,
+          "t_peak_s": 133.79,
+          "t_end_s": 135.296,
+          "duration_s": 3.053,
+          "right": {
+            "rms_mV": 0.536,
+            "rms_pct_mvc": 72.883,
+            "mdf_hz": 59.734,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.091,
+              "lift_s": 1.574,
+              "lift_angle_deg": 167.809,
+              "peak_speed_dps": 171.955,
+              "mean_lift_speed_dps": 127.753
+            }
+          },
+          "left": {
+            "rms_mV": 0.459,
+            "rms_pct_mvc": 70.007,
+            "mdf_hz": 53.836,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.014,
+              "lift_s": 1.613,
+              "lift_angle_deg": 153.12,
+              "peak_speed_dps": 162.619,
+              "mean_lift_speed_dps": 110.817
+            }
+          },
+          "symmetry_index_pct": 4.025
+        },
+        {
+          "rep": 40,
+          "t_start_s": 135.817,
+          "t_peak_s": 138.177,
+          "t_end_s": 139.82,
+          "duration_s": 3.84,
+          "right": {
+            "rms_mV": 0.542,
+            "rms_pct_mvc": 73.735,
+            "mdf_hz": 54.681,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.677,
+              "lift_s": 2.294,
+              "lift_angle_deg": 171.951,
+              "peak_speed_dps": 175.583,
+              "mean_lift_speed_dps": 96.121
+            }
+          },
+          "left": {
+            "rms_mV": 0.452,
+            "rms_pct_mvc": 68.934,
+            "mdf_hz": 50.95,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.003,
+              "lift_s": 2.371,
+              "lift_angle_deg": 162.562,
+              "peak_speed_dps": 194.42,
+              "mean_lift_speed_dps": 85.377
+            }
+          },
+          "symmetry_index_pct": 6.731
+        },
+        {
+          "rep": 41,
+          "t_start_s": 140.444,
+          "t_peak_s": 142.665,
+          "t_end_s": 144.281,
+          "duration_s": 3.807,
+          "right": {
+            "rms_mV": 0.456,
+            "rms_pct_mvc": 61.997,
+            "mdf_hz": 56.31,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.811,
+              "lift_s": 2.179,
+              "lift_angle_deg": 181.026,
+              "peak_speed_dps": 162.357,
+              "mean_lift_speed_dps": 101.844
+            }
+          },
+          "left": {
+            "rms_mV": 0.392,
+            "rms_pct_mvc": 59.757,
+            "mdf_hz": 51.462,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.802,
+              "lift_s": 2.237,
+              "lift_angle_deg": 174.134,
+              "peak_speed_dps": 140.678,
+              "mean_lift_speed_dps": 94.087
+            }
+          },
+          "symmetry_index_pct": 3.679
+        },
+        {
+          "rep": 42,
+          "t_start_s": 145.686,
+          "t_peak_s": 147.978,
+          "t_end_s": 149.542,
+          "duration_s": 3.696,
+          "right": {
+            "rms_mV": 0.496,
+            "rms_pct_mvc": 67.453,
+            "mdf_hz": 59.276,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.763,
+              "lift_s": 2.198,
+              "lift_angle_deg": 144.109,
+              "peak_speed_dps": 173.384,
+              "mean_lift_speed_dps": 84.112
+            }
+          },
+          "left": {
+            "rms_mV": 0.444,
+            "rms_pct_mvc": 67.725,
+            "mdf_hz": 54.437,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.629,
+              "lift_s": 2.294,
+              "lift_angle_deg": 134.131,
+              "peak_speed_dps": 149.188,
+              "mean_lift_speed_dps": 73.874
+            }
+          },
+          "symmetry_index_pct": -0.402
+        },
+        {
+          "rep": 43,
+          "t_start_s": 149.795,
+          "t_peak_s": 152.274,
+          "t_end_s": 153.5,
+          "duration_s": 3.676,
+          "right": {
+            "rms_mV": 0.552,
+            "rms_pct_mvc": 75.14,
+            "mdf_hz": 58.415,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.648,
+              "lift_s": 2.477,
+              "lift_angle_deg": 164.812,
+              "peak_speed_dps": 219.774,
+              "mean_lift_speed_dps": 85.707
+            }
+          },
+          "left": {
+            "rms_mV": 0.486,
+            "rms_pct_mvc": 74.086,
+            "mdf_hz": 49.465,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.706,
+              "lift_s": 2.477,
+              "lift_angle_deg": 152.131,
+              "peak_speed_dps": 177.422,
+              "mean_lift_speed_dps": 78.463
+            }
+          },
+          "symmetry_index_pct": 1.413
+        },
+        {
+          "rep": 44,
+          "t_start_s": 154.988,
+          "t_peak_s": 157.612,
+          "t_end_s": 159.305,
+          "duration_s": 4.253,
+          "right": {
+            "rms_mV": 0.501,
+            "rms_pct_mvc": 68.089,
+            "mdf_hz": 55.434,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.282,
+              "lift_s": 2.554,
+              "lift_angle_deg": 157.279,
+              "peak_speed_dps": 145.317,
+              "mean_lift_speed_dps": 81.888
+            }
+          },
+          "left": {
+            "rms_mV": 0.432,
+            "rms_pct_mvc": 65.889,
+            "mdf_hz": 55.808,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.224,
+              "lift_s": 2.659,
+              "lift_angle_deg": 146.086,
+              "peak_speed_dps": 139.557,
+              "mean_lift_speed_dps": 71.252
+            }
+          },
+          "symmetry_index_pct": 3.283
+        },
+        {
+          "rep": 45,
+          "t_start_s": 159.913,
+          "t_peak_s": 161.822,
+          "t_end_s": 163.165,
+          "duration_s": 3.221,
+          "right": {
+            "rms_mV": 0.618,
+            "rms_pct_mvc": 84.032,
+            "mdf_hz": 58.922,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.197,
+              "lift_s": 1.843,
+              "lift_angle_deg": 161.185,
+              "peak_speed_dps": 171.326,
+              "mean_lift_speed_dps": 109.265
+            }
+          },
+          "left": {
+            "rms_mV": 0.483,
+            "rms_pct_mvc": 73.582,
+            "mdf_hz": 53.368,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.245,
+              "lift_s": 1.92,
+              "lift_angle_deg": 152.965,
+              "peak_speed_dps": 163.077,
+              "mean_lift_speed_dps": 96.895
+            }
+          },
+          "symmetry_index_pct": 13.26
+        },
+        {
+          "rep": 46,
+          "t_start_s": 163.193,
+          "t_peak_s": 165.287,
+          "t_end_s": 167.302,
+          "duration_s": 3.998,
+          "right": {
+            "rms_mV": 0.482,
+            "rms_pct_mvc": 65.519,
+            "mdf_hz": 53.874,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.109,
+              "lift_s": 2.093,
+              "lift_angle_deg": 165.833,
+              "peak_speed_dps": 155.678,
+              "mean_lift_speed_dps": 96.748
+            }
+          },
+          "left": {
+            "rms_mV": 0.421,
+            "rms_pct_mvc": 64.088,
+            "mdf_hz": 46.2,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.888,
+              "lift_s": 2.093,
+              "lift_angle_deg": 156.518,
+              "peak_speed_dps": 170.491,
+              "mean_lift_speed_dps": 89.612
+            }
+          },
+          "symmetry_index_pct": 2.207
+        },
+        {
+          "rep": 47,
+          "t_start_s": 168.534,
+          "t_peak_s": 170.428,
+          "t_end_s": 172.019,
+          "duration_s": 3.466,
+          "right": {
+            "rms_mV": 0.512,
+            "rms_pct_mvc": 69.593,
+            "mdf_hz": 54.301,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.446,
+              "lift_s": 1.882,
+              "lift_angle_deg": 169.201,
+              "peak_speed_dps": 209.924,
+              "mean_lift_speed_dps": 109.713
+            }
+          },
+          "left": {
+            "rms_mV": 0.425,
+            "rms_pct_mvc": 64.751,
+            "mdf_hz": 52.442,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.485,
+              "lift_s": 1.882,
+              "lift_angle_deg": 160.067,
+              "peak_speed_dps": 178.677,
+              "mean_lift_speed_dps": 101.447
+            }
+          },
+          "symmetry_index_pct": 7.209
+        },
+        {
+          "rep": 48,
+          "t_start_s": 174.428,
+          "t_peak_s": 176.29,
+          "t_end_s": 177.507,
+          "duration_s": 3.034,
+          "right": {
+            "rms_mV": 0.564,
+            "rms_pct_mvc": 76.68,
+            "mdf_hz": 56.514,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.053,
+              "lift_s": 1.834,
+              "lift_angle_deg": 174.164,
+              "peak_speed_dps": 204.518,
+              "mean_lift_speed_dps": 116.258
+            }
+          },
+          "left": {
+            "rms_mV": 0.492,
+            "rms_pct_mvc": 74.901,
+            "mdf_hz": 47.983,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.014,
+              "lift_s": 1.862,
+              "lift_angle_deg": 162.12,
+              "peak_speed_dps": 168.309,
+              "mean_lift_speed_dps": 102.485
+            }
+          },
+          "symmetry_index_pct": 2.347
+        },
+        {
+          "rep": 49,
+          "t_start_s": 177.471,
+          "t_peak_s": 179.188,
+          "t_end_s": 180.973,
+          "duration_s": 3.38,
+          "right": {
+            "rms_mV": 0.538,
+            "rms_pct_mvc": 73.123,
+            "mdf_hz": 54.638,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.437,
+              "lift_s": 1.642,
+              "lift_angle_deg": 160.531,
+              "peak_speed_dps": 189.348,
+              "mean_lift_speed_dps": 115.591
+            }
+          },
+          "left": {
+            "rms_mV": 0.503,
+            "rms_pct_mvc": 76.663,
+            "mdf_hz": 45.642,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.322,
+              "lift_s": 1.728,
+              "lift_angle_deg": 148.215,
+              "peak_speed_dps": 171.375,
+              "mean_lift_speed_dps": 102.811
+            }
+          },
+          "symmetry_index_pct": -4.727
+        },
+        {
+          "rep": 50,
+          "t_start_s": 181.321,
+          "t_peak_s": 183.177,
+          "t_end_s": 184.438,
+          "duration_s": 3.067,
+          "right": {
+            "rms_mV": 0.554,
+            "rms_pct_mvc": 75.296,
+            "mdf_hz": 56.342,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.082,
+              "lift_s": 1.805,
+              "lift_angle_deg": 149.691,
+              "peak_speed_dps": 175.73,
+              "mean_lift_speed_dps": 104.461
+            }
+          },
+          "left": {
+            "rms_mV": 0.446,
+            "rms_pct_mvc": 67.975,
+            "mdf_hz": 53.813,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.053,
+              "lift_s": 1.872,
+              "lift_angle_deg": 147.615,
+              "peak_speed_dps": 189.813,
+              "mean_lift_speed_dps": 95.259
+            }
+          },
+          "symmetry_index_pct": 10.221
+        },
+        {
+          "rep": 51,
+          "t_start_s": 186.992,
+          "t_peak_s": 188.909,
+          "t_end_s": 190.237,
+          "duration_s": 3.188,
+          "right": {
+            "rms_mV": 0.551,
+            "rms_pct_mvc": 74.884,
+            "mdf_hz": 53.939,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.245,
+              "lift_s": 1.92,
+              "lift_angle_deg": 172.821,
+              "peak_speed_dps": 182.391,
+              "mean_lift_speed_dps": 110.513
+            }
+          },
+          "left": {
+            "rms_mV": 0.442,
+            "rms_pct_mvc": 67.353,
+            "mdf_hz": 53.513,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.13,
+              "lift_s": 1.901,
+              "lift_angle_deg": 148.845,
+              "peak_speed_dps": 175.235,
+              "mean_lift_speed_dps": 94.776
+            }
+          },
+          "symmetry_index_pct": 10.589
+        },
+        {
+          "rep": 52,
+          "t_start_s": 190.959,
+          "t_peak_s": 192.494,
+          "t_end_s": 193.827,
+          "duration_s": 2.856,
+          "right": {
+            "rms_mV": 0.522,
+            "rms_pct_mvc": 70.983,
+            "mdf_hz": 54.612,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.851,
+              "lift_s": 1.498,
+              "lift_angle_deg": 132.263,
+              "peak_speed_dps": 157.115,
+              "mean_lift_speed_dps": 109.654
+            }
+          },
+          "left": {
+            "rms_mV": 0.474,
+            "rms_pct_mvc": 72.245,
+            "mdf_hz": 51.789,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.861,
+              "lift_s": 1.555,
+              "lift_angle_deg": 120.28,
+              "peak_speed_dps": 132.366,
+              "mean_lift_speed_dps": 94.784
+            }
+          },
+          "symmetry_index_pct": -1.762
+        },
+        {
+          "rep": 53,
+          "t_start_s": 197.775,
+          "t_peak_s": 199.171,
+          "t_end_s": 200.393,
+          "duration_s": 2.539,
+          "right": {
+            "rms_mV": 0.398,
+            "rms_pct_mvc": 54.192,
+            "mdf_hz": 57.947,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.486,
+              "lift_s": 1.267,
+              "lift_angle_deg": 67.111,
+              "peak_speed_dps": 212.604,
+              "mean_lift_speed_dps": 72.734
+            }
+          },
+          "left": {
+            "rms_mV": 0.369,
+            "rms_pct_mvc": 56.193,
+            "mdf_hz": 45.26,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.592,
+              "lift_s": 1.392,
+              "lift_angle_deg": 64.353,
+              "peak_speed_dps": 175.009,
+              "mean_lift_speed_dps": 60.102
+            }
+          },
+          "symmetry_index_pct": -3.625
+        },
+        {
+          "rep": 54,
+          "t_start_s": 204.476,
+          "t_peak_s": 207.119,
+          "t_end_s": 209.072,
+          "duration_s": 4.378,
+          "right": {
+            "rms_mV": 0.419,
+            "rms_pct_mvc": 56.954,
+            "mdf_hz": 56.273,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.358,
+              "lift_s": 2.4,
+              "lift_angle_deg": 91.2,
+              "peak_speed_dps": 133.193,
+              "mean_lift_speed_dps": 57.258
+            }
+          },
+          "left": {
+            "rms_mV": 0.36,
+            "rms_pct_mvc": 54.921,
+            "mdf_hz": 52.416,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.397,
+              "lift_s": 2.65,
+              "lift_angle_deg": 84.491,
+              "peak_speed_dps": 131.908,
+              "mean_lift_speed_dps": 48.636
+            }
+          },
+          "symmetry_index_pct": 3.635
+        },
+        {
+          "rep": 55,
+          "t_start_s": 209.766,
+          "t_peak_s": 212.678,
+          "t_end_s": 214.227,
+          "duration_s": 4.368,
+          "right": {
+            "rms_mV": 0.52,
+            "rms_pct_mvc": 70.762,
+            "mdf_hz": 53.139,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.339,
+              "lift_s": 2.784,
+              "lift_angle_deg": 188.699,
+              "peak_speed_dps": 180.451,
+              "mean_lift_speed_dps": 89.486
+            }
+          },
+          "left": {
+            "rms_mV": 0.441,
+            "rms_pct_mvc": 67.14,
+            "mdf_hz": 51.828,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.397,
+              "lift_s": 2.918,
+              "lift_angle_deg": 162.712,
+              "peak_speed_dps": 162.955,
+              "mean_lift_speed_dps": 72.689
+            }
+          },
+          "symmetry_index_pct": 5.253
+        },
+        {
+          "rep": 56,
+          "t_start_s": 216.822,
+          "t_peak_s": 218.342,
+          "t_end_s": 219.603,
+          "duration_s": 2.727,
+          "right": {
+            "rms_mV": 0.511,
+            "rms_pct_mvc": 69.538,
+            "mdf_hz": 57.431,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.688,
+              "lift_s": 1.421,
+              "lift_angle_deg": 92.245,
+              "peak_speed_dps": 202.586,
+              "mean_lift_speed_dps": 83.66
+            }
+          },
+          "left": {
+            "rms_mV": 0.47,
+            "rms_pct_mvc": 71.691,
+            "mdf_hz": 53.259,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.765,
+              "lift_s": 1.526,
+              "lift_angle_deg": 101.754,
+              "peak_speed_dps": 201.272,
+              "mean_lift_speed_dps": 82.122
+            }
+          },
+          "symmetry_index_pct": -3.048
+        },
+        {
+          "rep": 57,
+          "t_start_s": 222.608,
+          "t_peak_s": 224.76,
+          "t_end_s": 226.045,
+          "duration_s": 3.384,
+          "right": {
+            "rms_mV": 0.492,
+            "rms_pct_mvc": 66.935,
+            "mdf_hz": 59.651,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.437,
+              "lift_s": 2.189,
+              "lift_angle_deg": 134.87,
+              "peak_speed_dps": 180.22,
+              "mean_lift_speed_dps": 81.408
+            }
+          },
+          "left": {
+            "rms_mV": 0.407,
+            "rms_pct_mvc": 61.96,
+            "mdf_hz": 50.854,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.331,
+              "lift_s": 2.026,
+              "lift_angle_deg": 125.101,
+              "peak_speed_dps": 175.86,
+              "mean_lift_speed_dps": 78.549
+            }
+          },
+          "symmetry_index_pct": 7.719
+        },
+        {
+          "rep": 58,
+          "t_start_s": 230.963,
+          "t_peak_s": 232.655,
+          "t_end_s": 233.753,
+          "duration_s": 2.774,
+          "right": {
+            "rms_mV": 0.575,
+            "rms_pct_mvc": 78.274,
+            "mdf_hz": 60.875,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.784,
+              "lift_s": 1.68,
+              "lift_angle_deg": 172.823,
+              "peak_speed_dps": 220.702,
+              "mean_lift_speed_dps": 127.397
+            }
+          },
+          "left": {
+            "rms_mV": 0.503,
+            "rms_pct_mvc": 76.7,
+            "mdf_hz": 56.323,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.765,
+              "lift_s": 1.699,
+              "lift_angle_deg": 153.741,
+              "peak_speed_dps": 189.745,
+              "mean_lift_speed_dps": 108.941
+            }
+          },
+          "symmetry_index_pct": 2.032
+        },
+        {
+          "rep": 59,
+          "t_start_s": 233.747,
+          "t_peak_s": 235.325,
+          "t_end_s": 236.547,
+          "duration_s": 2.774,
+          "right": {
+            "rms_mV": 0.502,
+            "rms_pct_mvc": 68.285,
+            "mdf_hz": 59.913,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.774,
+              "lift_s": 1.526,
+              "lift_angle_deg": 167.258,
+              "peak_speed_dps": 212.268,
+              "mean_lift_speed_dps": 127.429
+            }
+          },
+          "left": {
+            "rms_mV": 0.411,
+            "rms_pct_mvc": 62.588,
+            "mdf_hz": 51.892,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.774,
+              "lift_s": 1.603,
+              "lift_angle_deg": 156.754,
+              "peak_speed_dps": 181.759,
+              "mean_lift_speed_dps": 112.139
+            }
+          },
+          "symmetry_index_pct": 8.707
+        },
+        {
+          "rep": 60,
+          "t_start_s": 236.54,
+          "t_peak_s": 239.697,
+          "t_end_s": 240.745,
+          "duration_s": 4.191,
+          "right": {
+            "rms_mV": 0.643,
+            "rms_pct_mvc": 87.408,
+            "mdf_hz": 54.564,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.176,
+              "lift_s": 3.12,
+              "lift_angle_deg": 159.969,
+              "peak_speed_dps": 240.337,
+              "mean_lift_speed_dps": 70.859
+            }
+          },
+          "left": {
+            "rms_mV": 0.54,
+            "rms_pct_mvc": 82.219,
+            "mdf_hz": 48.15,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.205,
+              "lift_s": 3.168,
+              "lift_angle_deg": 153.124,
+              "peak_speed_dps": 203.323,
+              "mean_lift_speed_dps": 63.602
+            }
+          },
+          "symmetry_index_pct": 6.118
+        },
+        {
+          "rep": 61,
+          "t_start_s": 240.761,
+          "t_peak_s": 241.828,
+          "t_end_s": 248.655,
+          "duration_s": 7.8,
+          "right": {
+            "rms_mV": 0.538,
+            "rms_pct_mvc": 73.169,
+            "mdf_hz": 55.006,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 7.709,
+              "lift_s": 1.094,
+              "lift_angle_deg": 61.749,
+              "peak_speed_dps": 252.001,
+              "mean_lift_speed_dps": 76.819
+            }
+          },
+          "left": {
+            "rms_mV": 0.484,
+            "rms_pct_mvc": 73.732,
+            "mdf_hz": 43.135,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 7.891,
+              "lift_s": 1.037,
+              "lift_angle_deg": 50.494,
+              "peak_speed_dps": 295.694,
+              "mean_lift_speed_dps": 67.317
+            }
+          },
+          "symmetry_index_pct": -0.767
+        }
+      ],
+      "rep_source": "imu",
+      "clipping_pct": {
+        "right": 0.944,
+        "left": 0.231
+      },
+      "imu": {
+        "left": {
+          "n_reps": 61,
+          "velocity_loss_pct": 28.253,
+          "peak_velocity_loss_pct": -41.37,
+          "rom_loss_pct": 13.129,
+          "lift_duration_change_pct": 34.134,
+          "mean_lift_speed_dps": 107.434,
+          "mean_rom_deg": 139.403
+        },
+        "right": {
+          "n_reps": 61,
+          "velocity_loss_pct": 23.139,
+          "peak_velocity_loss_pct": -39.601,
+          "rom_loss_pct": 8.338,
+          "lift_duration_change_pct": 33.457,
+          "mean_lift_speed_dps": 118.739,
+          "mean_rom_deg": 148.05
+        }
+      },
+      "time_under_tension_s": 196.111,
+      "mean_rep_s": 3.215,
+      "rep_duration_change_pct": 42.811,
+      "effort_pct_mvc": {
+        "left": 64.81,
+        "right": 69.891
+      },
+      "fatigue": {
+        "left": {
+          "mdf_start_hz": 71.543,
+          "mdf_change_pct": -33.29,
+          "mdf_slope_pct_per_rep": -0.377,
+          "rms_change_pct": 67.498,
+          "finsm5_change_pct": 493.981,
+          "onset_rep": 9,
+          "level": "clear",
+          "confirmed_by_amplitude": true
+        },
+        "right": {
+          "mdf_start_hz": 71.162,
+          "mdf_change_pct": -20.612,
+          "mdf_slope_pct_per_rep": -0.23,
+          "rms_change_pct": 42.653,
+          "finsm5_change_pct": 299.317,
+          "onset_rep": 10,
+          "level": "clear",
+          "confirmed_by_amplitude": true
+        }
+      },
+      "asymmetry": {
+        "mean_si_pct": 7.857,
+        "si_start_pct": 20.393,
+        "si_end_pct": 4.686
+      },
+      "weight_kg": 4.0
+    },
+    {
+      "name": "FAIL_2",
+      "kind": "failure",
+      "index": 2,
+      "duration_s": 90.338,
+      "n_reps": 22,
+      "reps": [
+        {
+          "rep": 1,
+          "t_start_s": 6.595,
+          "t_peak_s": 7.739,
+          "t_end_s": 8.861,
+          "duration_s": 2.247,
+          "right": {
+            "rms_mV": 0.499,
+            "rms_pct_mvc": 67.91,
+            "mdf_hz": 75.962,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.266,
+              "lift_s": 1.142,
+              "lift_angle_deg": 143.775,
+              "peak_speed_dps": 203.113,
+              "mean_lift_speed_dps": 130.301
+            }
+          },
+          "left": {
+            "rms_mV": 0.487,
+            "rms_pct_mvc": 74.225,
+            "mdf_hz": 66.009,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.227,
+              "lift_s": 1.142,
+              "lift_angle_deg": 134.675,
+              "peak_speed_dps": 182.949,
+              "mean_lift_speed_dps": 127.455
+            }
+          },
+          "symmetry_index_pct": -8.885
+        },
+        {
+          "rep": 2,
+          "t_start_s": 8.843,
+          "t_peak_s": 9.749,
+          "t_end_s": 10.762,
+          "duration_s": 1.872,
+          "right": {
+            "rms_mV": 0.506,
+            "rms_pct_mvc": 68.764,
+            "mdf_hz": 64.137,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.882,
+              "lift_s": 0.874,
+              "lift_angle_deg": 134.754,
+              "peak_speed_dps": 220.865,
+              "mean_lift_speed_dps": 156.676
+            }
+          },
+          "left": {
+            "rms_mV": 0.396,
+            "rms_pct_mvc": 60.291,
+            "mdf_hz": 64.608,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.862,
+              "lift_s": 0.902,
+              "lift_angle_deg": 126.082,
+              "peak_speed_dps": 195.769,
+              "mean_lift_speed_dps": 140.323
+            }
+          },
+          "symmetry_index_pct": 13.132
+        },
+        {
+          "rep": 3,
+          "t_start_s": 10.734,
+          "t_peak_s": 11.674,
+          "t_end_s": 12.72,
+          "duration_s": 1.948,
+          "right": {
+            "rms_mV": 0.52,
+            "rms_pct_mvc": 70.788,
+            "mdf_hz": 65.145,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.939,
+              "lift_s": 0.883,
+              "lift_angle_deg": 134.794,
+              "peak_speed_dps": 231.013,
+              "mean_lift_speed_dps": 154.114
+            }
+          },
+          "left": {
+            "rms_mV": 0.404,
+            "rms_pct_mvc": 61.571,
+            "mdf_hz": 57.037,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.958,
+              "lift_s": 0.95,
+              "lift_angle_deg": 123.636,
+              "peak_speed_dps": 193.781,
+              "mean_lift_speed_dps": 130.677
+            }
+          },
+          "symmetry_index_pct": 13.928
+        },
+        {
+          "rep": 4,
+          "t_start_s": 12.711,
+          "t_peak_s": 13.57,
+          "t_end_s": 14.65,
+          "duration_s": 1.891,
+          "right": {
+            "rms_mV": 0.499,
+            "rms_pct_mvc": 67.871,
+            "mdf_hz": 67.813,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.901,
+              "lift_s": 0.826,
+              "lift_angle_deg": 121.561,
+              "peak_speed_dps": 212.311,
+              "mean_lift_speed_dps": 150.401
+            }
+          },
+          "left": {
+            "rms_mV": 0.458,
+            "rms_pct_mvc": 69.797,
+            "mdf_hz": 66.28,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.882,
+              "lift_s": 0.854,
+              "lift_angle_deg": 109.178,
+              "peak_speed_dps": 192.786,
+              "mean_lift_speed_dps": 128.489
+            }
+          },
+          "symmetry_index_pct": -2.797
+        },
+        {
+          "rep": 5,
+          "t_start_s": 14.622,
+          "t_peak_s": 15.582,
+          "t_end_s": 16.656,
+          "duration_s": 1.968,
+          "right": {
+            "rms_mV": 0.585,
+            "rms_pct_mvc": 79.569,
+            "mdf_hz": 58.552,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.968,
+              "lift_s": 0.902,
+              "lift_angle_deg": 134.196,
+              "peak_speed_dps": 232.104,
+              "mean_lift_speed_dps": 157.782
+            }
+          },
+          "left": {
+            "rms_mV": 0.488,
+            "rms_pct_mvc": 74.288,
+            "mdf_hz": 61.371,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.968,
+              "lift_s": 0.95,
+              "lift_angle_deg": 110.181,
+              "peak_speed_dps": 187.81,
+              "mean_lift_speed_dps": 121.456
+            }
+          },
+          "symmetry_index_pct": 6.866
+        },
+        {
+          "rep": 6,
+          "t_start_s": 16.609,
+          "t_peak_s": 17.881,
+          "t_end_s": 19.412,
+          "duration_s": 2.708,
+          "right": {
+            "rms_mV": 0.554,
+            "rms_pct_mvc": 75.407,
+            "mdf_hz": 69.054,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.611,
+              "lift_s": 1.181,
+              "lift_angle_deg": 155.233,
+              "peak_speed_dps": 222.03,
+              "mean_lift_speed_dps": 133.746
+            }
+          },
+          "left": {
+            "rms_mV": 0.458,
+            "rms_pct_mvc": 69.816,
+            "mdf_hz": 58.968,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.803,
+              "lift_s": 1.296,
+              "lift_angle_deg": 141.246,
+              "peak_speed_dps": 175.554,
+              "mean_lift_speed_dps": 110.442
+            }
+          },
+          "symmetry_index_pct": 7.701
+        },
+        {
+          "rep": 7,
+          "t_start_s": 19.585,
+          "t_peak_s": 20.651,
+          "t_end_s": 21.619,
+          "duration_s": 1.982,
+          "right": {
+            "rms_mV": 0.576,
+            "rms_pct_mvc": 78.288,
+            "mdf_hz": 72.803,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.968,
+              "lift_s": 0.998,
+              "lift_angle_deg": 143.065,
+              "peak_speed_dps": 228.539,
+              "mean_lift_speed_dps": 152.108
+            }
+          },
+          "left": {
+            "rms_mV": 0.51,
+            "rms_pct_mvc": 77.727,
+            "mdf_hz": 63.323,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 1.997,
+              "lift_s": 1.066,
+              "lift_angle_deg": 128.741,
+              "peak_speed_dps": 199.519,
+              "mean_lift_speed_dps": 123.601
+            }
+          },
+          "symmetry_index_pct": 0.719
+        },
+        {
+          "rep": 8,
+          "t_start_s": 21.601,
+          "t_peak_s": 22.69,
+          "t_end_s": 23.885,
+          "duration_s": 2.241,
+          "right": {
+            "rms_mV": 0.505,
+            "rms_pct_mvc": 68.707,
+            "mdf_hz": 65.224,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.237,
+              "lift_s": 1.027,
+              "lift_angle_deg": 118.715,
+              "peak_speed_dps": 191.835,
+              "mean_lift_speed_dps": 117.035
+            }
+          },
+          "left": {
+            "rms_mV": 0.511,
+            "rms_pct_mvc": 77.874,
+            "mdf_hz": 59.439,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.246,
+              "lift_s": 1.104,
+              "lift_angle_deg": 108.487,
+              "peak_speed_dps": 165.156,
+              "mean_lift_speed_dps": 100.497
+            }
+          },
+          "symmetry_index_pct": -12.507
+        },
+        {
+          "rep": 9,
+          "t_start_s": 24.452,
+          "t_peak_s": 25.777,
+          "t_end_s": 27.091,
+          "duration_s": 2.631,
+          "right": {
+            "rms_mV": 0.563,
+            "rms_pct_mvc": 76.593,
+            "mdf_hz": 66.937,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.306,
+              "lift_angle_deg": 153.989,
+              "peak_speed_dps": 205.567,
+              "mean_lift_speed_dps": 123.449
+            }
+          },
+          "left": {
+            "rms_mV": 0.518,
+            "rms_pct_mvc": 78.97,
+            "mdf_hz": 59.042,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.334,
+              "lift_angle_deg": 142.127,
+              "peak_speed_dps": 192.257,
+              "mean_lift_speed_dps": 111.034
+            }
+          },
+          "symmetry_index_pct": -3.056
+        },
+        {
+          "rep": 10,
+          "t_start_s": 27.275,
+          "t_peak_s": 28.724,
+          "t_end_s": 30.001,
+          "duration_s": 2.64,
+          "right": {
+            "rms_mV": 0.565,
+            "rms_pct_mvc": 76.865,
+            "mdf_hz": 64.51,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.554,
+              "lift_s": 1.334,
+              "lift_angle_deg": 151.173,
+              "peak_speed_dps": 227.75,
+              "mean_lift_speed_dps": 119.648
+            }
+          },
+          "left": {
+            "rms_mV": 0.494,
+            "rms_pct_mvc": 75.248,
+            "mdf_hz": 54.6,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.726,
+              "lift_s": 1.45,
+              "lift_angle_deg": 140.193,
+              "peak_speed_dps": 204.302,
+              "mean_lift_speed_dps": 101.002
+            }
+          },
+          "symmetry_index_pct": 2.126
+        },
+        {
+          "rep": 11,
+          "t_start_s": 30.078,
+          "t_peak_s": 31.427,
+          "t_end_s": 32.477,
+          "duration_s": 2.357,
+          "right": {
+            "rms_mV": 0.615,
+            "rms_pct_mvc": 83.7,
+            "mdf_hz": 58.118,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.362,
+              "lift_s": 1.315,
+              "lift_angle_deg": 149.202,
+              "peak_speed_dps": 227.411,
+              "mean_lift_speed_dps": 116.897
+            }
+          },
+          "left": {
+            "rms_mV": 0.508,
+            "rms_pct_mvc": 77.35,
+            "mdf_hz": 56.582,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.352,
+              "lift_s": 1.344,
+              "lift_angle_deg": 134.93,
+              "peak_speed_dps": 193.164,
+              "mean_lift_speed_dps": 103.639
+            }
+          },
+          "symmetry_index_pct": 7.886
+        },
+        {
+          "rep": 12,
+          "t_start_s": 32.459,
+          "t_peak_s": 34.685,
+          "t_end_s": 35.847,
+          "duration_s": 3.332,
+          "right": {
+            "rms_mV": 0.619,
+            "rms_pct_mvc": 84.226,
+            "mdf_hz": 60.976,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.331,
+              "lift_s": 2.17,
+              "lift_angle_deg": 147.224,
+              "peak_speed_dps": 226.885,
+              "mean_lift_speed_dps": 69.986
+            }
+          },
+          "left": {
+            "rms_mV": 0.521,
+            "rms_pct_mvc": 79.424,
+            "mdf_hz": 53.229,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.331,
+              "lift_s": 2.227,
+              "lift_angle_deg": 127.08,
+              "peak_speed_dps": 178.705,
+              "mean_lift_speed_dps": 58.443
+            }
+          },
+          "symmetry_index_pct": 5.868
+        },
+        {
+          "rep": 13,
+          "t_start_s": 35.828,
+          "t_peak_s": 38.53,
+          "t_end_s": 39.754,
+          "duration_s": 3.005,
+          "right": {
+            "rms_mV": 0.526,
+            "rms_pct_mvc": 71.483,
+            "mdf_hz": 60.435,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.16,
+              "lift_s": 0.931,
+              "lift_angle_deg": 65.469,
+              "peak_speed_dps": 215.43,
+              "mean_lift_speed_dps": 71.663
+            }
+          },
+          "left": {
+            "rms_mV": 0.516,
+            "rms_pct_mvc": 78.676,
+            "mdf_hz": 54.785,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.85,
+              "lift_s": 2.707,
+              "lift_angle_deg": 136.828,
+              "peak_speed_dps": 226.271,
+              "mean_lift_speed_dps": 52.365
+            }
+          },
+          "symmetry_index_pct": -9.581
+        },
+        {
+          "rep": 14,
+          "t_start_s": 39.899,
+          "t_peak_s": 42.221,
+          "t_end_s": 43.479,
+          "duration_s": 3.562,
+          "right": {
+            "rms_mV": 0.586,
+            "rms_pct_mvc": 79.757,
+            "mdf_hz": 57.496,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.571,
+              "lift_s": 2.304,
+              "lift_angle_deg": 163.933,
+              "peak_speed_dps": 224.463,
+              "mean_lift_speed_dps": 74.139
+            }
+          },
+          "left": {
+            "rms_mV": 0.511,
+            "rms_pct_mvc": 77.89,
+            "mdf_hz": 52.582,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.552,
+              "lift_s": 2.333,
+              "lift_angle_deg": 151.822,
+              "peak_speed_dps": 196.035,
+              "mean_lift_speed_dps": 67.639
+            }
+          },
+          "symmetry_index_pct": 2.368
+        },
+        {
+          "rep": 15,
+          "t_start_s": 44.219,
+          "t_peak_s": 47.593,
+          "t_end_s": 48.932,
+          "duration_s": 4.675,
+          "right": {
+            "rms_mV": 0.566,
+            "rms_pct_mvc": 76.96,
+            "mdf_hz": 58.688,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.637,
+              "lift_s": 3.37,
+              "lift_angle_deg": 159.643,
+              "peak_speed_dps": 210.95,
+              "mean_lift_speed_dps": 53.333
+            }
+          },
+          "left": {
+            "rms_mV": 0.477,
+            "rms_pct_mvc": 72.653,
+            "mdf_hz": 54.157,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.714,
+              "lift_s": 3.36,
+              "lift_angle_deg": 152.481,
+              "peak_speed_dps": 198.645,
+              "mean_lift_speed_dps": 47.431
+            }
+          },
+          "symmetry_index_pct": 5.757
+        },
+        {
+          "rep": 16,
+          "t_start_s": 49.44,
+          "t_peak_s": 51.476,
+          "t_end_s": 52.695,
+          "duration_s": 3.216,
+          "right": {
+            "rms_mV": 0.599,
+            "rms_pct_mvc": 81.425,
+            "mdf_hz": 60.794,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.254,
+              "lift_s": 2.026,
+              "lift_angle_deg": 162.362,
+              "peak_speed_dps": 211.104,
+              "mean_lift_speed_dps": 85.808
+            }
+          },
+          "left": {
+            "rms_mV": 0.539,
+            "rms_pct_mvc": 82.189,
+            "mdf_hz": 56.207,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.178,
+              "lift_s": 2.045,
+              "lift_angle_deg": 145.921,
+              "peak_speed_dps": 190.128,
+              "mean_lift_speed_dps": 74.599
+            }
+          },
+          "symmetry_index_pct": -0.934
+        },
+        {
+          "rep": 17,
+          "t_start_s": 56.507,
+          "t_peak_s": 58.532,
+          "t_end_s": 59.741,
+          "duration_s": 3.201,
+          "right": {
+            "rms_mV": 0.604,
+            "rms_pct_mvc": 82.193,
+            "mdf_hz": 60.404,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.206,
+              "lift_s": 1.997,
+              "lift_angle_deg": 157.737,
+              "peak_speed_dps": 226.627,
+              "mean_lift_speed_dps": 86.374
+            }
+          },
+          "left": {
+            "rms_mV": 0.48,
+            "rms_pct_mvc": 73.191,
+            "mdf_hz": 57.204,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.197,
+              "lift_s": 2.026,
+              "lift_angle_deg": 133.744,
+              "peak_speed_dps": 190.575,
+              "mean_lift_speed_dps": 68.223
+            }
+          },
+          "symmetry_index_pct": 11.587
+        },
+        {
+          "rep": 18,
+          "t_start_s": 62.227,
+          "t_peak_s": 64.392,
+          "t_end_s": 65.981,
+          "duration_s": 3.547,
+          "right": {
+            "rms_mV": 0.519,
+            "rms_pct_mvc": 70.59,
+            "mdf_hz": 61.105,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.754,
+              "lift_s": 2.17,
+              "lift_angle_deg": 154.545,
+              "peak_speed_dps": 213.308,
+              "mean_lift_speed_dps": 73.984
+            }
+          },
+          "left": {
+            "rms_mV": 0.5,
+            "rms_pct_mvc": 76.165,
+            "mdf_hz": 56.311,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.341,
+              "lift_s": 2.15,
+              "lift_angle_deg": 138.183,
+              "peak_speed_dps": 191.938,
+              "mean_lift_speed_dps": 66.77
+            }
+          },
+          "symmetry_index_pct": -7.598
+        },
+        {
+          "rep": 19,
+          "t_start_s": 67.882,
+          "t_peak_s": 69.822,
+          "t_end_s": 71.923,
+          "duration_s": 3.825,
+          "right": {
+            "rms_mV": 0.507,
+            "rms_pct_mvc": 68.916,
+            "mdf_hz": 57.965,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.042,
+              "lift_s": 1.939,
+              "lift_angle_deg": 166.458,
+              "peak_speed_dps": 186.581,
+              "mean_lift_speed_dps": 93.451
+            }
+          },
+          "left": {
+            "rms_mV": 0.455,
+            "rms_pct_mvc": 69.404,
+            "mdf_hz": 56.666,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.61,
+              "lift_s": 1.93,
+              "lift_angle_deg": 157.218,
+              "peak_speed_dps": 196.372,
+              "mean_lift_speed_dps": 87.048
+            }
+          },
+          "symmetry_index_pct": -0.707
+        },
+        {
+          "rep": 20,
+          "t_start_s": 72.259,
+          "t_peak_s": 75.019,
+          "t_end_s": 76.493,
+          "duration_s": 3.404,
+          "right": {
+            "rms_mV": 0.591,
+            "rms_pct_mvc": 80.358,
+            "mdf_hz": 63.354,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.234,
+              "lift_s": 2.765,
+              "lift_angle_deg": 176.527,
+              "peak_speed_dps": 208.234,
+              "mean_lift_speed_dps": 69.399
+            }
+          },
+          "left": {
+            "rms_mV": 0.465,
+            "rms_pct_mvc": 70.794,
+            "mdf_hz": 55.435,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.573,
+              "lift_s": 1.2,
+              "lift_angle_deg": 69.091,
+              "peak_speed_dps": 186.537,
+              "mean_lift_speed_dps": 60.607
+            }
+          },
+          "symmetry_index_pct": 12.655
+        },
+        {
+          "rep": 21,
+          "t_start_s": 77.751,
+          "t_peak_s": 79.344,
+          "t_end_s": 80.448,
+          "duration_s": 2.683,
+          "right": {
+            "rms_mV": 0.62,
+            "rms_pct_mvc": 84.357,
+            "mdf_hz": 60.802,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.698,
+              "lift_s": 1.603,
+              "lift_angle_deg": 153.698,
+              "peak_speed_dps": 228.556,
+              "mean_lift_speed_dps": 100.151
+            }
+          },
+          "left": {
+            "rms_mV": 0.538,
+            "rms_pct_mvc": 82.021,
+            "mdf_hz": 51.73,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.669,
+              "lift_s": 1.584,
+              "lift_angle_deg": 128.343,
+              "peak_speed_dps": 181.917,
+              "mean_lift_speed_dps": 84.631
+            }
+          },
+          "symmetry_index_pct": 2.808
+        },
+        {
+          "rep": 22,
+          "t_start_s": 84.067,
+          "t_peak_s": 85.868,
+          "t_end_s": 87.994,
+          "duration_s": 3.908,
+          "right": {
+            "rms_mV": 0.632,
+            "rms_pct_mvc": 85.904,
+            "mdf_hz": 59.76,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.926,
+              "lift_s": 1.805,
+              "lift_angle_deg": 87.248,
+              "peak_speed_dps": 244.976,
+              "mean_lift_speed_dps": 53.755
+            }
+          },
+          "left": {
+            "rms_mV": 0.518,
+            "rms_pct_mvc": 78.959,
+            "mdf_hz": 52.01,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.888,
+              "lift_s": 1.795,
+              "lift_angle_deg": 72.989,
+              "peak_speed_dps": 221.528,
+              "mean_lift_speed_dps": 43.662
+            }
+          },
+          "symmetry_index_pct": 8.424
+        }
+      ],
+      "rep_source": "imu",
+      "clipping_pct": {
+        "right": 1.001,
+        "left": 0.269
+      },
+      "imu": {
+        "left": {
+          "n_reps": 22,
+          "velocity_loss_pct": 52.592,
+          "peak_velocity_loss_pct": -3.054,
+          "rom_loss_pct": 29.649,
+          "lift_duration_change_pct": 52.939,
+          "mean_lift_speed_dps": 91.365,
+          "mean_rom_deg": 127.872
+        },
+        "right": {
+          "n_reps": 22,
+          "velocity_loss_pct": 49.374,
+          "peak_velocity_loss_pct": -4.088,
+          "rom_loss_pct": -1.004,
+          "lift_duration_change_pct": 112.935,
+          "mean_lift_speed_dps": 106.555,
+          "mean_rom_deg": 142.514
+        }
+      },
+      "time_under_tension_s": 62.844,
+      "mean_rep_s": 2.857,
+      "rep_duration_change_pct": 64.727,
+      "effort_pct_mvc": {
+        "left": 74.478,
+        "right": 76.392
+      },
+      "fatigue": {
+        "left": {
+          "mdf_start_hz": 62.552,
+          "mdf_change_pct": -15.177,
+          "mdf_slope_pct_per_rep": -0.841,
+          "rms_change_pct": 18.2,
+          "finsm5_change_pct": 154.459,
+          "onset_rep": 11,
+          "level": "clear",
+          "confirmed_by_amplitude": true
+        },
+        "right": {
+          "mdf_start_hz": 68.415,
+          "mdf_change_pct": -10.392,
+          "mdf_slope_pct_per_rep": -0.705,
+          "rms_change_pct": 20.802,
+          "finsm5_change_pct": 67.138,
+          "onset_rep": 11,
+          "level": "clear",
+          "confirmed_by_amplitude": true
+        }
+      },
+      "asymmetry": {
+        "mean_si_pct": 2.535,
+        "si_start_pct": 6.058,
+        "si_end_pct": 7.963
+      },
+      "weight_kg": 4.0
+    },
+    {
+      "name": "FAIL_3",
+      "kind": "failure",
+      "index": 3,
+      "duration_s": 62.292,
+      "n_reps": 16,
+      "reps": [
+        {
+          "rep": 1,
+          "t_start_s": 9.379,
+          "t_peak_s": 10.618,
+          "t_end_s": 11.932,
+          "duration_s": 2.515,
+          "right": {
+            "rms_mV": 0.474,
+            "rms_pct_mvc": 64.464,
+            "mdf_hz": 73.276,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.554,
+              "lift_s": 1.229,
+              "lift_angle_deg": 153.611,
+              "peak_speed_dps": 208.181,
+              "mean_lift_speed_dps": 125.644
+            }
+          },
+          "left": {
+            "rms_mV": 0.436,
+            "rms_pct_mvc": 66.423,
+            "mdf_hz": 71.665,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.477,
+              "lift_s": 1.248,
+              "lift_angle_deg": 146.371,
+              "peak_speed_dps": 192.134,
+              "mean_lift_speed_dps": 117.126
+            }
+          },
+          "symmetry_index_pct": -2.993
+        },
+        {
+          "rep": 2,
+          "t_start_s": 11.915,
+          "t_peak_s": 12.985,
+          "t_end_s": 14.275,
+          "duration_s": 2.318,
+          "right": {
+            "rms_mV": 0.496,
+            "rms_pct_mvc": 67.524,
+            "mdf_hz": 66.316,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.314,
+              "lift_s": 1.008,
+              "lift_angle_deg": 144.622,
+              "peak_speed_dps": 225.384,
+              "mean_lift_speed_dps": 143.307
+            }
+          },
+          "left": {
+            "rms_mV": 0.378,
+            "rms_pct_mvc": 57.559,
+            "mdf_hz": 64.649,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.323,
+              "lift_s": 1.085,
+              "lift_angle_deg": 139.418,
+              "peak_speed_dps": 193.445,
+              "mean_lift_speed_dps": 126.329
+            }
+          },
+          "symmetry_index_pct": 15.934
+        },
+        {
+          "rep": 3,
+          "t_start_s": 14.257,
+          "t_peak_s": 15.226,
+          "t_end_s": 16.492,
+          "duration_s": 2.193,
+          "right": {
+            "rms_mV": 0.502,
+            "rms_pct_mvc": 68.289,
+            "mdf_hz": 63.33,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.189,
+              "lift_s": 0.922,
+              "lift_angle_deg": 137.689,
+              "peak_speed_dps": 208.181,
+              "mean_lift_speed_dps": 148.78
+            }
+          },
+          "left": {
+            "rms_mV": 0.432,
+            "rms_pct_mvc": 65.88,
+            "mdf_hz": 59.04,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.198,
+              "lift_s": 0.97,
+              "lift_angle_deg": 138.222,
+              "peak_speed_dps": 194.579,
+              "mean_lift_speed_dps": 140.168
+            }
+          },
+          "symmetry_index_pct": 3.59
+        },
+        {
+          "rep": 4,
+          "t_start_s": 16.484,
+          "t_peak_s": 17.496,
+          "t_end_s": 18.662,
+          "duration_s": 2.16,
+          "right": {
+            "rms_mV": 0.518,
+            "rms_pct_mvc": 70.404,
+            "mdf_hz": 69.682,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.15,
+              "lift_s": 0.989,
+              "lift_angle_deg": 138.061,
+              "peak_speed_dps": 209.737,
+              "mean_lift_speed_dps": 147.542
+            }
+          },
+          "left": {
+            "rms_mV": 0.455,
+            "rms_pct_mvc": 69.323,
+            "mdf_hz": 61.303,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.17,
+              "lift_s": 1.008,
+              "lift_angle_deg": 123.544,
+              "peak_speed_dps": 181.851,
+              "mean_lift_speed_dps": 120.547
+            }
+          },
+          "symmetry_index_pct": 1.546
+        },
+        {
+          "rep": 5,
+          "t_start_s": 18.702,
+          "t_peak_s": 19.8,
+          "t_end_s": 21.014,
+          "duration_s": 2.265,
+          "right": {
+            "rms_mV": 0.626,
+            "rms_pct_mvc": 85.129,
+            "mdf_hz": 63.976,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.304,
+              "lift_s": 1.066,
+              "lift_angle_deg": 150.289,
+              "peak_speed_dps": 233.265,
+              "mean_lift_speed_dps": 142.224
+            }
+          },
+          "left": {
+            "rms_mV": 0.506,
+            "rms_pct_mvc": 77.118,
+            "mdf_hz": 59.048,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.227,
+              "lift_s": 1.123,
+              "lift_angle_deg": 132.79,
+              "peak_speed_dps": 187.478,
+              "mean_lift_speed_dps": 116.004
+            }
+          },
+          "symmetry_index_pct": 9.874
+        },
+        {
+          "rep": 6,
+          "t_start_s": 21.006,
+          "t_peak_s": 22.114,
+          "t_end_s": 23.299,
+          "duration_s": 2.256,
+          "right": {
+            "rms_mV": 0.561,
+            "rms_pct_mvc": 76.345,
+            "mdf_hz": 61.213,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.237,
+              "lift_s": 1.046,
+              "lift_angle_deg": 134.112,
+              "peak_speed_dps": 196.253,
+              "mean_lift_speed_dps": 129.66
+            }
+          },
+          "left": {
+            "rms_mV": 0.48,
+            "rms_pct_mvc": 73.081,
+            "mdf_hz": 60.709,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.275,
+              "lift_s": 1.114,
+              "lift_angle_deg": 122.413,
+              "peak_speed_dps": 173.447,
+              "mean_lift_speed_dps": 106.904
+            }
+          },
+          "symmetry_index_pct": 4.369
+        },
+        {
+          "rep": 7,
+          "t_start_s": 23.31,
+          "t_peak_s": 24.442,
+          "t_end_s": 26.025,
+          "duration_s": 2.616,
+          "right": {
+            "rms_mV": 0.562,
+            "rms_pct_mvc": 76.459,
+            "mdf_hz": 61.739,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.688,
+              "lift_s": 1.085,
+              "lift_angle_deg": 145.457,
+              "peak_speed_dps": 198.974,
+              "mean_lift_speed_dps": 133.409
+            }
+          },
+          "left": {
+            "rms_mV": 0.44,
+            "rms_pct_mvc": 67.022,
+            "mdf_hz": 59.897,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.544,
+              "lift_s": 1.152,
+              "lift_angle_deg": 133.221,
+              "peak_speed_dps": 171.987,
+              "mean_lift_speed_dps": 113.143
+            }
+          },
+          "symmetry_index_pct": 13.154
+        },
+        {
+          "rep": 8,
+          "t_start_s": 26.113,
+          "t_peak_s": 27.322,
+          "t_end_s": 28.398,
+          "duration_s": 2.271,
+          "right": {
+            "rms_mV": 0.633,
+            "rms_pct_mvc": 86.04,
+            "mdf_hz": 66.286,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.256,
+              "lift_s": 1.162,
+              "lift_angle_deg": 154.193,
+              "peak_speed_dps": 227.426,
+              "mean_lift_speed_dps": 136.98
+            }
+          },
+          "left": {
+            "rms_mV": 0.558,
+            "rms_pct_mvc": 85.106,
+            "mdf_hz": 60.402,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.285,
+              "lift_s": 1.229,
+              "lift_angle_deg": 151.298,
+              "peak_speed_dps": 216.478,
+              "mean_lift_speed_dps": 124.018
+            }
+          },
+          "symmetry_index_pct": 1.092
+        },
+        {
+          "rep": 9,
+          "t_start_s": 28.417,
+          "t_peak_s": 29.919,
+          "t_end_s": 31.163,
+          "duration_s": 2.732,
+          "right": {
+            "rms_mV": 0.579,
+            "rms_pct_mvc": 78.779,
+            "mdf_hz": 61.449,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.717,
+              "lift_s": 1.478,
+              "lift_angle_deg": 149.601,
+              "peak_speed_dps": 209.711,
+              "mean_lift_speed_dps": 103.08
+            }
+          },
+          "left": {
+            "rms_mV": 0.467,
+            "rms_pct_mvc": 71.237,
+            "mdf_hz": 56.255,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.746,
+              "lift_s": 1.517,
+              "lift_angle_deg": 141.352,
+              "peak_speed_dps": 194.554,
+              "mean_lift_speed_dps": 90.312
+            }
+          },
+          "symmetry_index_pct": 10.054
+        },
+        {
+          "rep": 10,
+          "t_start_s": 31.18,
+          "t_peak_s": 32.324,
+          "t_end_s": 34.195,
+          "duration_s": 2.717,
+          "right": {
+            "rms_mV": 0.472,
+            "rms_pct_mvc": 64.144,
+            "mdf_hz": 60.606,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.014,
+              "lift_s": 1.142,
+              "lift_angle_deg": 128.933,
+              "peak_speed_dps": 184.256,
+              "mean_lift_speed_dps": 112.722
+            }
+          },
+          "left": {
+            "rms_mV": 0.459,
+            "rms_pct_mvc": 69.88,
+            "mdf_hz": 50.516,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.419,
+              "lift_s": 1.133,
+              "lift_angle_deg": 114.116,
+              "peak_speed_dps": 172.823,
+              "mean_lift_speed_dps": 97.208
+            }
+          },
+          "symmetry_index_pct": -8.559
+        },
+        {
+          "rep": 11,
+          "t_start_s": 34.32,
+          "t_peak_s": 35.731,
+          "t_end_s": 37.027,
+          "duration_s": 2.669,
+          "right": {
+            "rms_mV": 0.595,
+            "rms_pct_mvc": 80.872,
+            "mdf_hz": 57.648,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.707,
+              "lift_s": 1.421,
+              "lift_angle_deg": 163.171,
+              "peak_speed_dps": 210.162,
+              "mean_lift_speed_dps": 118.81
+            }
+          },
+          "left": {
+            "rms_mV": 0.509,
+            "rms_pct_mvc": 77.573,
+            "mdf_hz": 57.853,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.63,
+              "lift_s": 1.334,
+              "lift_angle_deg": 143.613,
+              "peak_speed_dps": 166.366,
+              "mean_lift_speed_dps": 109.911
+            }
+          },
+          "symmetry_index_pct": 4.164
+        },
+        {
+          "rep": 12,
+          "t_start_s": 37.038,
+          "t_peak_s": 39.078,
+          "t_end_s": 40.3,
+          "duration_s": 3.235,
+          "right": {
+            "rms_mV": 0.629,
+            "rms_pct_mvc": 85.532,
+            "mdf_hz": 57.532,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.235,
+              "lift_s": 2.026,
+              "lift_angle_deg": 145.531,
+              "peak_speed_dps": 199.483,
+              "mean_lift_speed_dps": 73.112
+            }
+          },
+          "left": {
+            "rms_mV": 0.475,
+            "rms_pct_mvc": 72.332,
+            "mdf_hz": 53.583,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.235,
+              "lift_s": 2.026,
+              "lift_angle_deg": 141.988,
+              "peak_speed_dps": 181.427,
+              "mean_lift_speed_dps": 68.711
+            }
+          },
+          "symmetry_index_pct": 16.723
+        },
+        {
+          "rep": 13,
+          "t_start_s": 40.292,
+          "t_peak_s": 41.233,
+          "t_end_s": 42.873,
+          "duration_s": 2.308,
+          "right": {
+            "rms_mV": 0.491,
+            "rms_pct_mvc": 66.742,
+            "mdf_hz": 53.634,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.554,
+              "lift_s": 0.922,
+              "lift_angle_deg": 73.385,
+              "peak_speed_dps": 124.061,
+              "mean_lift_speed_dps": 80.07
+            }
+          },
+          "left": {
+            "rms_mV": 0.44,
+            "rms_pct_mvc": 67.098,
+            "mdf_hz": 48.75,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 2.064,
+              "lift_s": 0.931,
+              "lift_angle_deg": 62.453,
+              "peak_speed_dps": 133.931,
+              "mean_lift_speed_dps": 64.437
+            }
+          },
+          "symmetry_index_pct": -0.532
+        },
+        {
+          "rep": 14,
+          "t_start_s": 45.571,
+          "t_peak_s": 47.395,
+          "t_end_s": 49.44,
+          "duration_s": 3.735,
+          "right": {
+            "rms_mV": 0.536,
+            "rms_pct_mvc": 72.881,
+            "mdf_hz": 62.779,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.869,
+              "lift_s": 1.795,
+              "lift_angle_deg": 73.335,
+              "peak_speed_dps": 160.115,
+              "mean_lift_speed_dps": 46.532
+            }
+          },
+          "left": {
+            "rms_mV": 0.431,
+            "rms_pct_mvc": 65.698,
+            "mdf_hz": 55.249,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 3.6,
+              "lift_s": 1.824,
+              "lift_angle_deg": 70.497,
+              "peak_speed_dps": 186.207,
+              "mean_lift_speed_dps": 36.441
+            }
+          },
+          "symmetry_index_pct": 10.367
+        },
+        {
+          "rep": 15,
+          "t_start_s": 49.662,
+          "t_peak_s": 53.031,
+          "t_end_s": 54.816,
+          "duration_s": 4.968,
+          "right": {
+            "rms_mV": 0.578,
+            "rms_pct_mvc": 78.653,
+            "mdf_hz": 62.348,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 5.069,
+              "lift_s": 3.302,
+              "lift_angle_deg": 160.958,
+              "peak_speed_dps": 206.624,
+              "mean_lift_speed_dps": 52.924
+            }
+          },
+          "left": {
+            "rms_mV": 0.483,
+            "rms_pct_mvc": 73.592,
+            "mdf_hz": 51.455,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.867,
+              "lift_s": 3.35,
+              "lift_angle_deg": 147.214,
+              "peak_speed_dps": 183.639,
+              "mean_lift_speed_dps": 43.435
+            }
+          },
+          "symmetry_index_pct": 6.648
+        },
+        {
+          "rep": 16,
+          "t_start_s": 55.065,
+          "t_peak_s": 56.664,
+          "t_end_s": 59.808,
+          "duration_s": 4.705,
+          "right": {
+            "rms_mV": 0.633,
+            "rms_pct_mvc": 86.1,
+            "mdf_hz": 59.535,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.742,
+              "lift_s": 1.728,
+              "lift_angle_deg": 84.098,
+              "peak_speed_dps": 276.15,
+              "mean_lift_speed_dps": 56.821
+            }
+          },
+          "left": {
+            "rms_mV": 0.523,
+            "rms_pct_mvc": 79.676,
+            "mdf_hz": 50.986,
+            "finsm5": 0.0,
+            "imu": {
+              "duration_s": 4.666,
+              "lift_s": 1.43,
+              "lift_angle_deg": 73.49,
+              "peak_speed_dps": 285.362,
+              "mean_lift_speed_dps": 54.407
+            }
+          },
+          "symmetry_index_pct": 7.749
+        }
+      ],
+      "rep_source": "imu",
+      "clipping_pct": {
+        "right": 0.904,
+        "left": 0.191
+      },
+      "imu": {
+        "left": {
+          "n_reps": 16,
+          "velocity_loss_pct": 64.996,
+          "peak_velocity_loss_pct": -12.936,
+          "rom_loss_pct": 31.322,
+          "lift_duration_change_pct": 99.939,
+          "mean_lift_speed_dps": 95.569,
+          "mean_rom_deg": 123.875
+        },
+        "right": {
+          "n_reps": 16,
+          "velocity_loss_pct": 62.589,
+          "peak_velocity_loss_pct": -0.178,
+          "rom_loss_pct": 26.961,
+          "lift_duration_change_pct": 116.049,
+          "mean_lift_speed_dps": 109.476,
+          "mean_rom_deg": 133.565
+        }
+      },
+      "time_under_tension_s": 45.663,
+      "mean_rep_s": 2.854,
+      "rep_duration_change_pct": 90.793,
+      "effort_pct_mvc": {
+        "left": 71.163,
+        "right": 75.522
+      },
+      "fatigue": {
+        "left": {
+          "mdf_start_hz": 65.118,
+          "mdf_change_pct": -19.28,
+          "mdf_slope_pct_per_rep": -1.629,
+          "rms_change_pct": 15.329,
+          "finsm5_change_pct": 204.844,
+          "onset_rep": 9,
+          "level": "clear",
+          "confirmed_by_amplitude": true
+        },
+        "right": {
+          "mdf_start_hz": 67.641,
+          "mdf_change_pct": -8.999,
+          "mdf_slope_pct_per_rep": -1.042,
+          "rms_change_pct": 18.652,
+          "finsm5_change_pct": 76.732,
+          "onset_rep": 10,
+          "level": "mild",
+          "confirmed_by_amplitude": true
+        }
+      },
+      "asymmetry": {
+        "mean_si_pct": 5.824,
+        "si_start_pct": 5.51,
+        "si_end_pct": 8.255
+      },
+      "weight_kg": 4.0
+    }
+  ],
+  "summary": {
+    "mvc_mV": {
+      "left": 0.656,
+      "right": 0.735
+    },
+    "reps_per_failure_set": [
+      61,
+      22,
+      16
+    ],
+    "reps_per_set": [
+      8,
+      8,
+      8
+    ],
+    "asymmetry": {
+      "mean_si_pct": 8.724,
+      "level": "balanced",
+      "harder_working_side": null
+    },
+    "movement": {
+      "main_set": "FAIL_1",
+      "velocity_loss_pct": {
+        "left": 28.253,
+        "right": 23.139
+      },
+      "rom_loss_pct": {
+        "left": 13.129,
+        "right": 8.338
+      },
+      "velocity_loss_pct_per_set": {
+        "left": [
+          28.253,
+          52.592,
+          64.996
+        ],
+        "right": [
+          23.139,
+          49.374,
+          62.589
+        ]
+      },
+      "faster_slowing_side": null
+    },
+    "fatigue": {
+      "main_set": "FAIL_1",
+      "mdf_drop_pct": {
+        "left": 33.29,
+        "right": 20.612
+      },
+      "rms_rise_pct": {
+        "left": 67.498,
+        "right": 42.653
+      },
+      "level": {
+        "left": "clear",
+        "right": "clear"
+      },
+      "onset_rep": {
+        "left": 9,
+        "right": 10
+      },
+      "mdf_drop_pct_per_set": {
+        "left": [
+          33.29,
+          15.177,
+          19.28
+        ],
+        "right": [
+          20.612,
+          10.392,
+          8.999
+        ]
+      },
+      "faster_fatiguing_side": "left",
+      "asymmetry_growth_pp": -3.686
+    },
+    "quality": {
+      "warnings": [
+        "FAIL_2: right arm clipped 1.0 % of samples"
+      ],
+      "rest": {
+        "left": {
+          "rest_noise_uV": 2.303,
+          "snr_db": 49.094,
+          "mains_50hz_pct": 1.175
+        },
+        "right": {
+          "rest_noise_uV": 3.872,
+          "snr_db": 45.569,
+          "mains_50hz_pct": 13.519
+        }
+      }
+    }
+  },
+  "takeaways": [
+    "You did 61 → 22 → 16 reps in your sets to failure. Your last set reached 26 % of the reps of your first, so you had not fully recovered in the 2-minute breaks.",
+    "Your biceps showed signs of fatigue in your first set: the muscle signal slowed down by 33 % (left) and 21 % (right) from the first to the last reps.",
+    "Fatigue started to show from about rep 9 of that set.",
+    "You also slowed down: your lifting speed dropped 28 % (left) and 23 % (right) from the first to the last reps of that set.",
+    "Across your sets to failure, your left arm tired faster than your other arm (seen in its muscle signal).",
+    "Your arms worked evenly: the difference in effort was only 9 %."
+  ],
+  "app": {
+    "session_id": "maynard_2026-12-01_1612",
+    "main_set": "FAIL_1",
+    "duration_s": 253,
+    "reps": {
+      "left": 61,
+      "right": 61
+    },
+    "fatigue": {
+      "left": {
+        "fatigue_index": 100,
+        "emg_median_freq_change_percent": -33.3,
+        "velocity_loss_percent": 28.3
+      },
+      "right": {
+        "fatigue_index": 100,
+        "emg_median_freq_change_percent": -20.6,
+        "velocity_loss_percent": 23.1
+      }
+    },
+    "imbalance": {
+      "emg_rms_percent": 8.7,
+      "range_of_motion_percent": 6.0,
+      "weaker_side": null
+    }
+  },
+  "figures": [
+    "fig_signal.png",
+    "fig_fatigue.png",
+    "fig_asymmetry.png",
+    "fig_sets.png"
+  ]
+}

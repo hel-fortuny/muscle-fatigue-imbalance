@@ -200,7 +200,7 @@
       "step": "FAIL_1",
       "start": "2026-12-01T16:42:52",
       "duration_s": 257.0,
-      "status": "redo",
+      "status": "ok",
       "files": [
         "EMG/FAIL_1_2026-12-01_164252_EMG.csv",
         "IMU/FAIL_1_2026-12-01_164252_IMU_left-wrist.csv",
@@ -211,16 +211,16 @@
       "quality": "redo: check electrodes"
     },
     {
-      "step": "FAIL_1",
+      "step": "FAIL_2",
       "start": "2026-12-01T16:49:32",
       "duration_s": 97.4,
       "status": "ok",
       "files": [
-        "EMG/FAIL_1_2026-12-01_164932_EMG.csv",
-        "IMU/FAIL_1_2026-12-01_164932_IMU_left-wrist.csv",
-        "IMU/FAIL_1_2026-12-01_164932_IMU_right-wrist.csv",
-        "IMU/FAIL_1_2026-12-01_164932_IMU_right-arm.csv",
-        "IMU/FAIL_1_2026-12-01_164932_IMU_left-arm.csv"
+        "EMG/FAIL_2_2026-12-01_164932_EMG.csv",
+        "IMU/FAIL_2_2026-12-01_164932_IMU_left-wrist.csv",
+        "IMU/FAIL_2_2026-12-01_164932_IMU_right-wrist.csv",
+        "IMU/FAIL_2_2026-12-01_164932_IMU_right-arm.csv",
+        "IMU/FAIL_2_2026-12-01_164932_IMU_left-arm.csv"
       ],
       "quality": "redo: check electrodes"
     },
