@@ -18,7 +18,7 @@ file names (RECORDING_CONVENTION.md rule 1: the recorders never choose names):
 
 File contents (RECORDING_CONVENTION.md §3):
     EMG  time_ms, right_mV, left_mV                     1000 Hz, CH1 = right, CH5 = left
-    IMU  time_ms, acc_x..z (m/s2), gyro_x..z (deg/s), magn_x..z (uT)
+    IMU  time_ms, acc_x..z (m/s2), gyro_x..z (deg/s)
   time_ms = milliseconds since Start on the laptop clock, the same T0 for every
   file of one recording, so EMG and IMU rows with the same time_ms happened together.
 
@@ -108,15 +108,14 @@ def write_json(path: Path, data: dict):
     Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def decode_imu9(payload: bytes):
-    """[uint32 timestamp ms][N acc xyz][N gyro xyz][N magn xyz] float32."""
+def decode_imu6(payload: bytes):
+    """[uint32 timestamp ms][N acc xyz][N gyro xyz] float32."""
     ts = struct.unpack_from("<I", payload, 0)[0]
-    n = (len(payload) - 4) // 36
-    f = struct.unpack_from(f"<{n * 9}f", payload, 4)
+    n = (len(payload) - 4) // 24
+    f = struct.unpack_from(f"<{n * 6}f", payload, 4)
     acc = [f[i * 3:i * 3 + 3] for i in range(n)]
     gyro = [f[(n + i) * 3:(n + i) * 3 + 3] for i in range(n)]
-    magn = [f[(2 * n + i) * 3:(2 * n + i) * 3 + 3] for i in range(n)]
-    return ts, acc, gyro, magn
+    return ts, acc, gyro
 
 
 # --- One IMU -------------------------------------------------------------------
@@ -172,7 +171,7 @@ class _Sensor:
     # Position check: live movement only, nothing saved
     async def start_check(self):
         if self.usable and not self.checking and not self.recording:
-            await self._send(CMD_SUBSCRIBE, CHECK_REF, f"/Meas/IMU9/{CHECK_RATE}".encode())
+            await self._send(CMD_SUBSCRIBE, CHECK_REF, f"/Meas/IMU6/{CHECK_RATE}".encode())
             self.checking = True
 
     async def stop_check(self):
@@ -195,8 +194,7 @@ class _Sensor:
             self.writer = csv.writer(self.file)
             self.writer.writerow(["time_ms",
                                   "acc_x", "acc_y", "acc_z",
-                                  "gyro_x", "gyro_y", "gyro_z",
-                                  "magn_x", "magn_y", "magn_z"])
+                                  "gyro_x", "gyro_y", "gyro_z"])
             self.path = path
             self.rate = rate
             self.samples = 0
@@ -205,7 +203,7 @@ class _Sensor:
             self.offset_ms = 0.0
             self.pending.clear()
             self.recording = True
-        await self._send(CMD_SUBSCRIBE, IMU_REF, f"/Meas/IMU9/{rate}".encode())
+        await self._send(CMD_SUBSCRIBE, IMU_REF, f"/Meas/IMU6/{rate}".encode())
         self.state = "recording"
 
     async def stop(self):
@@ -255,7 +253,7 @@ class _Sensor:
 
     def _update_motion(self, payload):
         try:
-            _, _, gyro, _ = decode_imu9(payload)
+            _, _, gyro = decode_imu6(payload)
         except struct.error:
             return
         if gyro:
@@ -267,7 +265,7 @@ class _Sensor:
         if ref != IMU_REF:
             return
         try:
-            ts, acc, gyro, magn = decode_imu9(payload)
+            ts, acc, gyro = decode_imu6(payload)
         except struct.error:
             return
         if self.t0_sensor is None:      # first packet: put the sensor clock on the laptop timeline
@@ -278,8 +276,7 @@ class _Sensor:
             time_ms = self.offset_ms + (ts + i * dt - self.t0_sensor)
             self.writer.writerow([f"{time_ms:.1f}",
                                   *(f"{v:.4f}" for v in acc[i]),
-                                  *(f"{v:.4f}" for v in gyro[i]),
-                                  *(f"{v:.4f}" for v in magn[i])])
+                                  *(f"{v:.4f}" for v in gyro[i])])
         self.samples += len(acc)
 
 
