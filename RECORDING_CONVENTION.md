@@ -35,7 +35,7 @@ data/sessions/
     │   ├── MVC_R1_2026-12-03_140845_EMG.csv
     │   ├── MVC_R2_2026-12-03_141003_EMG.csv
     │   ├── …
-    │   └── SET_3_2026-12-03_145530_EMG.csv
+    │   └── FAIL_3_2026-12-03_145530_EMG.csv
     ├── IMU/                                    ← 4 files per recording, one per sensor
     │   ├── REST_2026-12-03_140712_IMU_left-wrist.csv
     │   ├── REST_2026-12-03_140712_IMU_left-arm.csv
@@ -128,7 +128,7 @@ mV = `((ADC / 2**16) - 0.5) * 3`, the biosignalsplux EMG transfer function (VCC 
 
 ## 4. Step order: what the app shows
 
-Nora's app runs these steps **in this order** (Marissa's testing protocol). Each row with a step name is one
+Nora's app runs these steps **in this order** (Marissa's testing protocol, with the normal sets **before** the sets to failure, as decided by the team on 3 Dec 2026, so there is no 20 min rest). Each row with a step name is one
 Start → Stop and produces one EMG file plus the IMU files. Rows without a step name are timers only: nothing
 is recorded.
 
@@ -144,12 +144,12 @@ is recorded.
 | 7 | `MVC_L2` | same | ~8 s | 1 min rest |
 | 8 | `MVC_L3` | same | ~8 s | 2 min rest |
 | 9 | — | "Choose your weight" (suggestion for beginners: 3 kg women / 6 kg men). Saved in `session.json`. | — | — |
-| 10 | `FAIL_1` | "Both arms together, one curl every ~3 seconds, until you cannot do another rep." | until failure | 2 min rest |
-| 11 | `FAIL_2` | same | until failure | 2 min rest |
-| 12 | `FAIL_3` | same | until failure | 20 min rest |
-| 13 | `SET_1` | "Same weight, both arms together, 8 reps." | ~30 s | 2 min rest |
-| 14 | `SET_2` | same | ~30 s | 2 min rest |
-| 15 | `SET_3` | same | ~30 s | done |
+| 10 | `SET_1` | "Both arms together, 8 reps, one curl every ~3 seconds." | ~30 s | 2 min rest |
+| 11 | `SET_2` | same | ~30 s | 2 min rest |
+| 12 | `SET_3` | same | ~30 s | 2 min rest |
+| 13 | `FAIL_1` | "Same weight, both arms together, one curl every ~3 seconds, until you cannot do another rep." | until failure | 2 min rest |
+| 14 | `FAIL_2` | same | until failure | 2 min rest |
+| 15 | `FAIL_3` | same | until failure | done |
 
 **Step names are fixed.** The processing reads the step name from the file name to know what a recording
 is:
@@ -188,7 +188,7 @@ New steps (for example a light warm-up set) need a new name in this table **and*
 
  rest timer, next step …
 
- after SET_3: user presses
+ after FAIL_3: user presses
  ANALYSE ────────────────────▶ process_session(session folder) → ANALYSIS/results.json + figures
  analysis page ◀────────────── results.json
 ```
@@ -272,7 +272,7 @@ The app reads `ANALYSIS/results.json` and shows the figures listed in it. See
 ## 8. Checklist for each part
 
 - [ ] **App (Nora):** steps in the order of §4, exact step names, sends the step with every Start, Redo
-      repeats the same step name, Analyse after `SET_3`.
+      repeats the same step name, Analyse after `FAIL_3`.
 - [ ] **Backend (Helena + Marissa):** session folder + `EMG/` + `IMU/` + `session.json` on session start;
       one T0 per Start; file names from §2; `session.json` updated after every Stop.
 - [ ] **EMG recorder (Marissa):** columns `time_ms, right_mV, left_mV`.
@@ -283,8 +283,6 @@ The app reads `ANALYSIS/results.json` and shows the figures listed in it. See
 
 ## 9. Open questions
 
-- **The 20 min rest before the normal sets** makes the live demo long. Do we shorten it for the demo, or
-  record `SET_1–3` before the session is presented?
 - **Which serial goes where?** `sensor_positions.json` says `…002558` = right **arm**, but Marissa's protocol
   says `…002558` = right **wrist**. The example in §6 follows `sensor_positions.json`. One of the two must be
   corrected before recording.

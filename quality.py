@@ -29,12 +29,12 @@ from pathlib import Path
 
 IMU_MIN_FRACTION = 0.8          # at least 80 % of the expected samples
 IMU_MAX_GAP_MS = 100
-MAX_LATE_START_S = 5            # data must start within 5 s of Start
+MAX_LATE_START_S = 8            # data must start within 8 s of Start (real sessions: 2-5.5 s)
 EMG_RATE_HZ = 1000
 EMG_MIN_FRACTION = 0.9
 EMG_FLAT_STD_MV = 0.002         # below this the channel carries no signal
 EMG_CLIP_MV = 1.49              # sensor range is about +-1.5 mV (as in emg_pipeline.py)
-EMG_CLIP_FRACTION = 0.005       # more than 0.5 % of samples at the limits
+EMG_CLIP_FRACTION = 0.02        # more than 2 % of samples at the limits (MVC/FAIL reach ~1 %)
 EMG_MAINS_SHARE = 0.5           # 50 Hz component > 50 % of the signal power
 
 
