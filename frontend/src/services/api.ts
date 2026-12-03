@@ -1,5 +1,6 @@
 const API_URL = 'http://localhost:5000';
 export const DEMO_MODE = true;
+export const SIMULATE_SENSORS = false;
 
 export async function checkBackend(): Promise<boolean> {
     const response = await fetch(`${API_URL}/api/health`);
@@ -47,9 +48,19 @@ export type ProfileData = {
     fitnessLevel: 'Beginner' | 'Intermediate';
 };
 
+export type IMUSensor = {
+    serial: string;
+    position: string;
+    state: string;
+    usable: boolean;
+};
+
 export type SensorStatus = {
     emgConnected: boolean;
     imuConnected: boolean;
+    imuCount: number;
+    imuExpected: number;
+    imuSensors: IMUSensor[];
 };
 
 export type RecordingResult = {
@@ -86,24 +97,105 @@ export async function createProfile(profile: ProfileData) {
 // Connect sensors
 
 export async function connectSensors(): Promise<SensorStatus> {
-    if (DEMO_MODE) {
+    if (SIMULATE_SENSORS) {
         await delay(1500);
 
         return {
             emgConnected: true,
             imuConnected: true,
+            imuCount: 4,
+            imuExpected: 4,
+            imuSensors: [
+                { serial: 'demo-1', position: 'left-wrist', state: 'connected', usable: true },
+                { serial: 'demo-2', position: 'left-arm', state: 'connected', usable: true },
+                { serial: 'demo-3', position: 'right-wrist', state: 'connected', usable: true },
+                { serial: 'demo-4', position: 'right-arm', state: 'connected', usable: true },
+            ],
         };
     }
 
     const response = await fetch(`${API_URL}/api/connect`, {
         method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            emg: true,
+        }),
     });
 
     if (!response.ok) {
         throw new Error('Could not connect sensors.');
     }
 
-    return await response.json();
+    const data = await response.json();
+
+    console.log('Sensor connection response:', data);
+
+    return {
+        emgConnected: data.emg.connected,
+        imuConnected: data.imu.all_connected,
+        imuCount: data.imu.count,
+        imuExpected: data.imu.expected,
+        imuSensors: data.imu.sensors,
+    };
+}
+
+export async function getSensorStatus() {
+    const response = await fetch(`${API_URL}/api/devices`);
+
+    if (!response.ok) {
+        throw new Error('Could not fetch sensor status.');
+    }
+
+    const data = await response.json();
+
+    const sensors: IMUSensor[] = data.imus;
+    const count = sensors.filter(sensor => sensor.usable).length;
+    const expected = data.positions.length;
+
+    return {
+        imuConnected: count === expected && expected > 0,
+        imuCount: count,
+        imuExpected: expected,
+        imuSensors: sensors,
+    };
+}
+
+export async function disconnectSensors(): Promise<void> {
+    if (SIMULATE_SENSORS) {
+        return;
+    }
+
+    const response = await fetch(`${API_URL}/api/disconnect`, {
+        method: 'POST',
+    });
+
+    if (!response.ok) {
+        throw new Error('Could not disconnect sensors.');
+    }
+}
+
+export async function createRealSession(userId: string) {
+    const response = await fetch(`${API_URL}/api/session`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            user_id: userId,
+        }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || 'Could not create session.'
+        );
+    }
+
+    return data;
 }
 
 // Create session
@@ -144,6 +236,50 @@ export async function createSession(userId: string) {
 let activeStep: string | null = null;
 let recordingStartTime = 0;
 let activeRecordingId: string | null = null;
+
+export async function startRealRecording(
+    sessionId: string,
+    step: string,
+    weightKg?: number
+) {
+    const response = await fetch(`${API_URL}/api/record/start`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            session_id: sessionId,
+            step: step,
+            emg: true,
+            require_all: true,
+            dumbbell_kg: weightKg,
+        }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || 'Could not start recording.'
+        );
+    }
+
+    return data;
+}
+
+export async function getRecordingStatus() {
+    const response = await fetch(`${API_URL}/api/status`);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || 'Could not fetch recording status.'
+        );
+    }
+
+    return data;
+}
 
 export async function startRecording(
     sessionId: string,
@@ -190,6 +326,22 @@ export async function startRecording(
     }
 
     return await response.json();
+}
+
+export async function stopRealRecording() {
+    const response = await fetch(`${API_URL}/api/record/stop`, {
+        method: 'POST',
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || 'Could not stop recording.'
+        );
+    }
+
+    return data;
 }
 
 // Stop recording

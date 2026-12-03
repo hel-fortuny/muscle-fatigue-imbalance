@@ -1,41 +1,143 @@
-import { connectSensors, createSession, DEMO_MODE } from '@/services/api';
+import {
+    connectSensors,
+    disconnectSensors,
+    createSession,
+    DEMO_MODE,
+    SIMULATE_SENSORS,
+    getSensorStatus,
+    createRealSession
+} from '@/services/api';
 import { getUser } from '@/services/userStorage';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useState, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ConnectSensorsScreen() {
     const router = useRouter();
+    const { mode } = useLocalSearchParams<{ mode?: string }>();
+
+    const isWorkout = mode === 'workout';
 
     const [emgConnected, setEmgConnected] = useState(false);
     const [imuConnected, setImuConnected] = useState(false);
+    const [imuCount, setImuCount] = useState(0);
+    const [imuExpected, setImuExpected] = useState(4);
+    const [imuSensors, setImuSensors] = useState<{
+        serial: string;
+        position: string;
+        state: string;
+        usable: boolean;
+    }[]>([]);
     const [connecting, setConnecting] = useState(false);
     const [error, setError] = useState('');
     const [creatingSession, setCreatingSession] = useState(false);
+    const [disconnecting, setDisconnecting] = useState(false);
+    const [pollingEnabled, setPollingEnabled] = useState(false);
+
+    useEffect(() => {
+        if (
+            SIMULATE_SENSORS ||
+            !pollingEnabled ||
+            connecting ||
+            disconnecting ||
+            creatingSession
+        ) {
+            return;
+        }
+
+        let cancelled = false;
+        let checking = false;
+
+        const checkSensors = async () => {
+            if (checking) return;
+
+            checking = true;
+
+            try {
+                const status = await getSensorStatus();
+
+                if (cancelled) return;
+
+                setImuConnected(status.imuConnected);
+                setImuCount(status.imuCount);
+                setImuExpected(status.imuExpected);
+                setImuSensors(status.imuSensors);
+
+            } catch (error) {
+                if (!cancelled) {
+                    setImuConnected(false);
+                    setImuCount(0);
+                    setImuSensors([]);
+                }
+            } finally {
+                checking = false;
+            }
+        };
+
+        const interval = setInterval(checkSensors, 2000);
+
+        return () => {
+            cancelled = true;
+            clearInterval(interval);
+        };
+
+    }, [
+        pollingEnabled,
+        connecting,
+        disconnecting,
+        creatingSession
+    ]);
 
     const allConnected = emgConnected && imuConnected;
 
-    function handleExit() {
-        if (router.canDismiss()) {
-            router.dismissAll();
-        }
+    async function handleExit() {
+        if (connecting || creatingSession || disconnecting) return;
 
-        router.replace('/');
+        setDisconnecting(true);
+        setError('');
+
+        try {
+            await disconnectSensors();
+            setPollingEnabled(false);
+            setEmgConnected(false);
+            setImuConnected(false);
+            setImuCount(0);
+            setImuSensors([]);
+
+            if (router.canDismiss()) {
+                router.dismissAll();
+            }
+
+            router.replace(isWorkout ? '/workout' : '/');
+
+        } catch {
+            setError('Could not disconnect sensors. Please try again.');
+
+        } finally {
+            setDisconnecting(false);
+        }
     }
 
     async function handleConnect() {
         setConnecting(true);
+        setPollingEnabled(false);
         setError('');
         setEmgConnected(false);
         setImuConnected(false);
+        setImuCount(0);
+        setImuSensors([]);
 
         try {
             const status = await connectSensors();
 
             setEmgConnected(status.emgConnected);
             setImuConnected(status.imuConnected);
+            setImuCount(status.imuCount);
+            setImuExpected(status.imuExpected);
+            setImuSensors(status.imuSensors);
+            setPollingEnabled(true);
 
             if (!status.emgConnected || !status.imuConnected) {
                 setError('Not all sensors could be connected.');
@@ -50,7 +152,7 @@ export default function ConnectSensorsScreen() {
     }
 
     async function handleStartSession() {
-        if (!allConnected || connecting || creatingSession) return;
+        if (!allConnected || connecting || creatingSession || disconnecting) return;
 
         setCreatingSession(true);
         setError('');
@@ -62,24 +164,34 @@ export default function ConnectSensorsScreen() {
                 throw new Error('No user profile found.');
             }
 
-            const response = await createSession(user.userId);
+            const response = isWorkout
+                ? await createRealSession(user.userId)
+                : await createSession(user.userId);
+
+            setPollingEnabled(false);
 
             router.push({
-                pathname: '/baseline-session',
+                pathname: isWorkout
+                    ? '/workout-session'
+                    : '/baseline-session',
                 params: {
                     sessionId: response.session_id,
                 },
             });
 
-        } catch {
-            setError('Could not create session. Please try again.');
+        } catch (error) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : 'Could not create session. Please try again.'
+            );
         } finally {
             setCreatingSession(false);
         }
     }
 
     async function handleDebugAnalysis() {
-        if (!__DEV__ || !DEMO_MODE || connecting || creatingSession) {
+        if (!__DEV__ || !DEMO_MODE || isWorkout || connecting || creatingSession || disconnecting) {
             return;
         }
 
@@ -94,6 +206,8 @@ export default function ConnectSensorsScreen() {
             }
 
             const response = await createSession(user.userId);
+
+            setPollingEnabled(false);
 
             router.push({
                 pathname: '/baseline-analysis',
@@ -142,7 +256,7 @@ export default function ConnectSensorsScreen() {
                     </View>
 
                     <Text style={styles.statusText}>
-                        {emgConnected ? 'Connected' : 'Not connected'}
+                        {emgConnected ? 'Connection verified' : 'Not verified'}
                     </Text>
 
                 </View>
@@ -169,17 +283,40 @@ export default function ConnectSensorsScreen() {
                     </View>
 
                     <Text style={styles.statusText}>
-                        {imuConnected ? 'Connected' : 'Not connected'}
+                        {imuCount}/{imuExpected} sensors connected
                     </Text>
+
+                    {imuSensors.map((sensor) => (
+                        <View key={sensor.serial} style={styles.sensorDetailRow}>
+                            <View style={[
+                                styles.statusDot,
+                                sensor.usable && styles.connectedDot
+                            ]} />
+
+                            <Text style={styles.sensorPosition}>
+                                {sensor.position.replace(/-/g, ' ')}
+                            </Text>
+
+                            <Text style={styles.sensorState}>
+                                {sensor.usable
+                                    ? 'Connected'
+                                    : sensor.state === 'connected'
+                                        ? 'Not ready'
+                                        : sensor.state.startsWith('failed')
+                                            ? 'Connection failed'
+                                            : sensor.state}
+                            </Text>
+                        </View>
+                    ))}
 
                 </View>
 
                 <Pressable
                     style={[
                         styles.connectButton,
-                        connecting && styles.disabledButton
+                        (connecting || creatingSession || disconnecting) && styles.disabledButton
                     ]}
-                    disabled={connecting}
+                    disabled={connecting || creatingSession || disconnecting}
                     onPress={handleConnect}
                 >
                     <Text style={styles.connectText}>
@@ -195,39 +332,47 @@ export default function ConnectSensorsScreen() {
                     <Text style={styles.error}>{error}</Text>
                 )}
                 <Text style={styles.note}>
-                    Demo mode – sensor connections are simulated.
+                    {SIMULATE_SENSORS
+                        ? 'Demo mode – sensor connections are simulated.'
+                        : 'Real sensor connection – recordings are simulated.'}
                 </Text>
 
                 <Pressable
                     style={[
                         styles.button,
-                        (!allConnected || connecting) && styles.disabledButton
+                        (!allConnected || connecting || creatingSession || disconnecting) && styles.disabledButton
                     ]}
-                    disabled={!allConnected || connecting || creatingSession}
+                    disabled={!allConnected || connecting || creatingSession || disconnecting}
                     onPress={handleStartSession}
                 >
                     <Text style={styles.buttonText}>
                         {creatingSession
                             ? 'Creating session...'
-                            : 'Start baseline session'}
+                            : isWorkout
+                                ? 'Start workout session'
+                                : 'Start baseline session'}
                     </Text>
                 </Pressable>
 
                 <Pressable
                     style={styles.backButton}
                     onPress={handleExit}
-                    disabled={creatingSession}
+                    disabled={connecting || creatingSession || disconnecting}
                 >
                     <Text style={styles.connectText}>
-                        Exit baseline
+                        {disconnecting
+                            ? 'Disconnecting...'
+                            : isWorkout
+                                ? 'Exit workout'
+                                : 'Exit baseline'}
                     </Text>
                 </Pressable>
 
-                {__DEV__ && DEMO_MODE && (
+                {__DEV__ && DEMO_MODE && !isWorkout && (
                     <Pressable
                         style={styles.debugButton}
                         onPress={handleDebugAnalysis}
-                        disabled={connecting || creatingSession}
+                        disabled={connecting || creatingSession || disconnecting}
                     >
                         <Text style={styles.debugText}>
                             Debug: Skip to analysis
@@ -357,5 +502,24 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: '#888888',
         fontWeight: '600',
+    },
+    sensorDetailRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 12,
+    },
+
+    sensorPosition: {
+        flex: 1,
+        fontSize: 14,
+        color: '#444444',
+        textTransform: 'capitalize',
+    },
+
+    sensorState: {
+        fontSize: 13,
+        color: '#666666',
+        textTransform: 'capitalize',
     },
 });

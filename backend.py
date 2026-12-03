@@ -179,6 +179,7 @@ def create_profile():
     return jsonify(user_id=user_id, profile=saved)
 
 
+## added usable as argument for imu /Nora 
 @app.post("/api/connect")
 def connect():
     """Connect the IMUs and check the PLUX hub -> connected yes/no for each.
@@ -190,7 +191,7 @@ def connect():
     return jsonify(
         imu={"connected": bool(usable), "count": len(usable), "expected": rec.max_sensors,
              "all_connected": len(usable) == rec.max_sensors,
-             "sensors": [{k: i[k] for k in ("serial", "position", "state")} for i in devices["imus"]]},
+             "sensors": [{k: i[k] for k in ("serial", "position", "state", "usable")} for i in devices["imus"]]},
         emg=emg,
     )
 
@@ -401,10 +402,11 @@ def files(session_id, folder, name):
     return send_from_directory(directory, name)
 
 
+## added usable as argumnet /Nora 
 @app.get("/api/devices")
 def devices():
     d = rec.devices()
-    return jsonify(imus=[{k: i[k] for k in ("serial", "position", "state", "movement")} for i in d["imus"]],
+    return jsonify(imus=[{k: i[k] for k in ("serial", "position", "state", "usable", "movement")} for i in d["imus"]],
                    positions=list(POSITIONS),
                    emg={"sdk_found": d["emg"]["sdk_found"], "channels": d["emg"]["channels"]})
 
