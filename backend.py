@@ -15,10 +15,16 @@ Base URL:      http://localhost:5000/api
 App:           put the frontend (index.html, js, css) in a folder "frontend/" next to this
                file and open http://localhost:5000/ (or run it elsewhere: CORS is on)
 
+Two session types (RECORDING_CONVENTION.md §8): POST /api/session with
+  "session_type": "baseline" (default; REST, MVC, SET_1-3, FAIL_1-3) or
+  "session_type": "workout"  (SET_1 only, 8 reps; needs a baseline of the same user).
+Recording, Analyse and Results work the same for both; a workout's results.json
+compares the set with the baseline (app.comparison).
+
 Plan endpoints                       Extra helpers
   POST /api/profile                    GET  /api/health
   POST /api/connect                    GET  /api/profile/<user_id>
-  POST /api/session                    GET  /api/steps          (13 steps + protocol texts)
+  POST /api/session                    GET  /api/steps          (?session_type=workout; steps + protocol texts)
   POST /api/record/start               GET  /api/status         (live state while recording)
   POST /api/record/stop                POST /api/weight         (dumbbell_kg, §4 step 9)
   POST /api/analyse                    POST /api/answer         (reps_in_reserve)
@@ -39,7 +45,8 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
-from convention import POSITIONS, PROTOCOL, SESSIONS_DIR, STEPS, Session, check_username, norm_step
+from convention import (POSITIONS, PROTOCOLS, SESSIONS_DIR, STEPS_BY_TYPE, WORKOUT_REPS, Session,
+                        check_username, find_baseline, norm_session_type, norm_step)
 from movesense_recorder import DEFAULT_IMU_RATE, HERE, IMU_RATES, MovesenseRecorder, RecorderError
 from processing import process_session
 from step_recording import start_step, stop_step
@@ -57,11 +64,11 @@ current = {}                                # the recording in progress: session
 
 HTTP_CODES = {
     "invalid_request": 400, "invalid_position": 400, "invalid_rate": 400, "unknown_step": 400,
-    "invalid_profile": 400,
+    "invalid_profile": 400, "invalid_session_type": 400,
     "not_found": 404, "session_not_found": 404, "user_not_found": 404, "sensor_not_found": 404,
     "results_not_found": 404, "file_not_found": 404,
     "already_recording": 409, "not_connected": 409, "positions_missing": 409, "not_recording": 409,
-    "emg_not_connected": 409, "emg_failed": 409,
+    "emg_not_connected": 409, "emg_failed": 409, "no_baseline": 409,
 }
 
 
@@ -139,11 +146,19 @@ def get_session(session_id) -> Session:
     return Session(folder)
 
 
-def get_step(value) -> str:
+def get_step(value, session: Session = None) -> str:
+    """A step of this session's type (baseline: REST ... FAIL_3, workout: SET_1)."""
     try:
-        return norm_step(value)
+        return norm_step(value, session.session_type if session else None)
     except ValueError as e:
         raise ApiError("unknown_step", str(e))
+
+
+def get_session_type(value) -> str:
+    try:
+        return norm_session_type(value)
+    except ValueError as e:
+        raise ApiError("invalid_session_type", str(e))
 
 
 def imu_positions() -> dict:
@@ -231,23 +246,38 @@ def connect():
 
 @app.post("/api/session")
 def create_session():
-    """user_id (+ optional dumbbell_kg, imu_rate) -> session_id; creates the session folder"""
+    """user_id (+ optional session_type "baseline" | "workout", dumbbell_kg, imu_rate) -> session_id;
+    creates the session folder. A workout needs a baseline of the same user (else 409 no_baseline);
+    its dumbbell_kg defaults to the baseline's."""
     data = body()
     user_id = plain(required(data, "user_id"), "user_not_found", "user")
+    session_type = get_session_type(data.get("session_type"))
     path = USERS_DIR / user_id / "profile.json"
     if not path.is_file():
         raise ApiError("user_not_found", f"Unknown user {user_id}")
     profile = read_json(path)
+    dumbbell_kg = number(data, "dumbbell_kg", 0, 100)
+    extra = {"user_id": user_id}
+    if session_type == "workout":
+        baseline = find_baseline(user_id, profile["username"], SESSIONS_DIR)
+        if baseline is None:
+            raise ApiError("no_baseline", "Record a baseline session first: a workout is compared with it")
+        extra["baseline_session_id"] = baseline.session_id
+        if dumbbell_kg is None:
+            dumbbell_kg = baseline.read().get("dumbbell_kg")
     session = Session.create(
         profile["username"],
         profile={k: profile.get(k) for k in ("age", "height_cm", "weight_kg", "fitness_level")},
-        dumbbell_kg=number(data, "dumbbell_kg", 0, 100),
+        dumbbell_kg=dumbbell_kg,
         imu_rate_hz=int(data.get("imu_rate", DEFAULT_IMU_RATE)),
         imu_positions=imu_positions(),
         sessions_dir=SESSIONS_DIR,
-        extra={"user_id": user_id},
+        extra=extra,
+        session_type=session_type,
     )
-    return jsonify(session_id=session.session_id, folder=str(session.folder))
+    return jsonify(session_id=session.session_id, folder=str(session.folder), session_type=session_type,
+                   steps=STEPS_BY_TYPE[session_type], dumbbell_kg=dumbbell_kg,
+                   baseline_session_id=extra.get("baseline_session_id"))
 
 
 @app.post("/api/record/start")
@@ -255,7 +285,7 @@ def record_start():
     """session_id, step (e.g. "MVC_R1") (+ optional emg, imu_rate, require_all) -> recording started"""
     data = body()
     session = get_session(required(data, "session_id"))
-    step = get_step(required(data, "step"))
+    step = get_step(required(data, "step"), session)
     try:
         imu_rate = int(data.get("imu_rate", DEFAULT_IMU_RATE))
     except (TypeError, ValueError):
@@ -361,8 +391,12 @@ def get_profile(user_id):
 
 @app.get("/api/steps")
 def steps():
-    """The 13 recorded steps in order + the full protocol with instructions and timers (§4)."""
-    return jsonify(steps=STEPS, protocol=PROTOCOL)
+    """Recorded steps in order + the protocol with instructions and timers.
+    ?session_type=baseline (default, 13 steps, §4) or ?session_type=workout (SET_1, §8)."""
+    session_type = get_session_type(request.args.get("session_type"))
+    return jsonify(session_type=session_type, steps=STEPS_BY_TYPE[session_type],
+                   protocol=PROTOCOLS[session_type],
+                   reps=WORKOUT_REPS if session_type == "workout" else None)
 
 
 @app.get("/api/status")
@@ -393,8 +427,8 @@ def answer():
     """session_id, step, reps_in_reserve -> session.json "answers" (e.g. FAIL_1)."""
     data = body()
     session = get_session(required(data, "session_id"))
-    step = get_step(required(data, "step"))
-    key = "reps_in_reserve" if "reps_in_reserve" in data else "reps_left"
+    step = get_step(required(data, "step"), session)
+    key ="reps_in_reserve" if "reps_in_reserve" in data else "reps_left"
     reps = number(data, key, 0, 50)
     if reps is None:
         raise ApiError("invalid_request", "'reps_in_reserve' is missing")
@@ -405,11 +439,12 @@ def answer():
 
 @app.get("/api/sessions")
 def sessions():
-    """All sessions (newest first); filter with ?user_id=U01 or ?username=Lucas."""
+    """All sessions (newest first); filter with ?user_id=U01, ?username=Lucas, ?session_type=workout."""
     user_id, username = request.args.get("user_id"), request.args.get("username")
+    wanted_type = get_session_type(request.args["session_type"]) if request.args.get("session_type") else None
     out = []
     if SESSIONS_DIR.is_dir():
-        for folder in sorted(SESSIONS_DIR.iterdir(), reverse=True):
+        for folder in SESSIONS_DIR.iterdir():
             try:
                 s = read_json(folder / "session.json")
             except (OSError, ValueError):
@@ -418,11 +453,16 @@ def sessions():
                 continue
             if (user_id and s.get("user_id") != user_id) or (username and s.get("username") != username):
                 continue
+            kind = Session(folder).session_type
+            if wanted_type and kind != wanted_type:
+                continue
             done = {r["step"] for r in s["recordings"] if r.get("status") == "ok"}
             out.append({"session_id": s["session_id"], "username": s.get("username"),
                         "user_id": s.get("user_id"), "created": s.get("created"),
-                        "steps_done": [st for st in STEPS if st in done],
+                        "session_type": kind, "baseline_session_id": s.get("baseline_session_id"),
+                        "steps_done": [st for st in STEPS_BY_TYPE[kind] if st in done],
                         "has_results": (folder / "ANALYSIS" / "results.json").is_file()})
+    out.sort(key=lambda s: s["created"] or "", reverse=True)    # folder names start with the username
     return jsonify(out)
 
 

@@ -1,10 +1,11 @@
 """
-emg_figures.py - PNG figures for the analysis page (called by emg_pipeline.analyse_baseline)
+emg_figures.py - PNG figures for the analysis page (called by emg_pipeline.analyse_session)
 
-  fig_signal.png      first set to failure: muscle activity of both arms with every rep marked
-  fig_fatigue.png     per rep: muscle-signal speed (median frequency) and effort (%MVC)
+  fig_compare.png     workout only: this set vs the baseline sets (lifting speed, range of motion, effort)
+  fig_signal.png      first set to failure (workout: the set): muscle activity of both arms, every rep marked
+  fig_fatigue.png     baseline only: per rep muscle-signal speed (median frequency) and effort (%MVC)
   fig_asymmetry.png   per rep: which arm works harder, for every set
-  fig_sets.png        reps per set + average effort per arm
+  fig_sets.png        baseline only: reps per set + average effort per arm
 
 Colours: left arm = blue, right arm = orange in every figure.
 """
@@ -175,10 +176,54 @@ def fig_sets(sets: list, path: Path):
     plt.close(fig)
 
 
+def fig_compare(cmp: dict, path: Path):
+    """Workout set vs baseline sets: lifting speed, range of motion, effort, per arm."""
+    from matplotlib.patches import Patch
+    panels = [("lifting_speed_dps", "Lifting speed", "°/s"),
+              ("rom_deg", "Range of motion", "°"),
+              ("effort_pct_mvc", "Effort (estimate)", "% MVC")]
+    def light(hex_color, amount=0.6):            # solid lighter shade (no see-through gridlines)
+        rgb = np.array([int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+        return tuple(rgb + (1 - rgb) * amount)
+
+    fig, axs = plt.subplots(1, 3, figsize=(12, 4.4))
+    w = 0.36
+    for ax, (key, title, unit) in zip(axs, panels):
+        top = 0
+        for i, side in enumerate(("left", "right")):
+            p = cmp["per_side"][side]
+            base, now = p.get(f"baseline_{key}"), p.get(key)
+            if base is None or now is None:
+                continue
+            ax.bar(i - w / 2 - 0.01, base, width=w, color=light(COLORS[side]))
+            ax.bar(i + w / 2 + 0.01, now, width=w, color=COLORS[side])
+            change = round(100 * (now - base) / base)
+            ax.annotate("0 %" if change == 0 else f"{change:+d} %", (i + w / 2 + 0.01, now), xytext=(0, 3),
+                        textcoords="offset points", ha="center", va="bottom", fontsize=10, color=INK)
+            top = max(top, base, now)
+        ax.set_xticks([0, 1], [NAMES["left"], NAMES["right"]])
+        ax.set_title(title)
+        ax.set_ylabel(unit)
+        ax.set_ylim(0, top * 1.2 if top else 1)
+    fig.legend(handles=[Patch(color=light(INK2), label="Baseline sets"), Patch(color=INK2, label="This set")],
+               loc="upper right", ncol=2, fontsize=10, labelcolor=INK2, frameon=False)
+    fig.suptitle("This set compared with your baseline", x=0.01, ha="left", fontweight="bold", fontsize=13)
+    fig.text(0.01, 0.005, f"Baseline = average of {', '.join(cmp['baseline_sets'])} ({cmp['baseline_session_id']}). "
+             "Labels: change from the baseline. Effort uses the baseline's maximum test, so it is an estimate.",
+             fontsize=9, color=INK2)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.95))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def make_all(results: dict, main_rec: dict | None, mvc_rms: dict, out_dir: Path) -> list[str]:
     out_dir = Path(out_dir)
     sets = results["sets"]
     made = []
+    cmp = results["summary"].get("comparison")
+    if cmp:                                   # workout: comparison first; one set, so no "reps per set" chart
+        fig_compare(cmp, out_dir / "fig_compare.png")
+        made.append("fig_compare.png")
     main_set = next((s for s in sets if s["kind"] == "failure"), sets[0] if sets else None)
     if main_rec is not None and main_set is not None:
         fig_signal(main_rec, main_set, mvc_rms, out_dir / "fig_signal.png")
@@ -188,7 +233,7 @@ def make_all(results: dict, main_rec: dict | None, mvc_rms: dict, out_dir: Path)
     if any("asymmetry" in s for s in sets):
         fig_asymmetry(sets, out_dir / "fig_asymmetry.png")
         made.append("fig_asymmetry.png")
-    if sets:
+    if sets and not cmp:
         fig_sets(sets, out_dir / "fig_sets.png")
         made.append("fig_sets.png")
     return made

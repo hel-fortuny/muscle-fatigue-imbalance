@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
-from emg_pipeline import analyse_baseline, is_session_folder  # noqa: E402
+from emg_pipeline import analyse_session, is_session_folder  # noqa: E402
 
 
 def run(folder, make_figures=True) -> dict:
@@ -32,7 +32,7 @@ def run(folder, make_figures=True) -> dict:
     if not is_session_folder(folder):
         sys.exit(f"{folder} is not a session folder (no EMG/ subfolder, see RECORDING_CONVENTION.md)")
     if not make_figures:
-        return analyse_baseline(folder, make_figures=False)
+        return analyse_session(folder, make_figures=False)
     sys.path.insert(0, str(REPO))
     from processing import process_session              # the backend's hook (POST /api/analyse)
     return process_session(folder)

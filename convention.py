@@ -10,6 +10,11 @@ never in the individual scripts.
         EMG/<STEP>_<YYYY-MM-DD>_<HHMMSS>_EMG.csv
         IMU/<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<position>.csv     (one per IMU)
         ANALYSIS/results.json, fig_*.png                         (written by processing only)
+
+Two session types (session.json "session_type"), same folder and file names:
+    baseline = REST, MVC_R1-3, MVC_L1-3, SET_1-3, FAIL_1-3   (PROTOCOL)
+    workout  = SET_1: one normal set of 8 reps               (WORKOUT_PROTOCOL),
+               compared with the user's latest baseline
 """
 
 import json
@@ -61,12 +66,38 @@ STEPS = [row["step"] for row in PROTOCOL if row["step"]]          # the 13 recor
 EXERCISE = "biceps_curl"
 EMG_RATE_HZ = 1000
 
+# --- §8 Workout session: one normal set, compared with the baseline ------------
+WORKOUT_REPS = 8
+WORKOUT_PROTOCOL = [
+    {"step": None, "instruction": "Sensors on: electrodes on both biceps, IMUs on both wrists and both "
+                                  "upper arms.", "recording": None, "then": None, "check_connection": True},
+    {"step": None, "instruction": "Choose your weight (the same as in your baseline, so the sets compare well). "
+                                  "Saved in session.json.", "recording": None, "choose_weight": True},
+    {"step": "SET_1", "instruction": f"Both arms together, {WORKOUT_REPS} reps, one curl every ~3 seconds.",
+     "recording": "~30 s", "rest_s": 0, "reps": WORKOUT_REPS},
+]
+WORKOUT_STEPS = [row["step"] for row in WORKOUT_PROTOCOL if row["step"]]
 
-def norm_step(step):
-    """'mvc_r1' -> 'MVC_R1'; raises ValueError for names not in §4."""
+SESSION_TYPES = ("baseline", "workout")
+PROTOCOLS = {"baseline": PROTOCOL, "workout": WORKOUT_PROTOCOL}
+STEPS_BY_TYPE = {"baseline": STEPS, "workout": WORKOUT_STEPS}
+
+
+def norm_session_type(value):
+    """'Workout' -> 'workout'; None/'' -> 'baseline'; raises ValueError for anything else."""
+    t = (value or "baseline").strip().lower()
+    if t not in SESSION_TYPES:
+        raise ValueError(f"Unknown session type '{value}'. Valid types: {', '.join(SESSION_TYPES)}")
+    return t
+
+
+def norm_step(step, session_type=None):
+    """'mvc_r1' -> 'MVC_R1'; raises ValueError for names not in §4 (or not in that session type)."""
     s = (step or "").strip().upper()
-    if s not in STEPS:
-        raise ValueError(f"Unknown step '{step}'. Valid steps: {', '.join(STEPS)}")
+    valid = STEPS_BY_TYPE[session_type] if session_type else STEPS
+    if s not in valid:
+        where = f" in a {session_type} session" if session_type else ""
+        raise ValueError(f"Unknown step '{step}'{where}. Valid steps: {', '.join(valid)}")
     return s
 
 
@@ -114,10 +145,19 @@ class Session:
     def session_id(self):
         return self.folder.name
 
+    @property
+    def session_type(self):
+        """From session.json; sessions recorded before 6 Dec have none: with MVC files = baseline."""
+        t = self.read().get("session_type")
+        if t in SESSION_TYPES:
+            return t
+        return "baseline" if any((self.folder / "EMG").glob("MVC_*_EMG.csv")) else "workout"
+
     @classmethod
     def create(cls, username, profile=None, dumbbell_kg=None, imu_rate_hz=None, imu_positions=None,
-               sessions_dir=None, extra=None):
+               sessions_dir=None, extra=None, session_type="baseline"):
         """New <Username>_<YYYY-MM-DD>_<HHMM>/ with EMG/, IMU/ and session.json."""
+        session_type = norm_session_type(session_type)
         sessions_dir = sessions_dir or SESSIONS_DIR
         now = datetime.now()
         base = session_folder_name(username, now)
@@ -128,6 +168,7 @@ class Session:
             (folder / "EMG").mkdir(parents=True)
             (folder / "IMU").mkdir()
             data = {"session_id": folder.name, "username": username, "created": iso(now),
+                    "session_type": session_type,
                     "profile": profile or {}, "exercise": EXERCISE, "dumbbell_kg": dumbbell_kg,
                     "emg_rate_hz": EMG_RATE_HZ, "imu_rate_hz": imu_rate_hz,
                     "imu_positions": imu_positions or {}, "recordings": [], "answers": {}}
@@ -188,3 +229,35 @@ class Session:
 
     def recording_running(self) -> bool:
         return any(r["status"] == "recording" for r in self.read()["recordings"])
+
+    def has_mvc(self) -> bool:
+        """An ok MVC recording for each arm: needed to use this session as a baseline."""
+        ok = {r["step"][:5] for r in self.read().get("recordings", []) if r.get("status") == "ok"}
+        if ok:
+            return {"MVC_R", "MVC_L"} <= ok
+        emg = self.folder / "EMG"                  # sessions without a recordings list
+        return any(emg.glob("MVC_R*_EMG.csv")) and any(emg.glob("MVC_L*_EMG.csv"))
+
+
+def find_baseline(user_id=None, username=None, sessions_dir=None):
+    """The user's latest baseline session with MVC recordings for both arms, or None.
+    Same user = same user_id when the session has one, else the same username (case ignored).
+    The processing looks for the baseline the same way (emg_pipeline.find_baseline)."""
+    sessions_dir = Path(sessions_dir or SESSIONS_DIR)
+    best = None
+    for folder in sessions_dir.iterdir() if sessions_dir.is_dir() else []:
+        if not (folder / "session.json").is_file():
+            continue
+        s = Session(folder)
+        try:
+            d = s.read()
+            if not isinstance(d.get("recordings", []), list):
+                continue
+            same = (d.get("user_id") == user_id if user_id and d.get("user_id")
+                    else bool(username) and (d.get("username") or "").lower() == username.lower())
+            if same and s.session_type == "baseline" and s.has_mvc():
+                if best is None or (d.get("created") or "") > best[0]:
+                    best = (d.get("created") or "", s)
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return best[1] if best else None
