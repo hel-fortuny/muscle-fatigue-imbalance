@@ -48,15 +48,28 @@ export type ProfileData = {
     fitnessLevel: 'Beginner' | 'Intermediate';
 };
 
+export type BatteryStatus = 'ok' | 'low' | null;
+
 export type IMUSensor = {
     serial: string;
-    position: string;
+    position: string | null;
     state: string;
     usable: boolean;
+    battery?: number | null;
+    battery_status?: BatteryStatus;
+    movement?: number | null;
+};
+
+export type EMGSensor = {
+    connected: boolean;
+    state: string;
+    message: string;
+    battery: number | null;
+    battery_status: BatteryStatus;
 };
 
 export type SensorStatus = {
-    emgConnected: boolean;
+    emg: EMGSensor;
     imuConnected: boolean;
     imuCount: number;
     imuExpected: number;
@@ -101,7 +114,13 @@ export async function connectSensors(): Promise<SensorStatus> {
         await delay(1500);
 
         return {
-            emgConnected: true,
+            emg: {
+                connected: true,
+                state: 'connected',
+                message: 'PLUX hub connected',
+                battery: 95,
+                battery_status: 'ok',
+            },
             imuConnected: true,
             imuCount: 4,
             imuExpected: 4,
@@ -133,7 +152,7 @@ export async function connectSensors(): Promise<SensorStatus> {
     console.log('Sensor connection response:', data);
 
     return {
-        emgConnected: data.emg.connected,
+        emg: data.emg,
         imuConnected: data.imu.all_connected,
         imuCount: data.imu.count,
         imuExpected: data.imu.expected,
@@ -141,7 +160,7 @@ export async function connectSensors(): Promise<SensorStatus> {
     };
 }
 
-export async function getSensorStatus() {
+export async function getSensorStatus(): Promise<SensorStatus> {
     const response = await fetch(`${API_URL}/api/devices`);
 
     if (!response.ok) {
@@ -155,6 +174,7 @@ export async function getSensorStatus() {
     const expected = data.positions.length;
 
     return {
+        emg: data.emg,
         imuConnected: count === expected && expected > 0,
         imuCount: count,
         imuExpected: expected,

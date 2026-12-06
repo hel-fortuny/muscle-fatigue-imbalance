@@ -8,14 +8,15 @@ import {
     ScrollView
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { startRealRecording, getRecordingStatus, stopRealRecording } from '@/services/api';
+import { startRealRecording, getRecordingStatus, stopRealRecording, getSensorStatus, connectSensors } from '@/services/api';
 
 export default function WorkoutSessionScreen() {
     const { sessionId } = useLocalSearchParams<{
         sessionId: string;
     }>();
+    const router = useRouter();
 
     const [weight, setWeight] = useState('');
     const [recordingState, setRecordingState] = useState<
@@ -28,6 +29,27 @@ export default function WorkoutSessionScreen() {
     const [qualityMessage, setQualityMessage] = useState('');
     const [qualityIssues, setQualityIssues] = useState<string[]>([]);
     const [needsCleanup, setNeedsCleanup] = useState(false);
+    const [reconnecting, setReconnecting] = useState(false);
+    const [reconnectRequired, setReconnectRequired] = useState(false);
+
+    // Check whether the recorder needs a manual restart
+    const restartRequired = qualityIssues.some(
+        issue => issue.includes('Restart the recorder')
+    ) || error.includes('Restart the recorder');
+
+    // Leave the workout when no recording is active
+    function handleExitWorkout() {
+        if (
+            needsCleanup ||
+            reconnecting ||
+            recordingState === 'preparing' ||
+            recordingState === 'recording' ||
+            recordingState === 'stopping'
+        ) return;
+
+        router.dismissAll();
+        router.replace('/(tabs)/workout');
+    }
 
     async function handleStartRecording() {
         if (recordingState !== 'idle') return;
@@ -45,17 +67,44 @@ export default function WorkoutSessionScreen() {
             return;
         }
 
+        // Reset recording information
         setError('');
+        setStatusMessage('');
+        setQualityMessage('');
+        setQualityIssues([]);
         setElapsedSeconds(0);
         setRecordingState('preparing');
 
         try {
+            // Verify sensor connections before starting
+            const sensors = await getSensorStatus();
+
+            // Check if reconnection is required
+            setReconnectRequired(
+                !sensors.emg.connected || !sensors.imuConnected
+            );
+
+            if (!sensors.emg.connected) {
+                throw new Error(
+                    'EMG is disconnected. Please reconnect the PLUX hub.'
+                );
+            }
+
+            if (!sensors.imuConnected) {
+                throw new Error(
+                    `Only ${sensors.imuCount} of ${sensors.imuExpected} IMU sensors are connected. Please reconnect the sensors.`
+                );
+            }
+
+            // Start recording
             await startRealRecording(
                 sessionId,
                 'SET_1',
                 weightKg
             );
+
             setNeedsCleanup(true);
+
         } catch (error) {
             setRecordingState('error');
             setError(
@@ -66,6 +115,53 @@ export default function WorkoutSessionScreen() {
         }
     }
 
+    // Reconnect sensors after a failed recording
+    async function handleReconnectSensors() {
+        if (needsCleanup || reconnecting ||
+            recordingState !== 'error') return;
+
+        setReconnecting(true);
+        setError('');
+        setStatusMessage('');
+
+        try {
+            const sensors = await connectSensors();
+
+            if (!sensors.emg.connected || !sensors.imuConnected) {
+                throw new Error(
+                    'Not all sensors could be reconnected. Please check the sensors and try again.'
+                );
+            }
+
+            setReconnectRequired(false);
+            setStatusMessage(
+                'All sensors connected. Ready to retry.'
+            );
+
+        } catch (error) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : 'Could not reconnect sensors.'
+            );
+        } finally {
+            setReconnecting(false);
+        }
+    }
+
+    // Reset the workout screen for another recording
+    function handleRetryRecording() {
+        if (needsCleanup || recordingState !== 'error') return;
+
+        setError('');
+        setStatusMessage('');
+        setQualityMessage('');
+        setQualityIssues([]);
+        setElapsedSeconds(0);
+        setRecordingState('idle');
+    }
+
+
     async function handleStopRecording() {
         if (
             !needsCleanup ||
@@ -73,6 +169,7 @@ export default function WorkoutSessionScreen() {
         ) return;
 
         setRecordingState('stopping');
+        setStatusMessage('');
         setError('');
 
         try {
@@ -81,7 +178,6 @@ export default function WorkoutSessionScreen() {
 
             console.log('Recording result:', result);
 
-            setElapsedSeconds(result.duration_s);
             setQualityMessage(result.quality.message);
             setQualityIssues(result.quality.issues);
 
@@ -105,10 +201,55 @@ export default function WorkoutSessionScreen() {
         }
     }
 
+    // Check sensor connections after a failed recording
     useEffect(() => {
         if (
-            recordingState !== 'preparing' &&
-            recordingState !== 'recording'
+            recordingState !== 'error' ||
+            needsCleanup ||
+            restartRequired ||
+            reconnecting
+        ) return;
+
+        let cancelled = false;
+
+        async function checkConnections() {
+            try {
+                const sensors = await getSensorStatus();
+
+                if (!cancelled) {
+                    setReconnectRequired(
+                        !sensors.emg.connected ||
+                        !sensors.imuConnected
+                    );
+                }
+            } catch {
+                if (!cancelled) {
+                    setStatusMessage(
+                        'Could not verify sensor connections.'
+                    );
+                }
+            }
+        }
+
+        checkConnections();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [recordingState, needsCleanup, restartRequired, reconnecting]);
+
+
+    // ==================================================
+    // RECORDING STATUS POLLING (EVERY SECOND)
+    // ==================================================
+
+    useEffect(() => {
+        if (
+            !needsCleanup ||
+            (
+                recordingState !== 'preparing' &&
+                recordingState !== 'recording'
+            )
         ) return;
 
         let cancelled = false;
@@ -124,19 +265,20 @@ export default function WorkoutSessionScreen() {
 
                 if (cancelled) return;
 
-                setStatusMessage(status.message);
-
+                // Only process status updates for the current session
                 if (status.session_id !== sessionId) return;
+                setStatusMessage(status.message);
 
                 if (status.state === 'recording') {
                     setRecordingState('recording');
                     setElapsedSeconds(status.elapsed_s);
                 }
 
+                // Handle recording errors reported by the backend
                 if (status.state === 'error') {
                     setRecordingState('error');
                     setError(
-                        status.error?.message ||
+                        status.error ||
                         status.message ||
                         'Recording failed.'
                     );
@@ -152,13 +294,15 @@ export default function WorkoutSessionScreen() {
             }
         }
 
+        // Check immediately, then poll every second
+        checkStatus();
         const interval = setInterval(checkStatus, 1000);
 
         return () => {
             cancelled = true;
             clearInterval(interval);
         };
-    }, [recordingState, sessionId]);
+    }, [recordingState, sessionId, needsCleanup]);
 
     const minutes = Math.floor(elapsedSeconds / 60);
     const seconds = Math.floor(elapsedSeconds % 60);
@@ -203,29 +347,69 @@ export default function WorkoutSessionScreen() {
                     />
                 </View>
 
+                {/* RECORDING TIMER AND STATUS */}
                 <View style={styles.timerContainer}>
+
                     <Text style={styles.timer}>
                         {formattedTime}
                     </Text>
 
-                    <Text style={styles.description}>
-                        {recordingState === 'preparing'
-                            ? 'Preparing sensors...'
-                            : recordingState === 'recording'
-                                ? 'Recording · Start exercising'
-                                : recordingState === 'stopping'
-                                    ? 'Checking recording quality...'
-                                    : recordingState === 'completed'
-                                        ? 'Recording completed'
-                                        : 'Recording time'}
-                    </Text>
-
-                    {recordingState === 'preparing' && (
+                    {recordingState === 'idle' && (
                         <Text style={styles.description}>
-                            {statusMessage}
+                            Ready to start recording
                         </Text>
                     )}
+
+                    {recordingState === 'preparing' && (
+                        <>
+                            <Text style={styles.getReadyText}>
+                                Get ready...
+                            </Text>
+
+                            <Text style={styles.description}>
+                                {statusMessage || 'Preparing sensors...'}
+                            </Text>
+                        </>
+                    )}
+
+                    {recordingState === 'recording' && (
+                        <>
+                            <Text style={styles.goText}>
+                                Go!
+                            </Text>
+
+                            <Text style={styles.description}>
+                                Recording in progress
+                            </Text>
+                        </>
+                    )}
+
+                    {recordingState === 'stopping' && (
+                        <Text style={styles.description}>
+                            Saving and checking recording quality...
+                        </Text>
+                    )}
+
+                    {recordingState === 'completed' && (
+                        <Text style={styles.goText}>
+                            Recording completed
+                        </Text>
+                    )}
+
+                    {recordingState === 'error' && (
+                        <Text style={styles.description}>
+                            {reconnecting
+                                ? 'Establishing sensor connections...'
+                                : restartRequired
+                                    ? 'Recorder restart required'
+                                    : reconnectRequired
+                                        ? 'Sensor connection required'
+                                        : 'Recording unsuccessful'}
+                        </Text>
+                    )}
+
                 </View>
+                {/* END RECORDING TIMER AND STATUS */}
 
                 {recordingState === 'idle' && (
                     <Pressable
@@ -313,6 +497,65 @@ export default function WorkoutSessionScreen() {
                         ))}
                     </View>
                 )}
+                {/* Recovery options after a failed recording */}
+                {recordingState === 'error' && !needsCleanup && (
+                    <View>
+
+                        {restartRequired ? (
+                            <Text style={styles.errorText}>
+                                Please restart the recorder before continuing.
+                            </Text>
+                        ) : reconnectRequired ? (
+                            <Pressable
+                                style={[
+                                    styles.button,
+                                    styles.retryButton,
+                                    reconnecting && styles.disabledButton
+                                ]}
+                                onPress={handleReconnectSensors}
+                                disabled={reconnecting}
+                            >
+                                <Text style={styles.buttonText}>
+                                    {reconnecting
+                                        ? 'Reconnecting sensors...'
+                                        : 'Reconnect sensors'}
+                                </Text>
+                            </Pressable>
+                        ) : (
+                            <Pressable
+                                style={[styles.button, styles.retryButton]}
+                                onPress={handleRetryRecording}
+                                disabled={reconnecting}
+                            >
+                                <Text style={styles.buttonText}>
+                                    Retry recording
+                                </Text>
+                            </Pressable>
+                        )}
+
+                        {!!statusMessage && !restartRequired && (
+                            <Text style={styles.description}>
+                                {statusMessage}
+                            </Text>
+                        )}
+
+                    </View>
+                )}
+                {/* Exit workout */}
+                {!needsCleanup &&
+                    !reconnecting &&
+                    (recordingState === 'idle' ||
+                        recordingState === 'error' ||
+                        recordingState === 'completed') && (
+                        <Pressable
+                            style={styles.exitButton}
+                            onPress={handleExitWorkout}
+                        >
+                            <Text style={styles.exitButtonText}>
+                                Exit workout
+                            </Text>
+                        </Pressable>
+                    )}
             </ScrollView>
         </SafeAreaView>
     );
@@ -376,6 +619,18 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         fontVariant: ['tabular-nums'],
     },
+    getReadyText: {
+        fontSize: 24,
+        fontWeight: '700',
+        color: '#B7791F',
+        marginTop: 12,
+    },
+    goText: {
+        fontSize: 24,
+        fontWeight: '700',
+        color: '#2E7D32',
+        marginTop: 12,
+    },
     button: {
         backgroundColor: '#222',
         borderRadius: 14,
@@ -404,5 +659,21 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         padding: 20,
         marginTop: 20,
+    },
+    retryButton: {
+        marginTop: 20,
+    },
+    exitButton: {
+        marginTop: 16,
+        padding: 16,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#DDD',
+        borderRadius: 14,
+    },
+    exitButtonText: {
+        color: '#555',
+        fontSize: 16,
+        fontWeight: '500',
     },
 });
