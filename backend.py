@@ -61,6 +61,7 @@ HTTP_CODES = {
     "not_found": 404, "session_not_found": 404, "user_not_found": 404, "sensor_not_found": 404,
     "results_not_found": 404, "file_not_found": 404,
     "already_recording": 409, "not_connected": 409, "positions_missing": 409, "not_recording": 409,
+    "emg_not_connected": 409, "emg_failed": 409,
 }
 
 
@@ -179,19 +180,52 @@ def create_profile():
     return jsonify(user_id=user_id, profile=saved)
 
 
+LOW_BATTERY = 20        # % - below this the app should ask to charge the sensor
+
+
+def battery_status(level):
+    """IMU battery readings are rough until nearly empty, so the app gets ok / low / None."""
+    if level is None or level < 0:
+        return None
+    return "low" if level < LOW_BATTERY else "ok"
+
+
+def imu_info(i: dict) -> dict:
+    return {"serial": i["serial"], "position": i["position"], "state": i["state"],
+            "usable": i["usable"], "battery": i.get("battery"),
+            "battery_status": battery_status(i.get("battery"))}
+
+
+def emg_info(d: dict, message: str = None) -> dict:
+    emg = d["emg"]
+    connected = bool(emg.get("connected"))
+    return {"connected": connected, "state": emg.get("state", "not connected"),
+            "battery": emg.get("battery"), "battery_status": battery_status(emg.get("battery")),
+            "message": message or ("PLUX hub connected" if connected else "PLUX hub not connected")}
+
+
 @app.post("/api/connect")
 def connect():
-    """Connect the IMUs and check the PLUX hub -> connected yes/no for each.
-    Send {"emg": false} to skip the EMG check."""
+    """Connect the IMUs and the PLUX hub; both stay connected until /api/disconnect.
+    Can be called again: sensors that dropped are reconnected, and the reply says
+    which ones are (still) not connected. Send {"emg": false} to skip the PLUX hub."""
     data = body()
     devices = rec.connect()
     usable = [i for i in devices["imus"] if i["usable"]]
-    emg = rec.check_emg() if data.get("emg", True) else {"connected": False, "message": "EMG check skipped"}
+    message = None
+    if data.get("emg", True):
+        try:
+            rec.connect_emg()                    # opens the hub once and keeps it open
+        except RecorderError as e:
+            message = e.message
+    else:
+        message = "EMG skipped"
+    devices = rec.devices()
     return jsonify(
         imu={"connected": bool(usable), "count": len(usable), "expected": rec.max_sensors,
              "all_connected": len(usable) == rec.max_sensors,
-             "sensors": [{k: i[k] for k in ("serial", "position", "state")} for i in devices["imus"]]},
-        emg=emg,
+             "sensors": [imu_info(i) for i in devices["imus"]]},
+        emg=emg_info(devices, message),
     )
 
 
@@ -226,9 +260,12 @@ def record_start():
         imu_rate = int(data.get("imu_rate", DEFAULT_IMU_RATE))
     except (TypeError, ValueError):
         raise ApiError("invalid_rate", f"imu_rate must be one of {IMU_RATES}")
-    emg = bool(data["emg"]) if "emg" in data else rec.plux_sdk_found()
+    emg = bool(data["emg"]) if "emg" in data else rec.plux_sdk_found()   # send "emg": false for IMU only
     if rec.running:
         raise ApiError("already_recording", "A recording is already running")
+    if emg and not rec.emg_connected:
+        raise ApiError("emg_not_connected",
+                       "The PLUX hub is not connected. Switch it on and press Connect again.")
     if "dumbbell_kg" in data:
         session.set_dumbbell(number(data, "dumbbell_kg", 0, 100))
     t0, files = start_step(rec, session, step, imu_rate=imu_rate, emg=emg,
@@ -336,7 +373,7 @@ def status():
                    session_id=current["session"].session_id if current else None,
                    step=st["step"], elapsed_s=st["elapsed_s"], imu_samples=st["imu_samples"],
                    emg_samples=st["emg_samples"], connected_imus=st["connected"],
-                   max_imus=st["max_sensors"])
+                   max_imus=st["max_sensors"], emg_connected=rec.emg_connected)
 
 
 @app.post("/api/weight")
@@ -404,9 +441,9 @@ def files(session_id, folder, name):
 @app.get("/api/devices")
 def devices():
     d = rec.devices()
-    return jsonify(imus=[{k: i[k] for k in ("serial", "position", "state", "movement")} for i in d["imus"]],
+    return jsonify(imus=[{**imu_info(i), "movement": i["movement"]} for i in d["imus"]],
                    positions=list(POSITIONS),
-                   emg={"sdk_found": d["emg"]["sdk_found"], "channels": d["emg"]["channels"]})
+                   emg={**emg_info(d), "sdk_found": d["emg"]["sdk_found"], "channels": d["emg"]["channels"]})
 
 
 @app.put("/api/devices/<serial>/position")
