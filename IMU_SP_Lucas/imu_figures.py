@@ -43,6 +43,9 @@ def _plot_detection(side, recording_id, sig, out):
         axes[1].scatter(t[peaks], smooth[peaks], marker="x", label="Detected peaks")
     for start, end in bounds:
         axes[1].axvspan(t[start], t[end], alpha=0.15)
+    for k, (start, end) in enumerate(sig.get("discarded_bounds", [])):   # pick-up / set-down, not counted as reps
+        axes[1].axvspan(t[start], t[end], facecolor="0.6", alpha=0.35, hatch="//", edgecolor="0.4",
+                        label="Ignored (pick-up / set-down)" if k == 0 else None)
     axes[1].set_xlabel("Time (s)")
     axes[1].set_ylabel("Angular-speed magnitude")
     axes[1].legend()

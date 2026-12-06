@@ -9,8 +9,8 @@ Input : a session folder as defined in RECORDING_CONVENTION.md
         What each recording is (MVC / failure / set) is read from its step name, see classify().
         Only the latest recording per step and sensor is used; recordings that session.json marks
         as "redo" or "failed" are skipped.
-Output: imu_results.json, imu_repetitions.csv and figures, in <session>/ANALYSIS/ for a session folder
-        (or the --output folder).
+Output: imu_results.json, imu_repetitions.csv, fatigue_and_imbalance_summary.txt and figures,
+        in <session>/ANALYSIS/ for a session folder (or the --output folder).
 
 Analysis runs on the wrist IMUs (ANALYSIS_LOCATION). The arm IMUs are loaded and listed in the results
 but not analysed yet.
@@ -22,6 +22,11 @@ top of the peak detection:
   - lifting direction (gravity check): the arm hangs down at the start of the recording and at the start of
     every rep, so rep starts must be closer to that orientation (accelerometer) than the tops of the curl;
     if not, lifting and lowering were swapped and the detection is run with the direction reversed.
+  - picking up and setting down the dumbbells (the start and end of every set recording) also rotate the
+    wrist and can look like reps, so drop_handling_reps() removes up to HANDLING_MAX_PER_END reps at each end
+    of a recording that are cut off from the curls by a long pause or barely change the forearm's
+    orientation with respect to gravity (a curl swings the forearm from hanging to pointing up). What was
+    removed is listed in imu_results.json (ignored_handling_reps) and drawn as grey bands in the figures.
 Each rep also gets its lifting phase (start -> top of the curl), range of motion (lift_angle_deg) and mean
 lifting speed, and its times on the shared session clock (start_ms, lift_end_ms, end_ms = time_ms in the
 CSVs), which is the same clock as the EMG files of that recording.
@@ -62,8 +67,8 @@ SENSOR_SIDES = {
 
 # Axis polarity multipliers (x, y, z) applied immediately on load.
 AXIS_SIGNS = {
-    "left": (-1.0, -1.0, -1.0),
-    "right": (-1.0, -1.0, -1.0),
+    "left": (1.0, 1.0, 1.0),
+    "right": (1.0, 1.0, 1.0),
 }
 
 # Chronological protocol definition (1-indexed order of sorted recording IDs)
@@ -98,6 +103,20 @@ MIN_PHASE_DISTANCE_S = 0.65
 MIN_REP_DURATION_S = 0.60
 MAX_REP_DURATION_S = 8.0
 MIN_ROTATION_FRACTION = 0.5              # keep reps rotating >= half the median rep (up + down)
+
+# Onset thresholds for fatigue_and_imbalance_summary.txt
+FATIGUE_VEL_LOSS_PCT = 20.0              # % drop in mean_lift_angular_speed vs baseline reps
+FATIGUE_ROM_LOSS_PCT = 15.0              # % drop in lift_angle_deg vs baseline reps
+FATIGUE_DUR_INCREASE_PCT = 25.0          # % increase in duration_s vs baseline reps
+IMBALANCE_ASYM_PCT = 15.0                # % left-vs-right asymmetry threshold on a single rep
+
+# Picking up / setting down the dumbbells (start and end of a recording): see drop_handling_reps()
+HANDLING_MAX_PER_END = 2                 # remove at most this many reps from each end of a recording
+HANDLING_MIN_SWING_FRACTION = 0.5        # curl = forearm swings >= half as far (vs gravity) as the median rep
+HANDLING_PAUSE_FACTOR = 1.0              # a pause longer than this many median rep durations ...
+HANDLING_MIN_PAUSE_S = 2.0               # ... and at least this long cuts the movement off from the curls
+HANDLING_GAP_FACTOR = 3.0                # ... and longer than this many times the usual rest between curls
+HANDLING_KEEP_AT_LEAST = 3               # never trim a recording below this many reps
 
 
 @dataclass
@@ -373,6 +392,77 @@ def _lifting_is_flipped(reps, acc: np.ndarray, fs: float) -> bool:
     return bool(np.median([angle(r["start"]) for r in reps]) > np.median([angle(r["top"]) for r in reps]))
 
 
+def _gravity_angle(acc: np.ndarray, i: int, j: int) -> float:
+    """Angle (degrees) between the gravity direction (accelerometer) around sample i and around sample j."""
+    a = np.median(acc[max(0, i - 5):i + 5], axis=0)
+    b = np.median(acc[max(0, j - 5):j + 5], axis=0)
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    if denom == 0:
+        return float("nan")
+    return float(np.degrees(np.arccos(np.clip(a @ b / denom, -1, 1))))
+
+
+def drop_handling_reps(reps, acc: np.ndarray, fs: float):
+    """Remove the pick-up / set-down of the dumbbells from the detected reps -> (kept, dropped).
+
+    At the start of a recording the weights are picked up from the floor and at the end they are put back.
+    That rotates the wrist too, so it can be detected as a rep. Only the first and last reps of a recording
+    can be handling (at most HANDLING_MAX_PER_END at each end, and at least HANDLING_KEEP_AT_LEAST reps
+    always stay). A rep at the edge is removed when
+      1. pause: it is cut off from the next rep by a pause longer than HANDLING_PAUSE_FACTOR median rep
+         durations (and >= HANDLING_MIN_PAUSE_S, and > HANDLING_GAP_FACTOR times the median rest between
+         reps, so slow paced sets with long rests are not cut): people stand up and get ready before the
+         first curl, and the weights are lowered only after the last curl. Curls follow each other in a
+         steady rhythm.
+      2. swing: the forearm hardly changes its orientation with respect to gravity between the start and the
+         top of the rep (< HANDLING_MIN_SWING_FRACTION of the median rep). A curl swings the forearm from
+         hanging to pointing up (about 100 degrees); bending to the floor with the arm hanging does not.
+    Dropped reps are returned as dicts with the extra keys position ("start" | "end"), reason, swing_deg.
+    """
+    n = len(reps)
+    if n <= HANDLING_KEEP_AT_LEAST:
+        return reps, []
+    swing = [_gravity_angle(acc, r["start"], r["top"]) for r in reps]
+    ref_swing = float(np.nanmedian(swing))
+    ref_dur = float(np.median([(r["end"] - r["start"]) / fs for r in reps]))
+
+    def pause_after(i):      # seconds of rest between rep i and rep i + 1
+        return (reps[i + 1]["start"] - reps[i]["end"]) / fs
+
+    ref_gap = float(np.median([pause_after(i) for i in range(n - 1)]))
+    pause_limit = max(HANDLING_MIN_PAUSE_S, HANDLING_PAUSE_FACTOR * ref_dur, HANDLING_GAP_FACTOR * ref_gap)
+
+    lo, hi = 0, n            # reps[lo:hi] are kept
+    why = {}
+    # 1) pause: a block of 1..HANDLING_MAX_PER_END reps cut off from the rest by a long pause
+    for k in range(HANDLING_MAX_PER_END):
+        if n - (k + 1) < HANDLING_KEEP_AT_LEAST:
+            break
+        if pause_after(k) > pause_limit:
+            lo = k + 1
+            why.update({i: f"{pause_after(k):.1f} s pause before the curls" for i in range(lo)})
+            break
+    for k in range(HANDLING_MAX_PER_END):
+        if (hi - lo) - (k + 1) < HANDLING_KEEP_AT_LEAST:
+            break
+        if pause_after(n - k - 2) > pause_limit:
+            hi = n - k - 1
+            why.update({i: f"{pause_after(n - k - 2):.1f} s pause after the curls" for i in range(hi, n)})
+            break
+    # 2) swing: peel reps off each end while they barely change the forearm's orientation
+    limit = HANDLING_MIN_SWING_FRACTION * ref_swing
+    while lo < HANDLING_MAX_PER_END and hi - lo > HANDLING_KEEP_AT_LEAST and swing[lo] < limit:
+        why[lo] = f"forearm turned only {swing[lo]:.0f} deg vs gravity (typical rep {ref_swing:.0f} deg)"
+        lo += 1
+    while n - hi < HANDLING_MAX_PER_END and hi - lo > HANDLING_KEEP_AT_LEAST and swing[hi - 1] < limit:
+        why[hi - 1] = f"forearm turned only {swing[hi - 1]:.0f} deg vs gravity (typical rep {ref_swing:.0f} deg)"
+        hi -= 1
+
+    dropped = [{**reps[i], "position": "start" if i < lo else "end", "reason": why[i], "swing_deg": swing[i]}
+               for i in sorted(why)]
+    return reps[lo:hi], dropped
+
+
 def detect_curl_reps(acc_filtered: np.ndarray, gyro_filtered: np.ndarray, fs: float):
     """Reps as dicts with sample indices (start, lift_peak, top, lower_peak, end) and lift_angle_deg,
     plus the detection threshold and whether the lifting direction had to be reversed."""
@@ -419,11 +509,180 @@ def _compute_fatigue_metrics(df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+def _detect_fatigue_onset(df: pd.DataFrame) -> dict[str, Any] | None:
+    """Find the first rep where velocity loss, ROM loss, or duration slowdown crosses threshold."""
+    if df.empty or len(df) < 3:
+        return None
+
+    k = min(3, max(1, len(df) // 3))
+    base_vel = float(df["mean_lift_angular_speed"].iloc[:k].mean())
+    base_rom = float(df["lift_angle_deg"].iloc[:k].mean())
+    base_dur = float(df["duration_s"].iloc[:k].mean())
+
+    for _, row in df.iloc[k:].iterrows():
+        vel_loss = 100.0 * (base_vel - row["mean_lift_angular_speed"]) / base_vel if base_vel > 0 else 0.0
+        rom_loss = 100.0 * (base_rom - row["lift_angle_deg"]) / base_rom if base_rom > 0 else 0.0
+        dur_inc = 100.0 * (row["duration_s"] - base_dur) / base_dur if base_dur > 0 else 0.0
+
+        triggers = []
+        if vel_loss >= FATIGUE_VEL_LOSS_PCT:
+            triggers.append(f"lifting speed -{vel_loss:.1f}%")
+        if rom_loss >= FATIGUE_ROM_LOSS_PCT:
+            triggers.append(f"ROM -{rom_loss:.1f}%")
+        if dur_inc >= FATIGUE_DUR_INCREASE_PCT:
+            triggers.append(f"rep duration +{dur_inc:.1f}%")
+
+        if triggers:
+            return {
+                "rep": int(row["rep"]),
+                "total_reps": len(df),
+                "start_s": float(row["start_s"]),
+                "end_s": float(row["end_s"]),
+                "start_ms": float(row["start_ms"]),
+                "triggers": triggers,
+                "mean_lift_angular_speed": float(row["mean_lift_angular_speed"]),
+                "baseline_lift_speed": round(base_vel, 4),
+                "lift_angle_deg": float(row["lift_angle_deg"]),
+                "baseline_rom_deg": round(base_rom, 2),
+                "duration_s": float(row["duration_s"]),
+                "baseline_duration_s": round(base_dur, 4),
+            }
+    return None
+
+
+def _detect_imbalance_onset(left_df: pd.DataFrame, right_df: pd.DataFrame) -> dict[str, Any] | None:
+    """Find the first paired rep where bilateral asymmetry exceeds IMBALANCE_ASYM_PCT."""
+    n_paired = min(len(left_df), len(right_df))
+    if n_paired == 0:
+        return None
+
+    for idx in range(n_paired):
+        l_row = left_df.iloc[idx]
+        r_row = right_df.iloc[idx]
+
+        checks = {
+            "lifting_speed": (l_row["mean_lift_angular_speed"], r_row["mean_lift_angular_speed"]),
+            "peak_speed": (l_row["peak_angular_speed"], r_row["peak_angular_speed"]),
+            "angular_activity": (l_row["integrated_angular_activity"], r_row["integrated_angular_activity"]),
+            "rom_deg": (l_row["lift_angle_deg"], r_row["lift_angle_deg"]),
+            "duration_s": (l_row["duration_s"], r_row["duration_s"]),
+        }
+        exceeded = {}
+        for name, (lv, rv) in checks.items():
+            asym = asymmetry_percent(float(lv), float(rv))
+            if asym is not None and asym >= IMBALANCE_ASYM_PCT:
+                exceeded[name] = (asym, float(lv), float(rv))
+
+        if exceeded:
+            return {
+                "rep": int(l_row["rep"]),
+                "paired_reps": n_paired,
+                "left_total_reps": len(left_df),
+                "right_total_reps": len(right_df),
+                "left_time_s": (float(l_row["start_s"]), float(l_row["end_s"])),
+                "right_time_s": (float(r_row["start_s"]), float(r_row["end_s"])),
+                "left_start_ms": float(l_row["start_ms"]),
+                "right_start_ms": float(r_row["start_ms"]),
+                "exceeded": exceeded,
+            }
+    return None
+
+
+def _write_onset_summary(
+    output_dir: Path,
+    all_results: list[dict[str, Any]],
+    rep_tables_by_rec: dict[tuple[str, str], pd.DataFrame],
+) -> Path:
+    """Write a compact text summary of fatigue and imbalance onset next to the figures."""
+    lines = [
+        "FATIGUE & BILATERAL IMBALANCE ONSET SUMMARY",
+        "=" * 46,
+        f"Fatigue thresholds  : lifting speed -{FATIGUE_VEL_LOSS_PCT:.0f}%, "
+        f"ROM -{FATIGUE_ROM_LOSS_PCT:.0f}%, or duration +{FATIGUE_DUR_INCREASE_PCT:.0f}% vs baseline",
+        f"Imbalance threshold : >= {IMBALANCE_ASYM_PCT:.0f}% left-vs-right asymmetry on a rep",
+        "",
+    ]
+
+    for group in all_results:
+        if group["condition"].startswith("mvc"):
+            continue
+
+        rec_id = group["recording_id"]
+        label = group["label"]
+        lines.append(f"{label} ({rec_id})")
+        lines.append("-" * len(lines[-1]))
+
+        # 1. Per-side fatigue onset
+        for side in SIDES:
+            side_summary = group["sides"].get(side)
+            df = rep_tables_by_rec.get((rec_id, side), pd.DataFrame())
+            if not side_summary or df.empty:
+                lines.append(f"  {side.title()} fatigue   : no dynamic reps detected")
+                continue
+
+            onset = _detect_fatigue_onset(df)
+            total = len(df)
+            if onset is None:
+                lines.append(
+                    f"  {side.title()} fatigue   : threshold not reached across {total} reps "
+                    f"(end time {df['end_s'].iloc[-1]:.2f} s)"
+                )
+            else:
+                lines.append(
+                    f"  {side.title()} fatigue   : starts at rep {onset['rep']}/{total} "
+                    f"at t = {onset['start_s']:.2f}-{onset['end_s']:.2f} s "
+                    f"(clock {onset['start_ms']:.0f} ms) [{', '.join(onset['triggers'])}]"
+                )
+                lines.append(
+                    f"                   values at rep {onset['rep']}: "
+                    f"lift speed = {onset['mean_lift_angular_speed']:.2f} (base {onset['baseline_lift_speed']:.2f}), "
+                    f"ROM = {onset['lift_angle_deg']:.1f} deg (base {onset['baseline_rom_deg']:.1f} deg), "
+                    f"duration = {onset['duration_s']:.2f} s (base {onset['baseline_duration_s']:.2f} s)"
+                )
+
+        # 2. Bilateral imbalance onset
+        left_df = rep_tables_by_rec.get((rec_id, "left"), pd.DataFrame())
+        right_df = rep_tables_by_rec.get((rec_id, "right"), pd.DataFrame())
+        if left_df.empty or right_df.empty:
+            lines.append("  Imbalance       : N/A (requires both left and right wrist data)")
+        else:
+            imb = _detect_imbalance_onset(left_df, right_df)
+            if imb is None:
+                lines.append(
+                    f"  Imbalance       : threshold not reached across {min(len(left_df), len(right_df))} paired reps"
+                )
+            else:
+                details = ", ".join(
+                    f"{k}: {asym:.1f}% (L={lv:.2f}, R={rv:.2f})"
+                    for k, (asym, lv, rv) in imb["exceeded"].items()
+                )
+                lines.append(
+                    f"  Imbalance       : starts at rep {imb['rep']} "
+                    f"(L t = {imb['left_time_s'][0]:.2f}-{imb['left_time_s'][1]:.2f} s, "
+                    f"R t = {imb['right_time_s'][0]:.2f}-{imb['right_time_s'][1]:.2f} s)"
+                )
+                lines.append(f"                   values at rep {imb['rep']}: {details}")
+
+            if len(left_df) != len(right_df):
+                lines.append(
+                    f"  Rep count split : Left completed {len(left_df)} reps "
+                    f"(ended {left_df['end_s'].iloc[-1]:.2f} s) vs Right {len(right_df)} reps "
+                    f"(ended {right_df['end_s'].iloc[-1]:.2f} s)"
+                )
+
+        lines.append("")
+
+    out_path = output_dir / "fatigue_and_imbalance_summary.txt"
+    out_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return out_path
+
+
 def analyse_one(rec: Recording, protocol: dict[str, Any]):
     acc_f, gyro_f, gyro_bias = preprocess_recording(rec)
     mag = np.linalg.norm(gyro_f, axis=1)
     smooth_mag = lowpass(mag, rec.sample_rate_hz, cutoff_hz=3.5)
     integrate = getattr(np, "trapezoid", getattr(np, "trapz", None))
+    handling_reps, ignored = [], []
 
     if protocol["is_mvc"]:
         peaks = np.empty(0, dtype=int)
@@ -443,12 +702,18 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
     else:
         fs = rec.sample_rate_hz
         curl_reps, threshold, lifting_direction_reversed = detect_curl_reps(acc_f, gyro_f, fs)
+        curl_reps, handling_reps = drop_handling_reps(curl_reps, acc_f, fs)   # pick-up / set-down of the weights
         rep_bounds = [(r["start"], r["end"]) for r in curl_reps]
         peaks = np.asarray(sorted(p for r in curl_reps for p in (r["lift_peak"], r["lower_peak"])), dtype=int)
         mvc_stability = None
 
         def clock_ms(i):        # shared session clock (time_ms in the CSVs, same as the EMG)
             return round(rec.t0_ms + 1000.0 * float(rec.time_s[i]), 1)
+
+        ignored = [{"position": r["position"], "reason": r["reason"],
+                    "start_s": round(float(rec.time_s[r["start"]]), 2), "end_s": round(float(rec.time_s[r["end"]]), 2),
+                    "start_ms": clock_ms(r["start"]), "end_ms": clock_ms(r["end"]),
+                    "gravity_swing_deg": round(r["swing_deg"], 1)} for r in handling_reps]
 
         rep_rows = []
         for rep_no, r in enumerate(curl_reps, start=1):
@@ -489,6 +754,7 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         "sample_count": len(rec.time_s),
         "expected_repetitions": protocol["expected_reps"],
         "detected_repetitions": len(df),
+        "ignored_handling_reps": ignored,      # pick-up / set-down removed from the reps (drop_handling_reps)
         "lifting_direction_reversed": lifting_direction_reversed,
         "mean_rep_duration_s": _mean(df, "duration_s"),
         "mean_lift_angle_deg": _mean(df, "lift_angle_deg"),
@@ -509,6 +775,7 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         "smoothed_magnitude": smooth_mag,
         "peaks": peaks,
         "rep_bounds": rep_bounds,
+        "discarded_bounds": [(r["start"], r["end"]) for r in handling_reps],
         "label": protocol["label"],
         "is_mvc": protocol["is_mvc"],
     }
@@ -702,6 +969,10 @@ def _print_rep_summary(all_results: list[dict[str, Any]]) -> None:
         right_str = f"{right_reps}" if right_reps is not None else "N/A"
         exp_str = f" (expected {expected})" if expected is not None else ""
         print(f"Step {step:2d} | {label:<12} ({rec_id}) -> Left: {left_str} reps | Right: {right_str} reps{exp_str}")
+        for side_name, s in sides.items():
+            for ig in s.get("ignored_handling_reps", []):
+                print(f"         ignored {side_name} {ig['position']} movement ({ig['start_s']:.1f}-{ig['end_s']:.1f} s):"
+                      f" {ig['reason']}")
     print("--------------------------------")
 
     print("\n--- Summary of Dynamic Set Metrics ---")
@@ -760,6 +1031,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
 
     all_results = []
     all_rep_tables = []
+    rep_tables_by_rec = {}
     plot_payload = {}
     for group in groups:
         protocol = group["protocol"]
@@ -797,6 +1069,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
                     reps.insert(4, "recording_id", recording_id)
                     reps.insert(5, "side", side)
                     all_rep_tables.append(reps)
+                    rep_tables_by_rec[(recording_id, side)] = reps.copy()
                 plot_payload.setdefault(side, []).append((recording_id, signals))
 
         left = group_result["sides"].get("left", {})
@@ -828,6 +1101,8 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
          if session_format else "One IMU per wrist cannot directly measure elbow joint angle or elbow ROM."),
         "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
         "MVC trials are isometric holds; dynamic repetition counts are omitted for MVC.",
+        "Picking up / setting down the dumbbells at the start and end of a recording is removed by a rule "
+        "(drop_handling_reps); check the grey bands in the figures.",
         "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s.",
     ]
     output = {
@@ -845,6 +1120,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
         output["sensor_mapping"] = SENSOR_SIDES
     (output_dir / "imu_results.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
     imu_figures.make_all(plot_payload, output_dir)
+    summary_txt = _write_onset_summary(output_dir, all_results, rep_tables_by_rec)
 
     print(f"Processed {len(all_results)} recording group(s).")
     if warnings:
@@ -852,6 +1128,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
     _print_rep_summary(all_results)
     print(f"Results: {output_dir / 'imu_results.json'}")
     print(f"Repetitions: {output_dir / 'imu_repetitions.csv'}")
+    print(f"Onset summary: {summary_txt}")
     return output
 
 
