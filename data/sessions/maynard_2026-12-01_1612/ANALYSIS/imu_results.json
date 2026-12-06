@@ -5,14 +5,14 @@
   "analysed_location": "wrist",
   "axis_signs_xyz": {
     "left": [
-      -1.0,
-      -1.0,
-      -1.0
+      1.0,
+      1.0,
+      1.0
     ],
     "right": [
-      -1.0,
-      -1.0,
-      -1.0
+      1.0,
+      1.0,
+      1.0
     ]
   },
   "protocol_steps": [
@@ -117,6 +117,7 @@
     "Rep detection and metrics use the wrist IMUs only; the arm IMUs are loaded but not analysed yet.",
     "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
     "MVC trials are isometric holds; dynamic repetition counts are omitted for MVC.",
+    "Picking up / setting down the dumbbells at the start and end of a recording is removed by a rule (drop_handling_reps); check the grey bands in the figures.",
     "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s."
   ],
   "warnings": [
@@ -166,15 +167,16 @@
           "recording_id": "MVC_R1_2026-12-01_162027",
           "source_file": "MVC_R1_2026-12-01_162027_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 11.069,
           "sample_count": 1154,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -196,9 +198,9 @@
             "hold_max_angular_speed": 38.9156
           },
           "gyro_bias_xyz": [
-            -0.48016,
-            4.32906,
-            -0.26687
+            0.48016,
+            -4.32906,
+            0.26687
           ],
           "detection_threshold": null
         },
@@ -212,15 +214,16 @@
           "recording_id": "MVC_R1_2026-12-01_162027",
           "source_file": "MVC_R1_2026-12-01_162027_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 10.992,
           "sample_count": 1146,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -242,9 +245,9 @@
             "hold_max_angular_speed": 84.9849
           },
           "gyro_bias_xyz": [
-            -1.41782,
-            1.22608,
-            -0.84219
+            1.41782,
+            -1.22608,
+            0.84219
           ],
           "detection_threshold": null
         }
@@ -299,15 +302,16 @@
           "recording_id": "MVC_L1_2026-12-01_162051",
           "source_file": "MVC_L1_2026-12-01_162051_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 11.76,
           "sample_count": 1226,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -329,9 +333,9 @@
             "hold_max_angular_speed": 44.7556
           },
           "gyro_bias_xyz": [
-            0.24318,
-            4.05745,
-            0.21
+            -0.24318,
+            -4.05745,
+            -0.21
           ],
           "detection_threshold": null
         },
@@ -345,15 +349,16 @@
           "recording_id": "MVC_L1_2026-12-01_162051",
           "source_file": "MVC_L1_2026-12-01_162051_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 11.693,
           "sample_count": 1219,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -375,9 +380,9 @@
             "hold_max_angular_speed": 145.1937
           },
           "gyro_bias_xyz": [
-            -3.37823,
-            0.44042,
-            -1.0788
+            3.37823,
+            -0.44042,
+            1.0788
           ],
           "detection_threshold": null
         }
@@ -432,15 +437,16 @@
           "recording_id": "MVC_R2_2026-12-01_162206",
           "source_file": "MVC_R2_2026-12-01_162206_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 13.046,
           "sample_count": 1360,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -462,9 +468,9 @@
             "hold_max_angular_speed": 163.6577
           },
           "gyro_bias_xyz": [
-            -0.00433,
-            4.17302,
-            -0.29741
+            0.00433,
+            -4.17302,
+            0.29741
           ],
           "detection_threshold": null
         },
@@ -478,15 +484,16 @@
           "recording_id": "MVC_R2_2026-12-01_162206",
           "source_file": "MVC_R2_2026-12-01_162206_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 13.008,
           "sample_count": 1356,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -508,9 +515,9 @@
             "hold_max_angular_speed": 127.6224
           },
           "gyro_bias_xyz": [
-            -1.24501,
-            1.19,
-            -0.73387
+            1.24501,
+            -1.19,
+            0.73387
           ],
           "detection_threshold": null
         }
@@ -565,15 +572,16 @@
           "recording_id": "MVC_L2_2026-12-01_162311",
           "source_file": "MVC_L2_2026-12-01_162311_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 10.992,
           "sample_count": 1146,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -595,9 +603,9 @@
             "hold_max_angular_speed": 59.4682
           },
           "gyro_bias_xyz": [
-            0.09032,
-            4.14969,
-            -0.34198
+            -0.09032,
+            -4.14969,
+            0.34198
           ],
           "detection_threshold": null
         },
@@ -611,15 +619,16 @@
           "recording_id": "MVC_L2_2026-12-01_162311",
           "source_file": "MVC_L2_2026-12-01_162311_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 10.915,
           "sample_count": 1138,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -641,9 +650,9 @@
             "hold_max_angular_speed": 23.8915
           },
           "gyro_bias_xyz": [
-            -1.18526,
-            1.26,
-            -1.05
+            1.18526,
+            -1.26,
+            1.05
           ],
           "detection_threshold": null
         }
@@ -698,15 +707,16 @@
           "recording_id": "MVC_R3_2026-12-01_162443",
           "source_file": "MVC_R3_2026-12-01_162443_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 15.101,
           "sample_count": 1574,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -728,9 +738,9 @@
             "hold_max_angular_speed": 108.7358
           },
           "gyro_bias_xyz": [
-            0.12177,
-            4.39984,
-            -0.49253
+            -0.12177,
+            -4.39984,
+            0.49253
           ],
           "detection_threshold": null
         },
@@ -744,15 +754,16 @@
           "recording_id": "MVC_R3_2026-12-01_162443",
           "source_file": "MVC_R3_2026-12-01_162443_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 15.024,
           "sample_count": 1566,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -774,9 +785,9 @@
             "hold_max_angular_speed": 249.4336
           },
           "gyro_bias_xyz": [
-            -0.80359,
-            1.82437,
-            -1.02098
+            0.80359,
+            -1.82437,
+            1.02098
           ],
           "detection_threshold": null
         }
@@ -831,15 +842,16 @@
           "recording_id": "MVC_L3_2026-12-01_162517",
           "source_file": "MVC_L3_2026-12-01_162517_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 10.771,
           "sample_count": 1123,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -861,9 +873,9 @@
             "hold_max_angular_speed": 37.9985
           },
           "gyro_bias_xyz": [
-            0.13773,
-            4.24712,
-            -0.28042
+            -0.13773,
+            -4.24712,
+            0.28042
           ],
           "detection_threshold": null
         },
@@ -877,15 +889,16 @@
           "recording_id": "MVC_L3_2026-12-01_162517",
           "source_file": "MVC_L3_2026-12-01_162517_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 10.685,
           "sample_count": 1114,
           "expected_repetitions": 0,
           "detected_repetitions": 0,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": null,
           "mean_rep_duration_s": null,
           "mean_lift_angle_deg": null,
@@ -907,9 +920,9 @@
             "hold_max_angular_speed": 26.3992
           },
           "gyro_bias_xyz": [
-            -1.645,
-            0.98758,
-            -0.97495
+            1.645,
+            -0.98758,
+            0.97495
           ],
           "detection_threshold": null
         }
@@ -964,15 +977,16 @@
           "recording_id": "SET_1_2026-12-01_162930",
           "source_file": "SET_1_2026-12-01_162930_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 34.31,
           "sample_count": 3575,
           "expected_repetitions": null,
           "detected_repetitions": 8,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": true,
           "mean_rep_duration_s": 2.9232,
           "mean_lift_angle_deg": 138.0275,
@@ -990,9 +1004,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            -2.37927,
-            29.89802,
-            -9.62446
+            2.37927,
+            -29.89802,
+            9.62446
           ],
           "detection_threshold": 36.23369
         },
@@ -1006,15 +1020,16 @@
           "recording_id": "SET_1_2026-12-01_162930",
           "source_file": "SET_1_2026-12-01_162930_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 34.253,
           "sample_count": 3569,
           "expected_repetitions": null,
           "detected_repetitions": 8,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": false,
           "mean_rep_duration_s": 2.928,
           "mean_lift_angle_deg": 142.0688,
@@ -1032,9 +1047,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            12.71885,
-            18.62583,
-            0.96146
+            -12.71885,
+            -18.62583,
+            -0.96146
           ],
           "detection_threshold": 36.41802
         }
@@ -1089,15 +1104,16 @@
           "recording_id": "SET_2_2026-12-01_163205",
           "source_file": "SET_2_2026-12-01_163205_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 34.387,
           "sample_count": 3583,
           "expected_repetitions": null,
           "detected_repetitions": 8,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": false,
           "mean_rep_duration_s": 2.874,
           "mean_lift_angle_deg": 134.9162,
@@ -1115,9 +1131,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            2.91083,
-            1.77625,
-            -6.50693
+            -2.91083,
+            -1.77625,
+            6.50693
           ],
           "detection_threshold": 34.35262
         },
@@ -1131,15 +1147,16 @@
           "recording_id": "SET_2_2026-12-01_163205",
           "source_file": "SET_2_2026-12-01_163205_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 34.33,
           "sample_count": 3577,
           "expected_repetitions": null,
           "detected_repetitions": 8,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": false,
           "mean_rep_duration_s": 2.868,
           "mean_lift_angle_deg": 135.4737,
@@ -1157,9 +1174,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            1.38833,
-            0.91655,
-            -0.86552
+            -1.38833,
+            -0.91655,
+            0.86552
           ],
           "detection_threshold": 33.5066
         }
@@ -1214,15 +1231,16 @@
           "recording_id": "SET_3_2026-12-01_163519",
           "source_file": "SET_3_2026-12-01_163519_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 34.531,
           "sample_count": 3598,
           "expected_repetitions": null,
           "detected_repetitions": 8,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": false,
           "mean_rep_duration_s": 3.0156,
           "mean_lift_angle_deg": 141.9137,
@@ -1240,9 +1258,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            1.14935,
-            3.64656,
-            -4.67396
+            -1.14935,
+            -3.64656,
+            4.67396
           ],
           "detection_threshold": 33.99667
         },
@@ -1256,15 +1274,16 @@
           "recording_id": "SET_3_2026-12-01_163519",
           "source_file": "SET_3_2026-12-01_163519_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 34.483,
           "sample_count": 3593,
           "expected_repetitions": null,
           "detected_repetitions": 8,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": true,
           "mean_rep_duration_s": 3.0096,
           "mean_lift_angle_deg": 140.675,
@@ -1282,9 +1301,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            3.53938,
-            4.61417,
-            0.12692
+            -3.53938,
+            -4.61417,
+            -0.12692
           ],
           "detection_threshold": 34.2739
         }
@@ -1339,35 +1358,46 @@
           "recording_id": "FAIL_1_2026-12-01_164252",
           "source_file": "FAIL_1_2026-12-01_164252_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 252.221,
           "sample_count": 26274,
           "expected_repetitions": null,
-          "detected_repetitions": 61,
+          "detected_repetitions": 60,
+          "ignored_handling_reps": [
+            {
+              "position": "end",
+              "reason": "forearm turned only 40 deg vs gravity (typical rep 146 deg)",
+              "start_s": 240.24,
+              "end_s": 248.13,
+              "start_ms": 243005.1,
+              "end_ms": 250896.3,
+              "gravity_swing_deg": 39.6
+            }
+          ],
           "lifting_direction_reversed": false,
-          "mean_rep_duration_s": 3.2129,
-          "mean_lift_angle_deg": 139.4025,
-          "mean_lift_angular_speed": 107.4342,
-          "mean_peak_angular_speed": 179.3422,
-          "mean_angular_speed": 96.5667,
-          "mean_integrated_angular_activity": 302.8579,
+          "mean_rep_duration_s": 3.1349,
+          "mean_lift_angle_deg": 140.8843,
+          "mean_lift_angular_speed": 108.1028,
+          "mean_peak_angular_speed": 177.4031,
+          "mean_angular_speed": 97.4074,
+          "mean_integrated_angular_activity": 301.8393,
           "fatigue": {
             "initial_peak_speed": 160.5181,
-            "final_peak_speed": 128.2118,
-            "velocity_loss_percent": 28.25,
-            "peak_velocity_loss_percent": 20.13,
-            "rom_loss_percent": 13.13,
-            "duration_change_percent": 44.23
+            "final_peak_speed": 153.5993,
+            "velocity_loss_percent": 15.97,
+            "peak_velocity_loss_percent": 4.31,
+            "rom_loss_percent": -11.76,
+            "duration_change_percent": -5.49
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            17.85292,
-            0.16661,
-            0.98219
+            -17.85292,
+            -0.16661,
+            -0.98219
           ],
           "detection_threshold": 33.64838
         },
@@ -1381,43 +1411,54 @@
           "recording_id": "FAIL_1_2026-12-01_164252",
           "source_file": "FAIL_1_2026-12-01_164252_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 252.173,
           "sample_count": 26269,
           "expected_repetitions": null,
-          "detected_repetitions": 61,
+          "detected_repetitions": 60,
+          "ignored_handling_reps": [
+            {
+              "position": "end",
+              "reason": "forearm turned only 48 deg vs gravity (typical rep 152 deg)",
+              "start_s": 240.21,
+              "end_s": 247.92,
+              "start_ms": 243002.3,
+              "end_ms": 250711.1,
+              "gravity_swing_deg": 48.1
+            }
+          ],
           "lifting_direction_reversed": false,
-          "mean_rep_duration_s": 3.2169,
-          "mean_lift_angle_deg": 148.0495,
-          "mean_lift_angular_speed": 118.7393,
-          "mean_peak_angular_speed": 192.9158,
-          "mean_angular_speed": 102.5691,
-          "mean_integrated_angular_activity": 323.007,
+          "mean_rep_duration_s": 3.1421,
+          "mean_lift_angle_deg": 149.4878,
+          "mean_lift_angular_speed": 119.4379,
+          "mean_peak_angular_speed": 191.9311,
+          "mean_angular_speed": 103.4369,
+          "mean_integrated_angular_activity": 321.9035,
           "fatigue": {
             "initial_peak_speed": 168.2429,
-            "final_peak_speed": 147.0534,
-            "velocity_loss_percent": 23.14,
-            "peak_velocity_loss_percent": 12.59,
-            "rom_loss_percent": 8.34,
-            "duration_change_percent": 41.39
+            "final_peak_speed": 176.1604,
+            "velocity_loss_percent": 9.01,
+            "peak_velocity_loss_percent": -4.71,
+            "rom_loss_percent": -17.84,
+            "duration_change_percent": -6.11
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            17.0355,
-            14.89197,
-            -0.58004
+            -17.0355,
+            -14.89197,
+            0.58004
           ],
           "detection_threshold": 35.38311
         }
       },
       "asymmetry": {
-        "integrated_angular_activity_percent": 6.44,
-        "peak_angular_speed_percent": 7.29,
-        "rep_duration_percent": 0.12,
+        "integrated_angular_activity_percent": 6.43,
+        "peak_angular_speed_percent": 7.87,
+        "rep_duration_percent": 0.23,
         "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
       }
     },
@@ -1464,35 +1505,46 @@
           "recording_id": "FAIL_2_2026-12-01_164932",
           "source_file": "FAIL_2_2026-12-01_164932_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 90.115,
           "sample_count": 9388,
           "expected_repetitions": null,
-          "detected_repetitions": 22,
+          "detected_repetitions": 21,
+          "ignored_handling_reps": [
+            {
+              "position": "end",
+              "reason": "3.6 s pause after the curls",
+              "start_s": 83.53,
+              "end_s": 87.42,
+              "start_ms": 88834.6,
+              "end_ms": 92722.6,
+              "gravity_swing_deg": 67.0
+            }
+          ],
           "lifting_direction_reversed": false,
-          "mean_rep_duration_s": 2.8433,
-          "mean_lift_angle_deg": 127.8718,
-          "mean_lift_angular_speed": 91.3652,
-          "mean_peak_angular_speed": 192.8044,
-          "mean_angular_speed": 99.8092,
-          "mean_integrated_angular_activity": 270.5125,
+          "mean_rep_duration_s": 2.7936,
+          "mean_lift_angle_deg": 130.4852,
+          "mean_lift_angular_speed": 93.6368,
+          "mean_peak_angular_speed": 191.4366,
+          "mean_angular_speed": 101.8055,
+          "mean_integrated_angular_activity": 272.6782,
           "fatigue": {
             "initial_peak_speed": 189.1938,
-            "final_peak_speed": 109.5426,
-            "velocity_loss_percent": 52.59,
-            "peak_velocity_loss_percent": 42.1,
-            "rom_loss_percent": 29.65,
-            "duration_change_percent": 50.95
+            "final_peak_speed": 127.6174,
+            "velocity_loss_percent": 41.7,
+            "peak_velocity_loss_percent": 32.55,
+            "rom_loss_percent": 7.74,
+            "duration_change_percent": 46.35
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            0.12571,
-            4.39177,
-            -0.63219
+            -0.12571,
+            -4.39177,
+            0.63219
           ],
           "detection_threshold": 35.82002
         },
@@ -1506,43 +1558,54 @@
           "recording_id": "FAIL_2_2026-12-01_164932",
           "source_file": "FAIL_2_2026-12-01_164932_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 89.99,
           "sample_count": 9375,
           "expected_repetitions": null,
-          "detected_repetitions": 22,
+          "detected_repetitions": 21,
+          "ignored_handling_reps": [
+            {
+              "position": "end",
+              "reason": "3.6 s pause after the curls",
+              "start_s": 83.47,
+              "end_s": 87.4,
+              "start_ms": 88833.7,
+              "end_ms": 92760.1,
+              "gravity_swing_deg": 83.0
+            }
+          ],
           "lifting_direction_reversed": false,
-          "mean_rep_duration_s": 2.8695,
-          "mean_lift_angle_deg": 142.5132,
-          "mean_lift_angular_speed": 106.5545,
-          "mean_peak_angular_speed": 218.1659,
-          "mean_angular_speed": 111.3016,
-          "mean_integrated_angular_activity": 302.7626,
+          "mean_rep_duration_s": 2.8192,
+          "mean_lift_angle_deg": 145.1448,
+          "mean_lift_angular_speed": 109.0688,
+          "mean_peak_angular_speed": 216.8893,
+          "mean_angular_speed": 113.2545,
+          "mean_integrated_angular_activity": 304.0296,
           "fatigue": {
             "initial_peak_speed": 212.836,
-            "final_peak_speed": 124.7865,
-            "velocity_loss_percent": 49.37,
-            "peak_velocity_loss_percent": 41.37,
-            "rom_loss_percent": -1.01,
-            "duration_change_percent": 78.39
+            "final_peak_speed": 135.0792,
+            "velocity_loss_percent": 40.37,
+            "peak_velocity_loss_percent": 36.53,
+            "rom_loss_percent": -20.17,
+            "duration_change_percent": 80.28
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            -0.88958,
-            1.7286,
-            -1.645
+            0.88958,
+            -1.7286,
+            1.645
           ],
           "detection_threshold": 39.59888
         }
       },
       "asymmetry": {
-        "integrated_angular_activity_percent": 11.25,
-        "peak_angular_speed_percent": 12.34,
-        "rep_duration_percent": 0.92,
+        "integrated_angular_activity_percent": 10.87,
+        "peak_angular_speed_percent": 12.47,
+        "rep_duration_percent": 0.91,
         "interpretation": "Bilateral wrist-IMU movement differences; null for unilateral MVC trials."
       }
     },
@@ -1589,15 +1652,16 @@
           "recording_id": "FAIL_3_2026-12-01_165415",
           "source_file": "FAIL_3_2026-12-01_165415_IMU_left-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 62.246,
           "sample_count": 6485,
           "expected_repetitions": null,
           "detected_repetitions": 16,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": false,
           "mean_rep_duration_s": 2.7954,
           "mean_lift_angle_deg": 123.8744,
@@ -1615,9 +1679,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            1.1087,
-            2.50031,
-            -9.40883
+            -1.1087,
+            -2.50031,
+            9.40883
           ],
           "detection_threshold": 34.43691
         },
@@ -1631,15 +1695,16 @@
           "recording_id": "FAIL_3_2026-12-01_165415",
           "source_file": "FAIL_3_2026-12-01_165415_IMU_right-wrist.csv",
           "axis_signs_xyz": [
-            -1.0,
-            -1.0,
-            -1.0
+            1.0,
+            1.0,
+            1.0
           ],
           "sample_rate_hz": 104.167,
           "duration_s": 62.16,
           "sample_count": 6476,
           "expected_repetitions": null,
           "detected_repetitions": 16,
+          "ignored_handling_reps": [],
           "lifting_direction_reversed": false,
           "mean_rep_duration_s": 2.9124,
           "mean_lift_angle_deg": 133.5644,
@@ -1657,9 +1722,9 @@
           },
           "mvc_stability": null,
           "gyro_bias_xyz": [
-            5.92201,
-            -5.15303,
-            14.60813
+            -5.92201,
+            5.15303,
+            -14.60813
           ],
           "detection_threshold": 38.12938
         }

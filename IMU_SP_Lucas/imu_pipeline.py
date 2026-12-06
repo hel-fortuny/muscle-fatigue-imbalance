@@ -9,8 +9,8 @@ Input : a session folder as defined in RECORDING_CONVENTION.md
         What each recording is (MVC / failure / set) is read from its step name, see classify().
         Only the latest recording per step and sensor is used; recordings that session.json marks
         as "redo" or "failed" are skipped.
-Output: imu_results.json, imu_repetitions.csv and figures, in <session>/ANALYSIS/ for a session folder
-        (or the --output folder).
+Output: imu_results.json, imu_repetitions.csv, fatigue_and_imbalance_summary.txt and figures,
+        in <session>/ANALYSIS/ for a session folder (or the --output folder).
 
 Analysis runs on the wrist IMUs (ANALYSIS_LOCATION). The arm IMUs are loaded and listed in the results
 but not analysed yet.
@@ -103,6 +103,12 @@ MIN_PHASE_DISTANCE_S = 0.65
 MIN_REP_DURATION_S = 0.60
 MAX_REP_DURATION_S = 8.0
 MIN_ROTATION_FRACTION = 0.5              # keep reps rotating >= half the median rep (up + down)
+
+# Onset thresholds for fatigue_and_imbalance_summary.txt
+FATIGUE_VEL_LOSS_PCT = 20.0              # % drop in mean_lift_angular_speed vs baseline reps
+FATIGUE_ROM_LOSS_PCT = 15.0              # % drop in lift_angle_deg vs baseline reps
+FATIGUE_DUR_INCREASE_PCT = 25.0          # % increase in duration_s vs baseline reps
+IMBALANCE_ASYM_PCT = 15.0                # % left-vs-right asymmetry threshold on a single rep
 
 # Picking up / setting down the dumbbells (start and end of a recording): see drop_handling_reps()
 HANDLING_MAX_PER_END = 2                 # remove at most this many reps from each end of a recording
@@ -503,6 +509,174 @@ def _compute_fatigue_metrics(df: pd.DataFrame) -> dict[str, Any]:
     }
 
 
+def _detect_fatigue_onset(df: pd.DataFrame) -> dict[str, Any] | None:
+    """Find the first rep where velocity loss, ROM loss, or duration slowdown crosses threshold."""
+    if df.empty or len(df) < 3:
+        return None
+
+    k = min(3, max(1, len(df) // 3))
+    base_vel = float(df["mean_lift_angular_speed"].iloc[:k].mean())
+    base_rom = float(df["lift_angle_deg"].iloc[:k].mean())
+    base_dur = float(df["duration_s"].iloc[:k].mean())
+
+    for _, row in df.iloc[k:].iterrows():
+        vel_loss = 100.0 * (base_vel - row["mean_lift_angular_speed"]) / base_vel if base_vel > 0 else 0.0
+        rom_loss = 100.0 * (base_rom - row["lift_angle_deg"]) / base_rom if base_rom > 0 else 0.0
+        dur_inc = 100.0 * (row["duration_s"] - base_dur) / base_dur if base_dur > 0 else 0.0
+
+        triggers = []
+        if vel_loss >= FATIGUE_VEL_LOSS_PCT:
+            triggers.append(f"lifting speed -{vel_loss:.1f}%")
+        if rom_loss >= FATIGUE_ROM_LOSS_PCT:
+            triggers.append(f"ROM -{rom_loss:.1f}%")
+        if dur_inc >= FATIGUE_DUR_INCREASE_PCT:
+            triggers.append(f"rep duration +{dur_inc:.1f}%")
+
+        if triggers:
+            return {
+                "rep": int(row["rep"]),
+                "total_reps": len(df),
+                "start_s": float(row["start_s"]),
+                "end_s": float(row["end_s"]),
+                "start_ms": float(row["start_ms"]),
+                "triggers": triggers,
+                "mean_lift_angular_speed": float(row["mean_lift_angular_speed"]),
+                "baseline_lift_speed": round(base_vel, 4),
+                "lift_angle_deg": float(row["lift_angle_deg"]),
+                "baseline_rom_deg": round(base_rom, 2),
+                "duration_s": float(row["duration_s"]),
+                "baseline_duration_s": round(base_dur, 4),
+            }
+    return None
+
+
+def _detect_imbalance_onset(left_df: pd.DataFrame, right_df: pd.DataFrame) -> dict[str, Any] | None:
+    """Find the first paired rep where bilateral asymmetry exceeds IMBALANCE_ASYM_PCT."""
+    n_paired = min(len(left_df), len(right_df))
+    if n_paired == 0:
+        return None
+
+    for idx in range(n_paired):
+        l_row = left_df.iloc[idx]
+        r_row = right_df.iloc[idx]
+
+        checks = {
+            "lifting_speed": (l_row["mean_lift_angular_speed"], r_row["mean_lift_angular_speed"]),
+            "peak_speed": (l_row["peak_angular_speed"], r_row["peak_angular_speed"]),
+            "angular_activity": (l_row["integrated_angular_activity"], r_row["integrated_angular_activity"]),
+            "rom_deg": (l_row["lift_angle_deg"], r_row["lift_angle_deg"]),
+            "duration_s": (l_row["duration_s"], r_row["duration_s"]),
+        }
+        exceeded = {}
+        for name, (lv, rv) in checks.items():
+            asym = asymmetry_percent(float(lv), float(rv))
+            if asym is not None and asym >= IMBALANCE_ASYM_PCT:
+                exceeded[name] = (asym, float(lv), float(rv))
+
+        if exceeded:
+            return {
+                "rep": int(l_row["rep"]),
+                "paired_reps": n_paired,
+                "left_total_reps": len(left_df),
+                "right_total_reps": len(right_df),
+                "left_time_s": (float(l_row["start_s"]), float(l_row["end_s"])),
+                "right_time_s": (float(r_row["start_s"]), float(r_row["end_s"])),
+                "left_start_ms": float(l_row["start_ms"]),
+                "right_start_ms": float(r_row["start_ms"]),
+                "exceeded": exceeded,
+            }
+    return None
+
+
+def _write_onset_summary(
+    output_dir: Path,
+    all_results: list[dict[str, Any]],
+    rep_tables_by_rec: dict[tuple[str, str], pd.DataFrame],
+) -> Path:
+    """Write a compact text summary of fatigue and imbalance onset next to the figures."""
+    lines = [
+        "FATIGUE & BILATERAL IMBALANCE ONSET SUMMARY",
+        "=" * 46,
+        f"Fatigue thresholds  : lifting speed -{FATIGUE_VEL_LOSS_PCT:.0f}%, "
+        f"ROM -{FATIGUE_ROM_LOSS_PCT:.0f}%, or duration +{FATIGUE_DUR_INCREASE_PCT:.0f}% vs baseline",
+        f"Imbalance threshold : >= {IMBALANCE_ASYM_PCT:.0f}% left-vs-right asymmetry on a rep",
+        "",
+    ]
+
+    for group in all_results:
+        if group["condition"].startswith("mvc"):
+            continue
+
+        rec_id = group["recording_id"]
+        label = group["label"]
+        lines.append(f"{label} ({rec_id})")
+        lines.append("-" * len(lines[-1]))
+
+        # 1. Per-side fatigue onset
+        for side in SIDES:
+            side_summary = group["sides"].get(side)
+            df = rep_tables_by_rec.get((rec_id, side), pd.DataFrame())
+            if not side_summary or df.empty:
+                lines.append(f"  {side.title()} fatigue   : no dynamic reps detected")
+                continue
+
+            onset = _detect_fatigue_onset(df)
+            total = len(df)
+            if onset is None:
+                lines.append(
+                    f"  {side.title()} fatigue   : threshold not reached across {total} reps "
+                    f"(end time {df['end_s'].iloc[-1]:.2f} s)"
+                )
+            else:
+                lines.append(
+                    f"  {side.title()} fatigue   : starts at rep {onset['rep']}/{total} "
+                    f"at t = {onset['start_s']:.2f}-{onset['end_s']:.2f} s "
+                    f"(clock {onset['start_ms']:.0f} ms) [{', '.join(onset['triggers'])}]"
+                )
+                lines.append(
+                    f"                   values at rep {onset['rep']}: "
+                    f"lift speed = {onset['mean_lift_angular_speed']:.2f} (base {onset['baseline_lift_speed']:.2f}), "
+                    f"ROM = {onset['lift_angle_deg']:.1f} deg (base {onset['baseline_rom_deg']:.1f} deg), "
+                    f"duration = {onset['duration_s']:.2f} s (base {onset['baseline_duration_s']:.2f} s)"
+                )
+
+        # 2. Bilateral imbalance onset
+        left_df = rep_tables_by_rec.get((rec_id, "left"), pd.DataFrame())
+        right_df = rep_tables_by_rec.get((rec_id, "right"), pd.DataFrame())
+        if left_df.empty or right_df.empty:
+            lines.append("  Imbalance       : N/A (requires both left and right wrist data)")
+        else:
+            imb = _detect_imbalance_onset(left_df, right_df)
+            if imb is None:
+                lines.append(
+                    f"  Imbalance       : threshold not reached across {min(len(left_df), len(right_df))} paired reps"
+                )
+            else:
+                details = ", ".join(
+                    f"{k}: {asym:.1f}% (L={lv:.2f}, R={rv:.2f})"
+                    for k, (asym, lv, rv) in imb["exceeded"].items()
+                )
+                lines.append(
+                    f"  Imbalance       : starts at rep {imb['rep']} "
+                    f"(L t = {imb['left_time_s'][0]:.2f}-{imb['left_time_s'][1]:.2f} s, "
+                    f"R t = {imb['right_time_s'][0]:.2f}-{imb['right_time_s'][1]:.2f} s)"
+                )
+                lines.append(f"                   values at rep {imb['rep']}: {details}")
+
+            if len(left_df) != len(right_df):
+                lines.append(
+                    f"  Rep count split : Left completed {len(left_df)} reps "
+                    f"(ended {left_df['end_s'].iloc[-1]:.2f} s) vs Right {len(right_df)} reps "
+                    f"(ended {right_df['end_s'].iloc[-1]:.2f} s)"
+                )
+
+        lines.append("")
+
+    out_path = output_dir / "fatigue_and_imbalance_summary.txt"
+    out_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return out_path
+
+
 def analyse_one(rec: Recording, protocol: dict[str, Any]):
     acc_f, gyro_f, gyro_bias = preprocess_recording(rec)
     mag = np.linalg.norm(gyro_f, axis=1)
@@ -857,6 +1031,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
 
     all_results = []
     all_rep_tables = []
+    rep_tables_by_rec = {}
     plot_payload = {}
     for group in groups:
         protocol = group["protocol"]
@@ -894,6 +1069,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
                     reps.insert(4, "recording_id", recording_id)
                     reps.insert(5, "side", side)
                     all_rep_tables.append(reps)
+                    rep_tables_by_rec[(recording_id, side)] = reps.copy()
                 plot_payload.setdefault(side, []).append((recording_id, signals))
 
         left = group_result["sides"].get("left", {})
@@ -944,6 +1120,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
         output["sensor_mapping"] = SENSOR_SIDES
     (output_dir / "imu_results.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
     imu_figures.make_all(plot_payload, output_dir)
+    summary_txt = _write_onset_summary(output_dir, all_results, rep_tables_by_rec)
 
     print(f"Processed {len(all_results)} recording group(s).")
     if warnings:
@@ -951,6 +1128,7 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
     _print_rep_summary(all_results)
     print(f"Results: {output_dir / 'imu_results.json'}")
     print(f"Repetitions: {output_dir / 'imu_repetitions.csv'}")
+    print(f"Onset summary: {summary_txt}")
     return output
 
 
