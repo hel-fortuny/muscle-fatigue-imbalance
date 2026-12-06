@@ -1,0 +1,27 @@
+{
+  "exercise": "biceps_curl",
+  "equipment": "dumbbell",
+  "arms": "both",
+  "weight_kg": 4.0,
+  "weight_is_per_hand": true,
+  "steps": {
+    "FAIL_1": {
+      "weight_kg": 4.0
+    },
+    "FAIL_2": {
+      "weight_kg": 4.0
+    },
+    "FAIL_3": {
+      "weight_kg": 4.0
+    },
+    "SET_1": {
+      "weight_kg": 4.0
+    },
+    "SET_2": {
+      "weight_kg": 4.0
+    },
+    "SET_3": {
+      "weight_kg": 4.0
+    }
+  }
+}

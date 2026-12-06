@@ -18,7 +18,7 @@ file names (RECORDING_CONVENTION.md rule 1: the recorders never choose names):
 
 File contents (RECORDING_CONVENTION.md §3):
     EMG  time_ms, right_mV, left_mV                     1000 Hz, CH1 = right, CH5 = left
-    IMU  time_ms, acc_x..z (m/s2), gyro_x..z (deg/s), magn_x..z (uT)
+    IMU  time_ms, acc_x..z (m/s2), gyro_x..z (deg/s)
   time_ms = milliseconds since Start on the laptop clock, the same T0 for every
   file of one recording, so EMG and IMU rows with the same time_ms happened together.
 
@@ -44,6 +44,7 @@ import time
 from concurrent.futures import Future
 from datetime import datetime
 from pathlib import Path
+from queue import Empty, Queue
 
 from bleak import BleakClient, BleakScanner
 
@@ -69,14 +70,17 @@ PLUX_API_DIR = (HERE / "plux_sdk" / PLUX_BUILD if PLUX_BUILD == "M1_310"
 PLUX_ADDRESS = "BTH00:07:80:4B:3C:23"
 EMG_RESOLUTION_BITS = 16
 EMG_CHANNEL_MASK = 0x11                         # CH1 (right) + CH5 (left)
+PLUX_RECEIVE_TIMEOUT_MS = 3000
+PLUX_IDLE_CHECK_S = 5
 EMG_CHANNELS = {"right": "CH1", "left": "CH5"}
 
 # --- Movesense GATT SensorData Protocol (GSP) ----------------------------------
 GSP_WRITE_UUID = "34800001-7185-4d5d-b431-630e7050e8f0"
 GSP_NOTIFY_UUID = "34800002-7185-4d5d-b431-630e7050e8f0"
-CMD_HELLO, CMD_SUBSCRIBE, CMD_UNSUBSCRIBE = 0, 1, 2
+BATTERY_LEVEL_UUID = "00002a19-0000-1000-8000-00805f9b34fb"
+CMD_HELLO, CMD_SUBSCRIBE, CMD_UNSUBSCRIBE, CMD_GET = 0, 1, 2, 4
 RESP_COMMAND, RESP_DATA, RESP_DATA_PART2 = 1, 2, 3
-IMU_REF, CHECK_REF = 43, 45
+IMU_REF, CHECK_REF, BATTERY_REF = 43, 45, 46
 CHECK_RATE = 13                 # low rate used only for the position check
 
 
@@ -108,15 +112,14 @@ def write_json(path: Path, data: dict):
     Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def decode_imu9(payload: bytes):
-    """[uint32 timestamp ms][N acc xyz][N gyro xyz][N magn xyz] float32."""
+def decode_imu6(payload: bytes):
+    """[uint32 timestamp ms][N acc xyz][N gyro xyz] float32."""
     ts = struct.unpack_from("<I", payload, 0)[0]
-    n = (len(payload) - 4) // 36
-    f = struct.unpack_from(f"<{n * 9}f", payload, 4)
+    n = (len(payload) - 4) // 24
+    f = struct.unpack_from(f"<{n * 6}f", payload, 4)
     acc = [f[i * 3:i * 3 + 3] for i in range(n)]
     gyro = [f[(n + i) * 3:(n + i) * 3 + 3] for i in range(n)]
-    magn = [f[(2 * n + i) * 3:(2 * n + i) * 3 + 3] for i in range(n)]
-    return ts, acc, gyro, magn
+    return ts, acc, gyro
 
 
 # --- One IMU -------------------------------------------------------------------
@@ -129,6 +132,7 @@ class _Sensor:
         self.client = None
         self.has_gsp = False
         self.state = "not connected"
+        self.battery = None
         self.recording = False
         self.checking = False
         self.motion = 0.0
@@ -154,6 +158,18 @@ class _Sensor:
         await self.client.start_notify(GSP_NOTIFY_UUID, self._on_gsp)
         await self._send(CMD_HELLO, 1)
         self.state = "connected"
+        try:
+            if self.client.services.get_characteristic(BATTERY_LEVEL_UUID):
+                data = await asyncio.wait_for(self.client.read_gatt_char(BATTERY_LEVEL_UUID), 2)
+                if len(data) == 1 and data[0] <= 100:
+                    self.battery = data[0]
+                    return
+        except Exception:
+            pass
+        try:
+            await asyncio.wait_for(self._send(CMD_GET, BATTERY_REF, b"/System/Energy/Level"), 2)
+        except Exception:
+            pass
 
     def _on_disconnect(self, _client):
         if self.has_gsp:
@@ -172,7 +188,7 @@ class _Sensor:
     # Position check: live movement only, nothing saved
     async def start_check(self):
         if self.usable and not self.checking and not self.recording:
-            await self._send(CMD_SUBSCRIBE, CHECK_REF, f"/Meas/IMU9/{CHECK_RATE}".encode())
+            await self._send(CMD_SUBSCRIBE, CHECK_REF, f"/Meas/IMU6/{CHECK_RATE}".encode())
             self.checking = True
 
     async def stop_check(self):
@@ -195,8 +211,7 @@ class _Sensor:
             self.writer = csv.writer(self.file)
             self.writer.writerow(["time_ms",
                                   "acc_x", "acc_y", "acc_z",
-                                  "gyro_x", "gyro_y", "gyro_z",
-                                  "magn_x", "magn_y", "magn_z"])
+                                  "gyro_x", "gyro_y", "gyro_z"])
             self.path = path
             self.rate = rate
             self.samples = 0
@@ -205,7 +220,7 @@ class _Sensor:
             self.offset_ms = 0.0
             self.pending.clear()
             self.recording = True
-        await self._send(CMD_SUBSCRIBE, IMU_REF, f"/Meas/IMU9/{rate}".encode())
+        await self._send(CMD_SUBSCRIBE, IMU_REF, f"/Meas/IMU6/{rate}".encode())
         self.state = "recording"
 
     async def stop(self):
@@ -234,6 +249,8 @@ class _Sensor:
         received = time.monotonic()
         code, ref = data[0], data[1]
         if code == RESP_COMMAND:
+            if ref == BATTERY_REF and len(data) == 5 and data[2:4] == b"\xc8\x00" and data[4] <= 100:
+                self.battery = data[4]
             return
         payload = bytes(data[2:])
         if ref == CHECK_REF:
@@ -255,7 +272,7 @@ class _Sensor:
 
     def _update_motion(self, payload):
         try:
-            _, _, gyro, _ = decode_imu9(payload)
+            _, _, gyro = decode_imu6(payload)
         except struct.error:
             return
         if gyro:
@@ -267,7 +284,7 @@ class _Sensor:
         if ref != IMU_REF:
             return
         try:
-            ts, acc, gyro, magn = decode_imu9(payload)
+            ts, acc, gyro = decode_imu6(payload)
         except struct.error:
             return
         if self.t0_sensor is None:      # first packet: put the sensor clock on the laptop timeline
@@ -278,8 +295,7 @@ class _Sensor:
             time_ms = self.offset_ms + (ts + i * dt - self.t0_sensor)
             self.writer.writerow([f"{time_ms:.1f}",
                                   *(f"{v:.4f}" for v in acc[i]),
-                                  *(f"{v:.4f}" for v in gyro[i]),
-                                  *(f"{v:.4f}" for v in magn[i])])
+                                  *(f"{v:.4f}" for v in gyro[i])])
         self.samples += len(acc)
 
 
@@ -306,65 +322,148 @@ class _PluxRecorder:
         self.samples = 0
         self.first_frame = threading.Event()
         self.stop_requested = threading.Event()
+        self.connected = False
+        self.battery = None
+        self.closed = threading.Event()
+        self.commands = Queue()
+        self.connection_lock = threading.Lock()
+        self.closing = False
+        self.ready = Future()
 
-    def start(self, path: Path, t0_mono: float, t0_wall: float):
+    def connect(self, command=None):
+        threading.Thread(target=self._work, args=(command,), name="plux-emg", daemon=True).start()
+
+    def close(self):
+        with self.connection_lock:
+            if not self.closing:
+                self.closing = True
+                self.commands.put(None)
+
+    def start(self, path: Path, t0_mono: float, *, persistent: bool):
+        self.samples = 0
+        self.first_frame.clear()
+        self.stop_requested.clear()
         finished = Future()
-        threading.Thread(target=self._record, args=(path, t0_mono, t0_wall, finished),
-                         name="plux-emg", daemon=True).start()
+        command = (path, t0_mono, finished)
+        if persistent:
+            with self.connection_lock:
+                if not self.connected or self.closing:
+                    raise RuntimeError("PLUX hub disconnected")
+                self.commands.put(command)
+        else:
+            self.connect(command)
         self.task = asyncio.wrap_future(finished)
 
-    def _record(self, path, t0_mono, t0_wall, finished):
+    def _work(self, command):
+        # Keep construction, acquisition and cleanup on the same SDK thread.
+        persistent = command is None
+        result = self.ready if persistent else command[2]
         try:
             plux = _import_plux(self.api_dir)
-            recorder = self
-            first_seq = first_ms = previous_seq = frame_error = None
 
-            with open(path, "w", newline="", encoding="utf-8") as output:
-                rows = csv.writer(output)
-                rows.writerow(["time_ms", "right_mV", "left_mV"])
+            class Device(plux.SignalsDev):
+                def __init__(self, address):
+                    plux.MemoryDev.__init__(address)
 
-                class Device(plux.SignalsDev):
-                    def __init__(self, address):
-                        plux.MemoryDev.__init__(address)
+                def onRawFrame(self, nSeq, data):
+                    return self.write_frame(nSeq, data)
 
-                    def onRawFrame(self, nSeq, data):
-                        nonlocal first_seq, first_ms, previous_seq, frame_error
-                        if recorder.stop_requested.is_set():
-                            return True
+                def onTimeout(self):
+                    return True
+
+            device = Device(self.address)
+            try:
+                if persistent:
+                    self.connected = True
+                    self.ready.set_result(None)
+                    # Only use battery requests for link checks if the hub has answered one.
+                    can_check_link = self._read_battery(device)
+                    missed_checks = 0
+                    while True:
                         try:
-                            ch1, ch5 = data                     # CH1 = right, CH5 = left
-                            if previous_seq is not None and nSeq <= previous_seq:
-                                raise RuntimeError("PLUX sample sequence reset or rolled over")
-                            if first_seq is None:
-                                first_seq = nSeq
-                                first_ms = (time.monotonic() - t0_mono) * 1000
-                            time_ms = first_ms + (nSeq - first_seq) * 1000 / EMG_RATE_HZ
-                            rows.writerow([f"{time_ms:.3f}",
-                                           f"{adc_to_mv(ch1):.6f}", f"{adc_to_mv(ch5):.6f}"])
-                            previous_seq = nSeq
-                            recorder.samples += 1
-                            recorder.first_frame.set()
-                        except Exception as error:
-                            frame_error = error
-                            return True
-                        return False
+                            command = self.commands.get(timeout=PLUX_IDLE_CHECK_S if can_check_link else None)
+                        except Empty:
+                            missed_checks = 0 if self._read_battery(device) else missed_checks + 1
+                            if missed_checks >= 2:
+                                raise RuntimeError("PLUX hub no longer responding")
+                            continue
+                        if command is None:
+                            break
+                        path, t0_mono, result = command
+                        self._record(device, path, t0_mono)
+                        result.set_result(None)
+                        missed_checks = 0
+                else:
+                    self._record(device, command[0], command[1])
+            finally:
+                with self.connection_lock:
+                    self.connected = False
+                    try:
+                        pending = self.commands.get_nowait()
+                    except Empty:
+                        pending = None
+                if pending is not None:
+                    pending[2].set_exception(RuntimeError("PLUX hub disconnected"))
+                device.close()
+        except Exception as error:
+            self.closed.set()
+            if not result.done():
+                result.set_exception(error)
+        else:
+            self.closed.set()
+            if not persistent:
+                result.set_result(None)
 
-                device = Device(self.address)
+    def _read_battery(self, device):
+        try:
+            level = device.getBattery()
+            if level == -1 or 0 <= level <= 100:
+                self.battery = level
+        except Exception:
+            return False
+        return True
+
+    def _record(self, device, path, t0_mono):
+        first_seq = first_ms = previous_seq = frame_error = None
+        with open(path, "w", newline="", encoding="utf-8") as output:
+            rows = csv.writer(output)
+            rows.writerow(["time_ms", "right_mV", "left_mV"])
+
+            def write_frame(nSeq, data):
+                nonlocal first_seq, first_ms, previous_seq, frame_error
+                if self.stop_requested.is_set():
+                    return True
                 try:
-                    if not self.stop_requested.is_set():
-                        device.start(EMG_RATE_HZ, EMG_CHANNEL_MASK, EMG_RESOLUTION_BITS)
-                        try:
-                            device.loop()
-                        finally:
-                            device.stop()
+                    ch1, ch5 = data                             # CH1 = right, CH5 = left
+                    if previous_seq is not None and nSeq <= previous_seq:
+                        raise RuntimeError("PLUX sample sequence reset or rolled over")
+                    if first_seq is None:
+                        first_seq = nSeq
+                        first_ms = (time.monotonic() - t0_mono) * 1000
+                    time_ms = first_ms + (nSeq - first_seq) * 1000 / EMG_RATE_HZ
+                    rows.writerow([f"{time_ms:.3f}",
+                                   f"{adc_to_mv(ch1):.6f}", f"{adc_to_mv(ch5):.6f}"])
+                    previous_seq = nSeq
+                    self.samples += 1
+                    self.first_frame.set()
+                except Exception as error:
+                    frame_error = error
+                    return True
+                return False
+
+            if not self.stop_requested.is_set():
+                device.write_frame = write_frame
+                device.setTimeout(PLUX_RECEIVE_TIMEOUT_MS)
+                device.start(EMG_RATE_HZ, EMG_CHANNEL_MASK, EMG_RESOLUTION_BITS)
+                try:
+                    device.loop()
                 finally:
-                    device.close()
+                    device.stop()
+                    device.write_frame = None
                 if frame_error is not None:
                     raise frame_error
-        except Exception as error:
-            finished.set_exception(error)
-        else:
-            finished.set_result(None)
+                if not self.stop_requested.is_set():
+                    raise RuntimeError("PLUX EMG stream stopped sending data")
 
     async def stop(self):
         self.stop_requested.set()
@@ -373,6 +472,7 @@ class _PluxRecorder:
         try:
             await asyncio.wait_for(asyncio.shield(self.task), timeout=5)
         except asyncio.TimeoutError as error:
+            self.close()
             raise RuntimeError("PLUX did not confirm stop. Restart the recorder before retrying.") from error
 
 
@@ -397,6 +497,7 @@ class MovesenseRecorder:
         self.last_result = None                       # info of the last finished recording
         self._result_collected = True
         self._emg = None
+        self._plux = None
         self._task = None
         self._loop = asyncio.new_event_loop()
         threading.Thread(target=self._loop.run_forever, name="ble-loop", daemon=True).start()
@@ -409,9 +510,39 @@ class MovesenseRecorder:
         self._run(self._connect(scan_seconds), timeout=scan_seconds + 30 * self.max_sensors)
         return self.devices()
 
+    @property
+    def emg_connected(self) -> bool:
+        hub = self._plux
+        return bool(hub and hub.connected and not hub.closing)
+
+    def connect_emg(self, timeout: float = 40):
+        """Open the PLUX hub and keep it available between recordings."""
+        self._require_idle()
+        if self.emg_connected:
+            return
+        if not self.plux_sdk_found():
+            raise RecorderError("emg_failed", self._plux_sdk_missing_message())
+        if self._plux is None or self._plux.closed.is_set():
+            self._plux = _PluxRecorder(self.plux_api_dir, self.plux_address)
+            self._plux.connect()
+        previous_message = self.message
+        self.message = "Connecting to PLUX hub..."
+        try:
+            self._plux.ready.result(timeout)
+        except TimeoutError as error:
+            raise RecorderError("emg_failed", "PLUX hub did not answer yet (is it switched on?)") from error
+        except Exception as error:
+            raise RecorderError("emg_failed", f"PLUX hub not reachable: {error}") from error
+        finally:
+            self.message = previous_message
+        if not self.emg_connected:
+            raise RecorderError("emg_failed", "PLUX hub is closing. Try connecting again.")
+
     def check_emg(self, timeout: float = 15) -> dict:
         """Try to open the PLUX hub once. Returns {"connected": bool, "message": str}."""
         self._require_idle()
+        if self.emg_connected:
+            return {"connected": True, "message": "PLUX hub connected"}
         if not self.plux_sdk_found():
             return {"connected": False,
                     "message": self._plux_sdk_missing_message()}
@@ -435,7 +566,11 @@ class MovesenseRecorder:
         """Stop anything running and disconnect all sensors."""
         if self.running:
             self.stop()
+        if self._plux and not self._plux.closed.is_set():
+            self._plux.close()
         self._run(self._disconnect_all(), timeout=20)
+        if self._plux:
+            self._plux.closed.wait(timeout=5)
         self.sensors = []
         self.state, self.message = "disconnected", "Not connected"
 
@@ -447,16 +582,23 @@ class MovesenseRecorder:
             self._loop.call_soon_threadsafe(self._loop.stop)
 
     def devices(self) -> dict:
-        """IMUs with serial, position, state, movement + the EMG SDK."""
+        """Live sensor details for connection and recording screens."""
+        hub = self._plux
+        emg_connected = self.emg_connected
+        emg_state = "connected" if emg_connected else "not connected"
+        if hub and not hub.ready.done() and not hub.closing:
+            emg_state = "connecting..."
         return {
             "imus": [{"serial": s.serial,
                       "position": s.position or None,
                       "state": s.state,
                       "usable": s.usable,
+                      "battery": s.battery if s.usable else None,
                       "movement": s.motion_level() if s.checking else None}
                      for s in self.sensors],
             "emg": {"sdk_found": self.plux_sdk_found(), "address": self.plux_address,
-                    "channels": EMG_CHANNELS},
+                    "channels": EMG_CHANNELS, "state": emg_state, "connected": emg_connected,
+                    "battery": hub.battery if emg_connected else None},
         }
 
     def set_position(self, serial: str, position) -> dict:
@@ -515,6 +657,8 @@ class MovesenseRecorder:
             raise RecorderError("positions_missing",
                                 f"Files given for {sorted(imu_files)} but connected IMUs are {sorted(positions)}")
         emg_file = Path(files["emg"]) if files.get("emg") else None
+        if emg_file and self._plux is not None and not self.emg_connected:
+            raise RecorderError("emg_failed", "Reconnect the PLUX hub before recording")
         if emg_file and not self.plux_sdk_found():
             raise RecorderError("emg_failed", self._plux_sdk_missing_message())
         for f in [emg_file, *imu_files.values()]:
@@ -659,7 +803,13 @@ class MovesenseRecorder:
         ready.set()
         sensors = info["sensors"]
         t0_wall, t0_mono = time.time(), time.monotonic()
-        emg = _PluxRecorder(self.plux_api_dir, self.plux_address) if info["emg"] else None
+        emg = self._plux
+        if not info["emg"]:
+            emg = None
+        elif emg is None:
+            emg = _PluxRecorder(self.plux_api_dir, self.plux_address)
+        if emg:
+            emg.task = None
         self._emg = emg
         error = None
         data_from = None
@@ -668,7 +818,7 @@ class MovesenseRecorder:
                 await self._set_check(False)
                 t0_wall, t0_mono = time.time(), time.monotonic()
             if emg:
-                emg.start(info["emg_file"], t0_mono, t0_wall)
+                emg.start(info["emg_file"], t0_mono, persistent=emg is self._plux)
                 if sys.platform in ("darwin", "win32"):
                     self.message = "Waiting for EMG data before starting data collection..."
                     while not emg.first_frame.is_set():

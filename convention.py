@@ -48,13 +48,14 @@ PROTOCOL = [
     {"step": "MVC_L3", "instruction": "same", "recording": "~8 s", "duration_s": 8, "rest_s": 120},
     {"step": None, "instruction": "Choose your weight (suggestion for beginners: 3 kg women / 6 kg men). "
                                   "Saved in session.json.", "recording": None, "choose_weight": True},
-    {"step": "FAIL_1", "instruction": "Both arms together, one curl every ~3 seconds, until you cannot do "
-                                      "another rep.", "recording": "until failure", "rest_s": 120},
-    {"step": "FAIL_2", "instruction": "same", "recording": "until failure", "rest_s": 120},
-    {"step": "FAIL_3", "instruction": "same", "recording": "until failure", "rest_s": 1200},
-    {"step": "SET_1", "instruction": "Same weight, both arms together, 8 reps.", "recording": "~30 s", "rest_s": 120},
+    {"step": "SET_1", "instruction": "Both arms together, 8 reps, one curl every ~3 seconds.",
+     "recording": "~30 s", "rest_s": 120},
     {"step": "SET_2", "instruction": "same", "recording": "~30 s", "rest_s": 120},
-    {"step": "SET_3", "instruction": "same", "recording": "~30 s", "rest_s": 0},
+    {"step": "SET_3", "instruction": "same", "recording": "~30 s", "rest_s": 120},
+    {"step": "FAIL_1", "instruction": "Same weight, both arms together, one curl every ~3 seconds, until you "
+                                      "cannot do another rep.", "recording": "until failure", "rest_s": 120},
+    {"step": "FAIL_2", "instruction": "same", "recording": "until failure", "rest_s": 120},
+    {"step": "FAIL_3", "instruction": "same", "recording": "until failure", "rest_s": 0},
 ]
 STEPS = [row["step"] for row in PROTOCOL if row["step"]]          # the 13 recorded steps, in order
 EXERCISE = "biceps_curl"

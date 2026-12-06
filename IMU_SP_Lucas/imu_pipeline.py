@@ -1,17 +1,42 @@
 """
-Bilateral wrist-IMU processing for biceps-curl and MVC protocol recordings.
+Bilateral IMU processing for biceps-curl and MVC protocol recordings (4 IMUs: wrist + upper arm, left + right).
 
-Protocol order (chronological by recording timestamp):
-  1–3 : MVC right arm  (sensor 213330002558)
-  4–6 : MVC left arm   (sensor 201730001519)
-  7–9 : Failure sets 1, 2, 3 (bilateral)
-  10–12: 3 x 8-rep sets 1, 2, 3 (bilateral)
+Input : a session folder as defined in RECORDING_CONVENTION.md
+            <Username>_<YYYY-MM-DD>_<HHMM>/IMU/<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<side>-<location>.csv  (+ session.json)
+            side = left | right, location = wrist | arm
+        or that session's IMU/ folder itself,
+        or (legacy) a folder of paired OpenSignals *_<sensor_id>_imu_stream.json files.
+        What each recording is (MVC / failure / set) is read from its step name, see classify().
+        Only the latest recording per step and sensor is used; recordings that session.json marks
+        as "redo" or "failed" are skipped.
+Output: imu_results.json, imu_repetitions.csv and figures, in <session>/ANALYSIS/ for a session folder
+        (or the --output folder).
+
+Analysis runs on the wrist IMUs (ANALYSIS_LOCATION). The arm IMUs are loaded and listed in the results
+but not analysed yet.
+
+Reps (detect_curl_reps): one rep = one lifting + one lowering rotation around the curl axis. Two checks on
+top of the peak detection:
+  - movements that are not curls (picking up / putting down the dumbbell) rotate the forearm much less than
+    a curl: reps rotating less than MIN_ROTATION_FRACTION of the recording's median rep are dropped;
+  - lifting direction (gravity check): the arm hangs down at the start of the recording and at the start of
+    every rep, so rep starts must be closer to that orientation (accelerometer) than the tops of the curl;
+    if not, lifting and lowering were swapped and the detection is run with the direction reversed.
+Each rep also gets its lifting phase (start -> top of the curl), range of motion (lift_angle_deg) and mean
+lifting speed, and its times on the shared session clock (start_ms, lift_end_ms, end_ms = time_ms in the
+CSVs), which is the same clock as the EMG files of that recording.
+
+Legacy protocol order (old JSON recordings only, labelled by position in chronological order):
+  1-3 : MVC right arm  (sensor 213330002558)
+  4-6 : MVC left arm   (sensor 201730001519)
+  7-9 : Failure sets 1, 2, 3 (bilateral)
+  10-12: 3 x 8-rep sets 1, 2, 3 (bilateral)
 
 Dependencies:
   pip install numpy scipy pandas matplotlib
 
 Usage:
-  uv run python IMU_pipeline.py --input . --output IMU_ANALYSIS
+  uv run python IMU_pipeline.py --input <session folder> [--output <output folder>]
 """
 from __future__ import annotations
 
@@ -22,11 +47,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import imu_figures
 import numpy as np
 import pandas as pd
 from scipy.signal import butter, find_peaks, sosfiltfilt
-
-import IMU_plotting_2 as imu_figures
 
 # Corrected sensor-to-side mapping verified against unilateral MVC trials 1-6:
 #   213330002558 -> right wrist (recordings 1-3)
@@ -58,11 +82,22 @@ PROTOCOL_STEPS = [
     {"step": 12, "condition": "set_8reps", "trial": 3, "label": "8-Rep Set 3", "is_mvc": False, "expected_reps": 8},
 ]
 
-DEFAULT_SAMPLE_RATE_HZ = 52.0
+DEFAULT_SAMPLE_RATE_HZ = 52.0            # legacy JSON recordings
+CSV_FALLBACK_SAMPLE_RATE_HZ = 104.0      # session CSVs: only used if the time column is unusable
+
+# Session-folder input (RECORDING_CONVENTION.md)
+IMU_FILE_RE = re.compile(
+    r"^(?P<step>[A-Z0-9_]+?)_(?P<date>\d{4}-\d{2}-\d{2})_(?P<time>\d{6})"
+    r"_IMU_(?P<side>left|right)-(?P<location>wrist|arm)\.csv$"
+)
+SIDES = ("left", "right")
+ANALYSIS_LOCATION = "wrist"              # rep detection and metrics run on this IMU
+SET_EXPECTED_REPS = None                 # reps per normal set, if fixed (None = not checked)
 LOWPASS_HZ = 5.0
 MIN_PHASE_DISTANCE_S = 0.65
 MIN_REP_DURATION_S = 0.60
 MAX_REP_DURATION_S = 8.0
+MIN_ROTATION_FRACTION = 0.5              # keep reps rotating >= half the median rep (up + down)
 
 
 @dataclass
@@ -75,6 +110,8 @@ class Recording:
     gyro: np.ndarray
     sample_rate_hz: float
     source: str
+    location: str = "wrist"
+    t0_ms: float = 0.0                   # time_ms of the first sample (session CSVs: shared session clock)
 
 
 def _xyz(item: dict[str, Any]) -> list[float]:
@@ -166,6 +203,52 @@ def load_imu_recording(path: Path, sensor_id: str, side: str) -> Recording:
     )
 
 
+CSV_COLUMNS = ["time_ms", "acc_x", "acc_y", "acc_z", "gyro_x", "gyro_y", "gyro_z"]
+
+
+def load_imu_csv(path: Path, side: str, location: str, recording_id: str) -> Recording:
+    """One IMU CSV: time_ms, acc_x/y/z, gyro_x/y/z (+ magn_x/y/z, not used), one row per sample."""
+    df = pd.read_csv(path)
+    missing = [c for c in CSV_COLUMNS if c not in df.columns]
+    if missing:
+        raise ValueError(f"{path.name}: missing column(s) {missing}; found {list(df.columns)}")
+    df = df.dropna(subset=CSV_COLUMNS).sort_values("time_ms")
+    if len(df) < 20:
+        raise ValueError(f"Too few IMU samples in {path.name}: {len(df)}")
+
+    t_ms = df["time_ms"].to_numpy(float)
+    acc = apply_axis_signs(df[["acc_x", "acc_y", "acc_z"]].to_numpy(float), side)
+    gyro = apply_axis_signs(df[["gyro_x", "gyro_y", "gyro_z"]].to_numpy(float), side)
+
+    dt = np.diff(t_ms)
+    dt = dt[dt > 0]
+    fs = 1000.0 / float(np.median(dt)) if len(dt) else CSV_FALLBACK_SAMPLE_RATE_HZ
+    if not np.isfinite(fs) or fs <= 0 or fs > 500:
+        fs = CSV_FALLBACK_SAMPLE_RATE_HZ
+
+    # Samples arrive over Bluetooth at slightly uneven intervals (e.g. 7.7-11.7 ms at 104 Hz). The filters,
+    # peak distances and angle sums below assume one sample every 1/fs, so re-sample onto an even grid.
+    t_ms, keep = np.unique(t_ms, return_index=True)
+    acc, gyro = acc[keep], gyro[keep]
+    grid = np.arange(t_ms[0], t_ms[-1], 1000.0 / fs)
+    acc = np.column_stack([np.interp(grid, t_ms, acc[:, i]) for i in range(3)])
+    gyro = np.column_stack([np.interp(grid, t_ms, gyro[:, i]) for i in range(3)])
+    t_ms = grid
+
+    return Recording(
+        sensor_id=f"{side}-{location}",
+        side=side,
+        recording_id=recording_id,
+        time_s=(t_ms - t_ms[0]) / 1000.0,      # seconds from this file's first sample
+        acc=acc,
+        gyro=gyro,
+        sample_rate_hz=fs,
+        source=path.name,
+        location=location,
+        t0_ms=float(t_ms[0]),                  # time_ms = shared clock of all files of this recording (EMG too)
+    )
+
+
 def lowpass(data: np.ndarray, fs: float, cutoff_hz: float = LOWPASS_HZ):
     cutoff = min(cutoff_hz, fs * 0.45)
     if len(data) < 16 or cutoff <= 0:
@@ -187,7 +270,9 @@ def preprocess_recording(rec: Recording):
     return acc_f, gyro_f, gyro_bias
 
 
-def _dominant_curl_axis(gyro_filtered: np.ndarray) -> np.ndarray:
+def _dominant_curl_axis(gyro_filtered: np.ndarray, flip: bool = False) -> np.ndarray:
+    """Rotation around the main (curl) axis; the first movement in the file is taken as lifting (positive).
+    flip=True reverses it (used when the gravity check finds that the first movement was not a lift)."""
     centered = gyro_filtered - np.mean(gyro_filtered, axis=0)
     _, _, vt = np.linalg.svd(centered, full_matrices=False)
     axis = vt[0]
@@ -198,7 +283,7 @@ def _dominant_curl_axis(gyro_filtered: np.ndarray) -> np.ndarray:
         window = proj[first_idx : min(len(proj), first_idx + 40)]
         if np.sum(window) < 0:
             proj = -proj
-    return proj
+    return -proj if flip else proj
 
 
 def _expand_to_zero_crossing(signal: np.ndarray, peak_idx: int, direction: int, max_samples: int) -> int:
@@ -215,11 +300,11 @@ def _expand_to_zero_crossing(signal: np.ndarray, peak_idx: int, direction: int, 
     return idx
 
 
-def detect_repetitions(gyro_filtered: np.ndarray, fs: float):
+def detect_repetitions(gyro_filtered: np.ndarray, fs: float, flip: bool = False):
     magnitude = np.linalg.norm(gyro_filtered, axis=1)
     smooth_mag = lowpass(magnitude, fs, cutoff_hz=3.5)
 
-    dom = lowpass(_dominant_curl_axis(gyro_filtered), fs, cutoff_hz=3.0)
+    dom = lowpass(_dominant_curl_axis(gyro_filtered, flip), fs, cutoff_hz=3.0)
     ref_amp = float(np.percentile(np.abs(dom), 95))
     if ref_amp <= 0:
         return smooth_mag, np.empty(0, dtype=int), [], 0.0
@@ -254,27 +339,82 @@ def detect_repetitions(gyro_filtered: np.ndarray, fs: float):
     return smooth_mag, peaks_arr, reps, min_height
 
 
+def _curl_reps(gyro_filtered: np.ndarray, fs: float, flip: bool):
+    """detect_repetitions + lifting phase, range of motion and the non-curl filter, for one direction."""
+    _, _, bounds, threshold = detect_repetitions(gyro_filtered, fs, flip)
+    curl = lowpass(_dominant_curl_axis(gyro_filtered, flip), fs, cutoff_hz=3.0)   # same signal as the detection
+    reps = []
+    for start, end in bounds:
+        lift_peak = start + int(np.argmax(curl[start:end + 1]))
+        down = np.where(curl[lift_peak:end + 1] <= 0)[0]          # top of the curl: rotation turns to lowering
+        top = lift_peak + int(down[0]) if len(down) else lift_peak
+        lower_peak = top + int(np.argmin(curl[top:end + 1]))
+        reps.append({"start": start, "lift_peak": lift_peak, "top": top, "lower_peak": lower_peak, "end": end,
+                     "lift_angle_deg": float(np.clip(curl[start:top + 1], 0, None).sum() / fs),
+                     "rotation_deg": float(np.abs(curl[start:end + 1]).sum() / fs)})
+    if reps:
+        floor = MIN_ROTATION_FRACTION * float(np.median([r["rotation_deg"] for r in reps]))
+        reps = [r for r in reps if r["rotation_deg"] >= floor]
+    return reps, threshold
+
+
+def _lifting_is_flipped(reps, acc: np.ndarray, fs: float) -> bool:
+    """Gravity check: rep starts (arm hanging) must be closer to the orientation at the start of the
+    recording (arm hanging) than the tops of the curl. If not, lifting and lowering are swapped."""
+    if not reps:
+        return False
+    hanging = np.median(acc[:max(5, int(fs))], axis=0)
+
+    def angle(i):
+        a = np.median(acc[max(0, i - 5):i + 5], axis=0)
+        cos = a @ hanging / (np.linalg.norm(a) * np.linalg.norm(hanging))
+        return float(np.degrees(np.arccos(np.clip(cos, -1, 1))))
+
+    return bool(np.median([angle(r["start"]) for r in reps]) > np.median([angle(r["top"]) for r in reps]))
+
+
+def detect_curl_reps(acc_filtered: np.ndarray, gyro_filtered: np.ndarray, fs: float):
+    """Reps as dicts with sample indices (start, lift_peak, top, lower_peak, end) and lift_angle_deg,
+    plus the detection threshold and whether the lifting direction had to be reversed."""
+    reps, threshold = _curl_reps(gyro_filtered, fs, flip=False)
+    flipped = _lifting_is_flipped(reps, acc_filtered, fs)
+    if flipped:
+        reps, threshold = _curl_reps(gyro_filtered, fs, flip=True)
+    return reps, threshold, flipped
+
+
+def _loss(series: pd.Series, k: int):
+    start, end = float(series.iloc[:k].mean()), float(series.iloc[-k:].mean())
+    return round(100.0 * (start - end) / start, 2) if start > 0 else 0.0
+
+
 def _compute_fatigue_metrics(df: pd.DataFrame) -> dict[str, Any]:
+    """First vs last reps. Speeds are taken in the LIFTING phase only: near failure the weight is often
+    lowered faster (dropped), so the peak speed of the whole rep rises while lifting slows down.
+    Velocity loss = loss of mean lifting speed (Sanchez-Medina & Gonzalez-Badillo 2011)."""
     if df.empty or len(df) < 2:
         return {
             "initial_peak_speed": None,
             "final_peak_speed": None,
             "velocity_loss_percent": None,
+            "peak_velocity_loss_percent": None,
+            "rom_loss_percent": None,
             "duration_change_percent": None,
         }
     k = min(3, max(1, len(df) // 3))
-    init_spd = float(df["peak_angular_speed"].iloc[:k].mean())
-    final_spd = float(df["peak_angular_speed"].iloc[-k:].mean())
-    vel_loss = round(100.0 * (init_spd - final_spd) / init_spd, 2) if init_spd > 0 else 0.0
+    init_spd = float(df["peak_lift_angular_speed"].iloc[:k].mean())
+    final_spd = float(df["peak_lift_angular_speed"].iloc[-k:].mean())
 
     init_dur = float(df["duration_s"].iloc[:k].mean())
     final_dur = float(df["duration_s"].iloc[-k:].mean())
     dur_change = round(100.0 * (final_dur - init_dur) / init_dur, 2) if init_dur > 0 else 0.0
 
     return {
-        "initial_peak_speed": round(init_spd, 4),
+        "initial_peak_speed": round(init_spd, 4),                               # peak lifting speed
         "final_peak_speed": round(final_spd, 4),
-        "velocity_loss_percent": vel_loss,
+        "velocity_loss_percent": _loss(df["mean_lift_angular_speed"], k),       # mean lifting speed
+        "peak_velocity_loss_percent": _loss(df["peak_lift_angular_speed"], k),  # peak lifting speed
+        "rom_loss_percent": _loss(df["lift_angle_deg"], k),                     # range of motion while lifting
         "duration_change_percent": dur_change,
     }
 
@@ -293,36 +433,43 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         trim = int(2.0 * rec.sample_rate_hz)
         hold_gyro = gyro_f[trim:-trim] if len(gyro_f) > 2 * trim + 10 else gyro_f
         hold_mag = np.linalg.norm(hold_gyro, axis=1)
-        fatigue = {
-            "initial_peak_speed": None,
-            "final_peak_speed": None,
-            "velocity_loss_percent": None,
-            "duration_change_percent": None,
-        }
+        fatigue = _compute_fatigue_metrics(df)
+        lifting_direction_reversed = None
         mvc_stability = {
             "hold_mean_angular_speed": round(float(np.mean(hold_mag)), 4),
             "hold_rms_angular_speed": round(float(np.sqrt(np.mean(hold_mag ** 2))), 4),
             "hold_max_angular_speed": round(float(np.max(hold_mag)), 4),
         }
     else:
-        smooth_mag, peaks, rep_bounds, threshold = detect_repetitions(gyro_f, rec.sample_rate_hz)
+        fs = rec.sample_rate_hz
+        curl_reps, threshold, lifting_direction_reversed = detect_curl_reps(acc_f, gyro_f, fs)
+        rep_bounds = [(r["start"], r["end"]) for r in curl_reps]
+        peaks = np.asarray(sorted(p for r in curl_reps for p in (r["lift_peak"], r["lower_peak"])), dtype=int)
         mvc_stability = None
+
+        def clock_ms(i):        # shared session clock (time_ms in the CSVs, same as the EMG)
+            return round(rec.t0_ms + 1000.0 * float(rec.time_s[i]), 1)
+
         rep_rows = []
-        for rep_no, (start, end) in enumerate(rep_bounds, start=1):
-            segment = gyro_f[start:end + 1]
-            duration = (end - start) / rec.sample_rate_hz
-            seg_mag = np.linalg.norm(segment, axis=1)
-            integrated_activity = float(integrate(seg_mag, dx=1.0 / rec.sample_rate_hz))
-            peak_speed = float(np.max(seg_mag))
-            mean_speed = float(np.mean(seg_mag))
+        for rep_no, r in enumerate(curl_reps, start=1):
+            start, top, end = r["start"], r["top"], r["end"]
+            seg_mag = np.linalg.norm(gyro_f[start:end + 1], axis=1)
+            lift_mag = np.linalg.norm(gyro_f[start:top + 1], axis=1)
             rep_rows.append({
                 "rep": rep_no,
                 "start_s": round(float(rec.time_s[start]), 4),
                 "end_s": round(float(rec.time_s[end]), 4),
-                "duration_s": round(float(duration), 4),
-                "peak_angular_speed": round(peak_speed, 4),
-                "mean_angular_speed": round(mean_speed, 4),
-                "integrated_angular_activity": round(integrated_activity, 4),
+                "start_ms": clock_ms(start),
+                "lift_end_ms": clock_ms(top),
+                "end_ms": clock_ms(end),
+                "duration_s": round(float(rec.time_s[end] - rec.time_s[start]), 4),
+                "lift_s": round(float(rec.time_s[top] - rec.time_s[start]), 4),
+                "lift_angle_deg": round(r["lift_angle_deg"], 2),
+                "peak_angular_speed": round(float(np.max(seg_mag)), 4),
+                "mean_angular_speed": round(float(np.mean(seg_mag)), 4),
+                "peak_lift_angular_speed": round(float(np.max(lift_mag)), 4),
+                "mean_lift_angular_speed": round(float(np.mean(lift_mag)), 4),
+                "integrated_angular_activity": round(float(integrate(seg_mag, dx=1.0 / fs)), 4),
             })
         df = pd.DataFrame(rep_rows)
         fatigue = _compute_fatigue_metrics(df)
@@ -342,7 +489,10 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         "sample_count": len(rec.time_s),
         "expected_repetitions": protocol["expected_reps"],
         "detected_repetitions": len(df),
+        "lifting_direction_reversed": lifting_direction_reversed,
         "mean_rep_duration_s": _mean(df, "duration_s"),
+        "mean_lift_angle_deg": _mean(df, "lift_angle_deg"),
+        "mean_lift_angular_speed": _mean(df, "mean_lift_angular_speed"),
         "mean_peak_angular_speed": _mean(df, "peak_angular_speed"),
         "mean_angular_speed": _mean(df, "mean_angular_speed"),
         "mean_integrated_angular_activity": _mean(df, "integrated_angular_activity"),
@@ -407,6 +557,126 @@ def _get_protocol_meta(index_zero_based: int) -> dict[str, Any]:
     }
 
 
+def classify(label: str) -> dict[str, Any]:
+    """Protocol info from a step name (same rules as emg_pipeline.classify): mvc | failure | set | rest | unknown."""
+    s = label.lower()
+    nums = re.findall(r"\d+", s)
+    trial = int(nums[-1]) if nums else 1
+    m = re.search(r"mvc[_\- ]?(right|left|r|l)", s)
+    if m:
+        side = "right" if m.group(1).startswith("r") else "left"
+        return {"condition": f"mvc_{side}", "trial": trial, "label": f"MVC {side.title()} {trial}",
+                "is_mvc": True, "expected_reps": 0}
+    if "rest" in s:
+        return {"condition": "rest", "trial": trial, "label": f"Rest {trial}", "is_mvc": False, "expected_reps": None}
+    if "fail" in s:
+        return {"condition": "failure", "trial": trial, "label": f"Failure {trial}",
+                "is_mvc": False, "expected_reps": None}
+    if re.search(r"rep|set|fixed|light", s):
+        return {"condition": "set", "trial": trial, "label": f"Set {trial}",
+                "is_mvc": False, "expected_reps": SET_EXPECTED_REPS}
+    return {"condition": "unknown", "trial": trial, "label": label, "is_mvc": False, "expected_reps": None}
+
+
+def is_session_folder(folder) -> bool:
+    """True for a session folder following RECORDING_CONVENTION.md (has an IMU/ subfolder)."""
+    return (Path(folder) / "IMU").is_dir()
+
+
+def resolve_session_dir(folder) -> Path:
+    """Accept the session folder or its IMU/ subfolder; return the session folder."""
+    folder = Path(folder)
+    if not is_session_folder(folder) and folder.resolve().name.upper() == "IMU" and any(folder.glob("*_IMU_*.csv")):
+        return folder.resolve().parent
+    return folder
+
+
+def _find_legacy(folder: Path) -> list[dict[str, Any]]:
+    """Old paired JSON recordings: the n-th recording (sorted by ID) is step n of PROTOCOL_STEPS."""
+    groups = []
+    for idx, (recording_id, sensor_files) in enumerate(sorted(discover_recordings(folder).items())):
+        groups.append({
+            "protocol": _get_protocol_meta(idx),
+            "recording_id": recording_id,
+            "files": {(SENSOR_SIDES[sid], "wrist"): path for sid, path in sensor_files.items()},
+            "sensor_ids": {(SENSOR_SIDES[sid], "wrist"): sid for sid in sensor_files},
+            "format": "json",
+        })
+    return groups
+
+
+def find_recordings(folder) -> tuple[list[dict[str, Any]], list[str]]:
+    """All analysable recordings in `folder` as groups (one group = one step, up to 4 IMU files), plus warnings.
+
+    Session folder (RECORDING_CONVENTION.md): IMU/<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<side>-<location>.csv.
+      Only the latest file per step and sensor is used; files that session.json marks as
+      "redo" or "failed" are skipped. Groups are in chronological order.
+    Any other folder: legacy paired JSON recordings, labelled by their position in time.
+    """
+    folder = Path(folder)
+    if not is_session_folder(folder):
+        return _find_legacy(folder), []
+
+    info_file = folder / "session.json"
+    info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.is_file() else {}
+    skipped = {Path(f).name for r in info.get("recordings", [])
+               if r.get("status") in ("redo", "failed") for f in r.get("files", [])}
+
+    latest, misnamed = {}, []              # (step, side, location) -> ((date, time), path)
+    for p in sorted((folder / "IMU").iterdir()):
+        if not p.is_file() or p.name.startswith("."):          # e.g. .DS_Store
+            continue
+        m = IMU_FILE_RE.match(p.name)
+        if not m:
+            misnamed.append(p.name)
+            continue
+        if p.name in skipped:
+            continue
+        key, stamp = (m["step"], m["side"], m["location"]), (m["date"], m["time"])
+        if key not in latest or stamp > latest[key][0]:
+            latest[key] = (stamp, p)
+
+    by_step: dict[str, dict[str, Any]] = {}
+    for (step, side, location), (stamp, path) in latest.items():
+        g = by_step.setdefault(step, {"files": {}, "stamps": []})
+        g["files"][(side, location)] = path
+        g["stamps"].append(stamp)
+
+    warnings, groups, not_analysed = [], [], []
+    for step, g in sorted(by_step.items(), key=lambda kv: min(kv[1]["stamps"])):
+        protocol = classify(step)
+        if protocol["condition"] in ("rest", "unknown"):
+            not_analysed.append(step)
+            continue
+        date, time = min(g["stamps"])
+        if not protocol["is_mvc"]:      # MVC trials may be recorded one arm at a time
+            absent = [f"{s}-{loc}" for s in SIDES for loc in ("wrist", "arm") if (s, loc) not in g["files"]]
+            if absent:
+                warnings.append(f"{step}: no file for {', '.join(absent)}")
+        groups.append({"protocol": protocol, "recording_id": f"{step}_{date}_{time}",
+                       "files": g["files"], "format": "csv"})
+    for i, group in enumerate(groups, start=1):
+        group["protocol"]["step"] = i       # position in the session, for display only
+
+    if not_analysed:
+        warnings.append(f"Not analysed (rest or not recognised from the name): {', '.join(not_analysed)}")
+    if misnamed:
+        warnings.append("Files in IMU/ that do not follow RECORDING_CONVENTION.md and were skipped: "
+                        f"{', '.join(sorted(misnamed))}")
+    return groups, warnings
+
+
+def load_group(group: dict[str, Any]) -> dict[tuple[str, str], Recording]:
+    """Load every IMU file of one group -> {(side, location): Recording}."""
+    recs = {}
+    for (side, location), path in group["files"].items():
+        if group["format"] == "csv":
+            recs[(side, location)] = load_imu_csv(path, side, location, group["recording_id"])
+        else:
+            recs[(side, location)] = load_imu_recording(path, group["sensor_ids"][(side, location)], side)
+    return recs
+
+
 def _fmt_pct(val: Any) -> str:
     return f"{val:.2f}%" if val is not None else "N/A"
 
@@ -469,44 +739,65 @@ def _print_rep_summary(all_results: list[dict[str, Any]]) -> None:
     print("-" * len(header) + "\n")
 
 
-def run_pipeline(input_dir: Path, output_dir: Path):
+def run_pipeline(input_dir: Path, output_dir: Path | None = None):
+    session_dir = resolve_session_dir(input_dir)
+    session_format = is_session_folder(session_dir)
+    if output_dir is None:
+        output_dir = session_dir / "ANALYSIS" if session_format else Path("IMU_ANALYSIS")
     output_dir.mkdir(parents=True, exist_ok=True)
-    recording_groups = discover_recordings(input_dir)
-    if not recording_groups:
+
+    groups, warnings = find_recordings(session_dir)
+    if not groups:
+        if session_format:
+            raise FileNotFoundError(
+                f"No analysable recordings in {session_dir / 'IMU'}. Expected files named "
+                "<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<side>-<location>.csv (see RECORDING_CONVENTION.md)."
+            )
         raise FileNotFoundError(
-            "No paired-format *_<sensor_id>_imu_stream.json files found. "
-            "Extract the OpenSignals ZIP first."
+            f"Nothing to analyse in {session_dir}. Pass a session folder (with an IMU/ subfolder) or a folder "
+            "with extracted *_<sensor_id>_imu_stream.json files (OpenSignals ZIP)."
         )
 
     all_results = []
     all_rep_tables = []
     plot_payload = {}
-    for idx, (recording_id, sensor_files) in enumerate(sorted(recording_groups.items())):
-        protocol = _get_protocol_meta(idx)
+    for group in groups:
+        protocol = group["protocol"]
+        recording_id = group["recording_id"]
         group_result = {
             "protocol_step": protocol["step"],
             "condition": protocol["condition"],
             "trial": protocol["trial"],
             "label": protocol["label"],
             "recording_id": recording_id,
+            "sensors": {},
             "sides": {},
         }
-        for sensor_id, side in SENSOR_SIDES.items():
-            path = sensor_files.get(sensor_id)
-            if path is None:
-                continue
-            rec = load_imu_recording(path, sensor_id, side)
-            summary, reps, signals = analyse_one(rec, protocol)
-            group_result["sides"][side] = summary
-            if not reps.empty:
-                reps.insert(0, "protocol_step", protocol["step"])
-                reps.insert(1, "condition", protocol["condition"])
-                reps.insert(2, "trial", protocol["trial"])
-                reps.insert(3, "label", protocol["label"])
-                reps.insert(4, "recording_id", recording_id)
-                reps.insert(5, "side", side)
-                all_rep_tables.append(reps)
-            plot_payload.setdefault(side, []).append((recording_id, signals))
+        recordings = load_group(group)
+        for side in SIDES:
+            for location in ("wrist", "arm"):
+                rec = recordings.get((side, location))
+                if rec is None:
+                    continue
+                group_result["sensors"][f"{side}_{location}"] = {
+                    "source_file": rec.source,
+                    "sample_rate_hz": round(rec.sample_rate_hz, 3),
+                    "sample_count": len(rec.time_s),
+                    "duration_s": round(float(rec.time_s[-1]), 3),
+                }
+                if location != ANALYSIS_LOCATION:
+                    continue
+                summary, reps, signals = analyse_one(rec, protocol)
+                group_result["sides"][side] = summary
+                if not reps.empty:
+                    reps.insert(0, "protocol_step", protocol["step"])
+                    reps.insert(1, "condition", protocol["condition"])
+                    reps.insert(2, "trial", protocol["trial"])
+                    reps.insert(3, "label", protocol["label"])
+                    reps.insert(4, "recording_id", recording_id)
+                    reps.insert(5, "side", side)
+                    all_rep_tables.append(reps)
+                plot_payload.setdefault(side, []).append((recording_id, signals))
 
         left = group_result["sides"].get("left", {})
         right = group_result["sides"].get("right", {})
@@ -532,33 +823,49 @@ def run_pipeline(input_dir: Path, output_dir: Path):
     rep_df = pd.concat(all_rep_tables, ignore_index=True) if all_rep_tables else pd.DataFrame()
     rep_df.to_csv(output_dir / "imu_repetitions.csv", index=False)
 
+    limitations = [
+        ("Rep detection and metrics use the wrist IMUs only; the arm IMUs are loaded but not analysed yet."
+         if session_format else "One IMU per wrist cannot directly measure elbow joint angle or elbow ROM."),
+        "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
+        "MVC trials are isometric holds; dynamic repetition counts are omitted for MVC.",
+        "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s.",
+    ]
     output = {
-        "method": "wrist IMU dominant-axis curl cycle detection; protocol-aware MVC, failure, and 8-rep set analysis",
-        "sensor_mapping": SENSOR_SIDES,
+        "method": "wrist IMU dominant-axis curl cycle detection; protocol-aware MVC, failure, and set analysis",
+        "input_format": "session_csv" if session_format else "legacy_json",
+        "session": session_dir.name,
+        "analysed_location": ANALYSIS_LOCATION,
         "axis_signs_xyz": {side: list(signs) for side, signs in AXIS_SIGNS.items()},
-        "protocol_steps": PROTOCOL_STEPS,
-        "measurement_limitations": [
-            "One IMU per wrist cannot directly measure elbow joint angle or elbow ROM.",
-            "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
-            "MVC trials (steps 1-6) are isometric holds; dynamic repetition counts are omitted for MVC.",
-            "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s.",
-        ],
+        "protocol_steps": [g["protocol"] for g in groups],
+        "measurement_limitations": limitations,
+        "warnings": warnings,
         "recordings": all_results,
     }
+    if not session_format:
+        output["sensor_mapping"] = SENSOR_SIDES
     (output_dir / "imu_results.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
     imu_figures.make_all(plot_payload, output_dir)
 
     print(f"Processed {len(all_results)} recording group(s).")
+    if warnings:
+        print("Warnings:", *warnings, sep="\n  - ")
     _print_rep_summary(all_results)
     print(f"Results: {output_dir / 'imu_results.json'}")
     print(f"Repetitions: {output_dir / 'imu_repetitions.csv'}")
     return output
 
 
+def process_session(session_dir) -> dict:
+    """Entry point for the backend (same name as emg_pipeline.process_session): writes <session>/ANALYSIS/."""
+    return run_pipeline(Path(session_dir))
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Process bilateral wrist IMU recordings.")
-    parser.add_argument("--input", default=Path("."), type=Path, help="Directory containing extracted JSON files")
-    parser.add_argument("--output", default=Path("IMU_ANALYSIS"), type=Path)
+    parser = argparse.ArgumentParser(description="Process bilateral IMU recordings (wrist + arm, left + right).")
+    parser.add_argument("--input", default=Path("."), type=Path,
+                        help="Session folder (or its IMU/ folder); legacy: folder with extracted JSON files")
+    parser.add_argument("--output", default=None, type=Path,
+                        help="Output folder (default: <session>/ANALYSIS, legacy: IMU_ANALYSIS)")
     args = parser.parse_args()
     run_pipeline(args.input, args.output)
 
