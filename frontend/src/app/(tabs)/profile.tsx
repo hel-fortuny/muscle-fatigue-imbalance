@@ -1,3 +1,14 @@
+/**
+ * Profile screen
+ *
+ * Displays the locally stored user profile and allows the user
+ * to edit personal information and training experience.
+ *
+ * Changes are held in a temporary draft until explicitly saved.
+ * Logging out removes the locally stored profile and returns
+ * the user to the welcome screen.
+ */
+
 import { UserProfile, getUser, removeUser, saveUser } from '@/services/userStorage';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -7,11 +18,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
     const router = useRouter();
+
+    // Stored user profile and error feedback
     const [user, setUser] = useState<UserProfile | null>(null);
     const [error, setError] = useState('');
+
+    // Editing state and temporary profile draft
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState<UserProfile | null>(null);
 
+    // Reload the stored profile whenever the screen gains focus
     useFocusEffect(
         useCallback(() => {
             async function loadUser() {
@@ -27,7 +43,8 @@ export default function ProfileScreen() {
         }, [])
     );
 
-
+    // Create a temporary copy of the profile for editing.
+    // The stored profile remains unchanged until the draft is saved.
     function handleEdit() {
         if (!user) return;
 
@@ -36,15 +53,19 @@ export default function ProfileScreen() {
         setError('');
     }
 
+    // Discard unsaved changes and return to read-only mode
     function handleCancel() {
         setEditing(false);
         setDraft(null);
         setError('');
     }
 
+    // Validate and save the edited profile
     async function handleSave() {
         if (!draft) return;
 
+        // Ensure that names are present and numerical values
+        // are finite and positive
         if (
             !draft.firstName.trim() ||
             !draft.lastName.trim() ||
@@ -60,7 +81,10 @@ export default function ProfileScreen() {
         }
 
         try {
+            // Persist the updated profile in local storage
             await saveUser(draft);
+
+            // Update the displayed profile and exit editing mode
             setUser(draft);
             setEditing(false);
             setDraft(null);
@@ -70,7 +94,8 @@ export default function ProfileScreen() {
         }
     }
 
-
+    // Remove the local user profile and return to onboarding.
+    // This is a local logout, not a backend authentication operation.
     async function handleLogout() {
         try {
             await removeUser();
@@ -85,17 +110,21 @@ export default function ProfileScreen() {
         <SafeAreaView style={styles.container}>
             <ScrollView contentContainerStyle={styles.content}>
 
+                {/* Screen title */}
                 <Text style={styles.title}>Profile</Text>
 
+                {/* Display profile content when a user is available */}
                 {user && (
                     <>
+                        {/* Profile header with avatar, name and email */}
                         <View style={styles.header}>
                             <View style={styles.avatar}>
                                 <Ionicons name="person-outline" size={40} color="#3659E3" />
                             </View>
 
+                            {/* Switch between editable name fields and read-only text */}
                             {editing && draft ? (
-                                <View style={{ flexDirection: 'row', gap: 8 }}>
+                                <View style={styles.nameInputRow}>
                                     <TextInput
                                         style={styles.nameInput}
                                         value={draft.firstName}
@@ -118,12 +147,15 @@ export default function ProfileScreen() {
                                 </Text>
                             )}
 
+                            {/* Email is currently read-only */}
                             <Text style={styles.email}>{user.email}</Text>
                         </View>
 
+                        {/* Personal information card */}
                         <View style={styles.card}>
                             <Text style={styles.cardTitle}>Personal information</Text>
 
+                            {/* Age */}
                             <View style={styles.infoRow}>
                                 <Text style={styles.label}>Age</Text>
 
@@ -141,6 +173,7 @@ export default function ProfileScreen() {
                                 )}
                             </View>
 
+                            {/* Height */}
                             <View style={styles.infoRow}>
                                 <Text style={styles.label}>Height</Text>
 
@@ -158,6 +191,7 @@ export default function ProfileScreen() {
                                 )}
                             </View>
 
+                            {/* Weight */}
                             <View style={styles.infoRow}>
                                 <Text style={styles.label}>Weight</Text>
 
@@ -175,6 +209,7 @@ export default function ProfileScreen() {
                                 )}
                             </View>
 
+                            {/* Training experience selection */}
                             <View style={styles.infoRow}>
                                 <Text style={styles.label}>Training experience</Text>
 
@@ -201,12 +236,14 @@ export default function ProfileScreen() {
                             </View>
                         </View>
 
+                        {/* Enter editing mode */}
                         {!editing && (
                             <Pressable style={styles.editButton} onPress={handleEdit}>
                                 <Text style={styles.editText}>Edit profile</Text>
                             </Pressable>
                         )}
 
+                        {/* Save or discard changes while editing */}
                         {editing && (
                             <>
                                 <Pressable style={styles.saveButton} onPress={handleSave}>
@@ -219,6 +256,7 @@ export default function ProfileScreen() {
                             </>
                         )}
 
+                        {/* Logout is available outside editing mode */}
                         {!editing && (
                             <Pressable style={styles.logoutButton} onPress={handleLogout}>
                                 <Text style={styles.logoutText}>Log out</Text>
@@ -227,6 +265,7 @@ export default function ProfileScreen() {
                     </>
                 )}
 
+                {/* Display profile loading, saving or logout errors */}
                 {error !== '' && (
                     <Text style={styles.error}>{error}</Text>
                 )}
@@ -236,7 +275,10 @@ export default function ProfileScreen() {
     );
 }
 
+// Screen styling
 const styles = StyleSheet.create({
+
+    // Main layout and responsive content width
     container: {
         flex: 1,
         backgroundColor: '#F5F5F5',
@@ -252,6 +294,8 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#222222',
     },
+
+    // Profile header and avatar
     header: {
         alignItems: 'center',
         marginVertical: 32,
@@ -275,6 +319,8 @@ const styles = StyleSheet.create({
         color: '#666666',
         marginTop: 6,
     },
+
+    // Personal information card
     card: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
@@ -286,6 +332,8 @@ const styles = StyleSheet.create({
         color: '#222222',
         marginBottom: 12,
     },
+
+    // Information rows, labels and displayed values
     infoRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -302,23 +350,49 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         color: '#222222',
     },
-    logoutButton: {
+
+    // Editable name fields
+    nameInputRow: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    nameInput: {
         borderWidth: 1,
-        borderColor: '#C62828',
-        borderRadius: 12,
-        padding: 16,
-        alignItems: 'center',
-        marginTop: 24,
+        borderColor: '#DDDDDD',
+        borderRadius: 8,
+        padding: 10,
+        width: 130,
+        fontSize: 18,
+        textAlign: 'center',
+        color: '#222222',
     },
-    logoutText: {
-        color: '#C62828',
-        fontSize: 16,
-        fontWeight: 'bold',
+
+    // Editable numerical fields
+    inlineInput: {
+        borderWidth: 1,
+        borderColor: '#DDDDDD',
+        borderRadius: 8,
+        padding: 8,
+        width: 90,
+        fontSize: 14,
+        textAlign: 'right',
+        color: '#222222',
     },
-    error: {
-        color: '#C62828',
-        marginTop: 12,
+
+    // Training experience selection options
+    option: {
+        borderWidth: 1,
+        borderColor: '#DDDDDD',
+        borderRadius: 10,
+        padding: 14,
+        marginTop: 10,
     },
+    selectedOption: {
+        backgroundColor: '#E8EDFF',
+        borderColor: '#3659E3',
+    },
+
+    // Edit and cancel buttons
     editButton: {
         borderWidth: 1,
         borderColor: '#3659E3',
@@ -332,28 +406,8 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
     },
-    input: {
-        backgroundColor: '#FFFFFF',
-        borderWidth: 1,
-        borderColor: '#DDDDDD',
-        borderRadius: 10,
-        padding: 14,
-        fontSize: 16,
-        marginTop: 6,
-        marginBottom: 16,
-        color: '#222222',
-    },
-    option: {
-        borderWidth: 1,
-        borderColor: '#DDDDDD',
-        borderRadius: 10,
-        padding: 14,
-        marginTop: 10,
-    },
-    selectedOption: {
-        backgroundColor: '#E8EDFF',
-        borderColor: '#3659E3',
-    },
+
+    // Save changes button
     saveButton: {
         backgroundColor: '#3659E3',
         borderRadius: 12,
@@ -366,24 +420,25 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
     },
-    inlineInput: {
+
+    // Logout button
+    logoutButton: {
         borderWidth: 1,
-        borderColor: '#DDDDDD',
-        borderRadius: 8,
-        padding: 8,
-        width: 90,
-        fontSize: 14,
-        textAlign: 'right',
-        color: '#222222',
+        borderColor: '#C62828',
+        borderRadius: 12,
+        padding: 16,
+        alignItems: 'center',
+        marginTop: 24,
     },
-    nameInput: {
-        borderWidth: 1,
-        borderColor: '#DDDDDD',
-        borderRadius: 8,
-        padding: 10,
-        width: 130,
-        fontSize: 18,
-        textAlign: 'center',
-        color: '#222222',
+    logoutText: {
+        color: '#C62828',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+
+    // Error feedback
+    error: {
+        color: '#C62828',
+        marginTop: 12,
     },
 });

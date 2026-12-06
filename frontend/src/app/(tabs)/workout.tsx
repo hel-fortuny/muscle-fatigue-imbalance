@@ -1,3 +1,14 @@
+/**
+ * Workout screen
+ *
+ * Entry point for regular workout sessions.
+ * Displays the currently supported exercise and provides
+ * access to the sensor connection screen.
+ *
+ * The current prototype supports one set of bicep curls
+ * with manually controlled recording.
+ */
+
 import { Text, View, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -5,21 +16,25 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function WorkoutScreen() {
   const router = useRouter();
+
   return (
     <SafeAreaView style={styles.container}>
+
+      {/* Screen title and introduction */}
       <Text style={styles.title}>Workout</Text>
 
       <Text style={styles.subtitle}>
         Start a new workout session.
       </Text>
 
+      {/* Currently supported exercise and recording configuration */}
       <View style={styles.card}>
         <Ionicons name="barbell-outline" size={32} color="#2563eb" />
 
         <Text style={styles.exerciseTitle}>Bicep curls</Text>
 
         <Text style={styles.description}>
-          1 set · 8 repetitions
+          1 set · Self-paced repetitions
         </Text>
 
         <Text style={styles.description}>
@@ -27,6 +42,9 @@ export default function WorkoutScreen() {
         </Text>
       </View>
 
+      {/* Navigate to the shared sensor connection screen.
+          The workout mode distinguishes regular workout sessions
+          from baseline measurement sessions. */}
       <Pressable
         style={styles.button}
         onPress={() =>
@@ -40,16 +58,22 @@ export default function WorkoutScreen() {
           Connect sensors
         </Text>
       </Pressable>
+
     </SafeAreaView>
   );
 }
 
+// Screen styling
 const styles = StyleSheet.create({
+
+  // Main screen layout
   container: {
     flex: 1,
     padding: 24,
     backgroundColor: '#ffffff',
   },
+
+  // Screen title and introductory text
   title: {
     fontSize: 28,
     fontWeight: '700',
@@ -60,6 +84,8 @@ const styles = StyleSheet.create({
     color: '#64748b',
     marginBottom: 24,
   },
+
+  // Exercise information card
   card: {
     padding: 20,
     borderRadius: 16,
@@ -77,6 +103,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#64748b',
   },
+
+  // Primary action – connect sensors
   button: {
     backgroundColor: '#2563eb',
     padding: 16,

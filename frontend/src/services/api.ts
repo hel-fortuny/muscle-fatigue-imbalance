@@ -1,7 +1,26 @@
+/**
+ * Frontend API service
+ *
+ * Centralizes HTTP communication with the backend and provides simulated
+ * operations for the baseline demonstration.
+ *
+ * DEMO_MODE controls profile creation and the baseline workflow.
+ * SIMULATE_SENSORS controls simulated connection and disconnection.
+ * Real workout operations and sensor status requests use the backend.
+ * Demo analysis retrieves existing results rather than processing new data.
+ * The non-demo baseline branches retain the planned API contract and
+ * require verification and alignment with the backend before integration.
+ */
+
+// Backend address: localhost refers to the device running the frontend.
 const API_URL = 'http://localhost:5000';
+// Enable simulated profile and baseline operations.
 export const DEMO_MODE = true;
+// Use real sensor connections when false.
 export const SIMULATE_SENSORS = false;
 
+// Reserved for future backend availability checks.
+// Check whether the backend health endpoint reports availability.
 export async function checkBackend(): Promise<boolean> {
     const response = await fetch(`${API_URL}/api/health`);
 
@@ -14,6 +33,8 @@ export async function checkBackend(): Promise<boolean> {
     return data.ok === true;
 }
 
+// Reserved for future retrieval of processed session results.
+// Request stored results for a specific backend session.
 export async function fetchSessionResults(sessionId: string) {
     const response = await fetch(
         `${API_URL}/api/results/${sessionId}`
@@ -28,6 +49,7 @@ export async function fetchSessionResults(sessionId: string) {
     return data.results;
 }
 
+// Retrieve existing demonstration results from the backend.
 export async function fetchDemoResults() {
     const response = await fetch(`${API_URL}/api/demo/results`);
 
@@ -38,8 +60,11 @@ export async function fetchDemoResults() {
     return await response.json();
 }
 
-// Types
+// ==================================================
+// API DATA TYPES
+// ==================================================
 
+// User profile data submitted during onboarding.
 export type ProfileData = {
     name: string;
     age: number;
@@ -48,8 +73,10 @@ export type ProfileData = {
     fitnessLevel: 'Beginner' | 'Intermediate';
 };
 
+// Battery status reported by the backend; null indicates unavailable status.
 export type BatteryStatus = 'ok' | 'low' | null;
 
+// Individual IMU connection, readiness and optional telemetry.
 export type IMUSensor = {
     serial: string;
     position: string | null;
@@ -60,6 +87,7 @@ export type IMUSensor = {
     movement?: number | null;
 };
 
+// PLUX hub connection and battery information.
 export type EMGSensor = {
     connected: boolean;
     state: string;
@@ -68,6 +96,7 @@ export type EMGSensor = {
     battery_status: BatteryStatus;
 };
 
+// Shared frontend representation of EMG and IMU connection status.
 export type SensorStatus = {
     emg: EMGSensor;
     imuConnected: boolean;
@@ -76,6 +105,7 @@ export type SensorStatus = {
     imuSensors: IMUSensor[];
 };
 
+// Baseline recording result contract (distinct from the real workout response).
 export type RecordingResult = {
     quality: {
         ok: boolean;
@@ -85,14 +115,19 @@ export type RecordingResult = {
     files?: string[];
 };
 
-// Simulated delay
+// ==================================================
+// SIMULATION HELPER
+// ==================================================
 
 function delay(ms: number) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Create user profile
+// ==================================================
+// PROFILE CREATION
+// ==================================================
 
+// Simulate profile creation; real profile creation is not implemented here.
 export async function createProfile(profile: ProfileData) {
     if (DEMO_MODE) {
         await delay(500);
@@ -107,8 +142,11 @@ export async function createProfile(profile: ProfileData) {
     throw new Error('Backend not connected yet.');
 }
 
-// Connect sensors
+// ==================================================
+// SENSOR CONNECTION AND STATUS
+// ==================================================
 
+// Connect the PLUX hub and IMUs, or return simulated connection data.
 export async function connectSensors(): Promise<SensorStatus> {
     if (SIMULATE_SENSORS) {
         await delay(1500);
@@ -133,6 +171,7 @@ export async function connectSensors(): Promise<SensorStatus> {
         };
     }
 
+    // Request real sensor connections, including EMG.
     const response = await fetch(`${API_URL}/api/connect`, {
         method: 'POST',
         headers: {
@@ -160,6 +199,7 @@ export async function connectSensors(): Promise<SensorStatus> {
     };
 }
 
+// Poll real device status and count usable IMUs against expected positions.
 export async function getSensorStatus(): Promise<SensorStatus> {
     const response = await fetch(`${API_URL}/api/devices`);
 
@@ -182,6 +222,7 @@ export async function getSensorStatus(): Promise<SensorStatus> {
     };
 }
 
+// Request backend disconnection; no hardware action in sensor simulation mode.
 export async function disconnectSensors(): Promise<void> {
     if (SIMULATE_SENSORS) {
         return;
@@ -196,6 +237,7 @@ export async function disconnectSensors(): Promise<void> {
     }
 }
 
+// Create a real backend session for the workout workflow.
 export async function createRealSession(userId: string) {
     const response = await fetch(`${API_URL}/api/session`, {
         method: 'POST',
@@ -218,8 +260,11 @@ export async function createRealSession(userId: string) {
     return data;
 }
 
-// Create session
+// ==================================================
+// BASELINE SESSION CREATION
+// ==================================================
 
+// Create a baseline session; the demo generates a local session identifier.
 export async function createSession(userId: string) {
     if (DEMO_MODE) {
         await delay(500);
@@ -251,12 +296,16 @@ export async function createSession(userId: string) {
     return await response.json();
 }
 
-// Start recording
+// ==================================================
+// RECORDING STATE AND START OPERATIONS
+// ==================================================
 
+// Module-level state for a single simulated baseline recording.
 let activeStep: string | null = null;
 let recordingStartTime = 0;
 let activeRecordingId: string | null = null;
 
+// Start real acquisition with EMG and all required IMUs.
 export async function startRealRecording(
     sessionId: string,
     step: string,
@@ -287,6 +336,7 @@ export async function startRealRecording(
     return data;
 }
 
+// Retrieve backend recording state, elapsed time and error information.
 export async function getRecordingStatus() {
     const response = await fetch(`${API_URL}/api/status`);
 
@@ -301,6 +351,7 @@ export async function getRecordingStatus() {
     return data;
 }
 
+// Start a simulated baseline recording or use the planned baseline endpoint.
 export async function startRecording(
     sessionId: string,
     stepId: string,
@@ -348,6 +399,7 @@ export async function startRecording(
     return await response.json();
 }
 
+// Stop real acquisition and retrieve the backend recording and quality result.
 export async function stopRealRecording() {
     const response = await fetch(`${API_URL}/api/record/stop`, {
         method: 'POST',
@@ -364,8 +416,11 @@ export async function stopRealRecording() {
     return data;
 }
 
-// Stop recording
+// ==================================================
+// BASELINE RECORDING STOP
+// ==================================================
 
+// Stop a baseline recording; demo quality and file names are simulated.
 export async function stopRecording(
     sessionId: string
 ): Promise<RecordingResult> {
@@ -380,6 +435,7 @@ export async function stopRecording(
 
         await delay(500);
 
+        // Placeholder file names only; no CSV files are created by this branch.
         const files = [
             `${activeStep}_emg.csv`,
             `${activeStep}_imu.csv`,
@@ -412,8 +468,11 @@ export async function stopRecording(
     return await response.json();
 }
 
-// Discard recording
+// ==================================================
+// BASELINE RECORDING DISCARD
+// ==================================================
 
+// Request discard of a baseline recording; demo mode only logs the action.
 export async function discardRecording(
     sessionId: string,
     recordingId: string
@@ -441,8 +500,11 @@ export async function discardRecording(
         throw new Error('Could not discard recording.');
     }
 }
-// Cancel recording
+// ==================================================
+// BASELINE RECORDING CANCELLATION
+// ==================================================
 
+// Cancel a baseline recording; demo mode resets local recording state.
 export async function cancelRecording(
     sessionId: string
 ): Promise<void> {
@@ -474,8 +536,11 @@ export async function cancelRecording(
     }
 }
 
-// Cancel session
+// ==================================================
+// BASELINE SESSION CANCELLATION
+// ==================================================
 
+// Cancel a baseline session; demo mode resets local recording state.
 export async function cancelSession(
     sessionId: string
 ): Promise<void> {
@@ -503,8 +568,11 @@ export async function cancelSession(
         throw new Error('Could not cancel session.');
     }
 }
-// Save repetitions remaining
+// ==================================================
+// SUBJECTIVE FATIGUE ANSWERS (RIR)
+// ==================================================
 
+// Submit repetitions in reserve (RIR); demo mode logs rather than persists answers.
 export async function saveRecordingAnswer(
     sessionId: string,
     recordingId: string,
@@ -540,11 +608,15 @@ export async function saveRecordingAnswer(
         throw new Error('Could not save recording answer.');
     }
 }
-// Complete baseline session
+// ==================================================
+// BASELINE ANALYSIS START
+// ==================================================
 
+// Module-level state for simulated baseline analysis progress.
 let analysisStartTime = 0;
 let analysingSessionId: string | null = null;
 
+// Initiate baseline analysis; demo mode starts a local progress timer.
 export async function completeSession(
     sessionId: string
 ): Promise<void> {
@@ -572,12 +644,16 @@ export async function completeSession(
     }
 }
 
-// Get analysis results
+// ==================================================
+// BASELINE ANALYSIS POLLING
+// ==================================================
 
+// Analysis polling response: processing or completed with results.
 export type AnalysisResponse =
     | { status: 'processing' }
     | { status: 'done'; results: unknown };
 
+// Poll baseline analysis; demo mode returns existing results after a delay.
 export async function getResults(
     sessionId: string
 ): Promise<AnalysisResponse> {
@@ -594,6 +670,7 @@ export async function getResults(
             return { status: 'processing' };
         }
 
+        // Retrieve existing demo data, not results from the simulated recording.
         const results = await fetchDemoResults();
 
         return {

@@ -1,3 +1,26 @@
+/**
+ * Baseline session screen
+ *
+ * Guides the user through the configured baseline measurement protocol.
+ * Manages recording phases, quality feedback, rest periods, repetitions
+ * in reserve (RIR), and progression between measurement steps.
+ * Recording operations are delegated to the API service, which currently
+ * supports the prototype's demo flow.
+ * Development-only controls allow steps and rest periods to be skipped.
+ *
+ *  * Repetitions in Reserve (RIR):
+ * A subjective measure of perceived effort, representing how many
+ * additional repetitions the user estimates they could have performed
+ * before reaching muscular failure.
+ *
+ * A value of 0 indicates that no additional repetitions could have
+ * been completed, while higher values indicate remaining capacity.
+ *
+ * RIR is collected after selected sets and can be used to compare
+ * perceived effort with sensor-based indicators of muscle fatigue.
+ */
+
+
 import { baselineProtocol } from '@/constants/baselineProtocol';
 import {
     cancelRecording,
@@ -15,27 +38,35 @@ import Svg, { Circle } from 'react-native-svg';
 
 export default function BaselineSessionScreen() {
     const router = useRouter();
+    // Session identifier passed from the sensor connection screen
     const { sessionId } = useLocalSearchParams<{
         sessionId: string;
     }>();
 
+    // Protocol progression and exit confirmation
     const [stepIndex, setStepIndex] = useState(0);
     const [showExitModal, setShowExitModal] = useState(false);
+    // Recording lifecycle and elapsed time
     const [recording, setRecording] = useState(false);
     const [recordingComplete, setRecordingComplete] = useState(false);
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
+    // Request state and recording quality feedback
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [quality, setQuality] = useState<'OK' | 'redo' | null>(null);
+    // Rest period state
     const [resting, setResting] = useState(false);
     const [restRemaining, setRestRemaining] = useState(0);
+    // Repetitions-in-reserve questionnaire state
     const [showQuestion, setShowQuestion] = useState(false);
     const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-    const [answers, setAnswers] = useState<Record<string, string>>({});
+    // Completed steps and recording metadata
     const [completedSteps, setCompletedSteps] = useState<string[]>([]);
     const [recordingId, setRecordingId] = useState<string | null>(null);
     const [qualityIssues, setQualityIssues] = useState<string[]>([]);
 
+    // Track elapsed recording time locally using wall-clock time
+    // Automatically stop timed tests when their configured duration is reached
     useEffect(() => {
         if (!recording) return;
 
@@ -50,6 +81,7 @@ export default function BaselineSessionScreen() {
         return () => clearInterval(interval);
     }, [recording]);
 
+    // Count down the rest period and clean up the interval
     useEffect(() => {
         if (!resting || restRemaining === 0) return;
 
@@ -62,10 +94,12 @@ export default function BaselineSessionScreen() {
         return () => clearInterval(interval);
     }, [resting, restRemaining]);
 
+    // Read the current test configuration from the baseline protocol
     const currentStep = baselineProtocol[stepIndex];
     const totalSteps = baselineProtocol.length;
     const preparationSeconds = currentStep.preparationSeconds ?? 0;
     const cooldownSeconds = currentStep.cooldownSeconds ?? 0;
+    // Circular rest timer geometry and progress
     const radius = 100;
     const circumference = 2 * Math.PI * radius;
     const restProgress = currentStep.restSeconds > 0
@@ -74,11 +108,13 @@ export default function BaselineSessionScreen() {
 
     const strokeDashoffset = circumference * (1 - restProgress);
 
+    // Total recording duration including preparation and cooldown
     const totalRecordingSeconds =
         preparationSeconds +
         currentStep.durationSeconds +
         cooldownSeconds;
 
+    // Determine the current recording phase
     const isPreparing =
         recording && elapsedSeconds < preparationSeconds;
 
@@ -92,6 +128,7 @@ export default function BaselineSessionScreen() {
         cooldownSeconds > 0 &&
         elapsedSeconds >= preparationSeconds + currentStep.durationSeconds;
 
+    // Calculate the remaining time in the active phase
     const countdownSeconds = isPreparing
         ? preparationSeconds - elapsedSeconds
         : isPerforming
@@ -100,8 +137,10 @@ export default function BaselineSessionScreen() {
                 ? Math.max(0, totalRecordingSeconds - elapsedSeconds)
                 : 0;
 
+    // Position in the protocol, expressed as a percentage
     const progress = ((stepIndex + 1) / totalSteps) * 100;
 
+    // Request a recording for the current protocol step
     async function handleStart() {
         if (loading || recording) return;
 
@@ -132,6 +171,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Stop recording and evaluate the returned quality result
     async function handleStop() {
         if (loading || !recording) return;
 
@@ -146,6 +186,7 @@ export default function BaselineSessionScreen() {
             setQuality(result.quality.ok ? 'OK' : 'redo');
             setQualityIssues(result.quality.issues);
 
+            // Track successful steps without adding duplicate identifiers
             if (result.quality.ok) {
                 setCompletedSteps(previous =>
                     previous.includes(currentStep.id)
@@ -163,6 +204,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Request cancellation and reset the local recording state
     async function handleCancelRecording() {
         if (loading || !recording) return;
 
@@ -197,6 +239,7 @@ export default function BaselineSessionScreen() {
         }
     }, [recording, loading, elapsedSeconds, currentStep, totalRecordingSeconds]);
 
+    // Advance after successful recording and any required rest
     function handleNext() {
         if (!recordingComplete || recording || loading || quality !== 'OK') return;
 
@@ -222,6 +265,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Development helper: skip the current protocol step
     function handleSkipStep() {
         if (recording || loading) return;
 
@@ -239,6 +283,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Development helper: return to the previous protocol step
     function handlePreviousStep() {
         if (recording || loading || stepIndex === 0) return;
 
@@ -254,6 +299,7 @@ export default function BaselineSessionScreen() {
         setStepIndex(stepIndex - 1);
     }
 
+    // Request disposal of an unsuccessful recording and reset the step
     async function handleRedo() {
         if (recording || loading || !recordingId) return;
 
@@ -280,6 +326,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Start the configured recovery period
     function handleStartRest() {
         if (recording || loading || quality !== 'OK') return;
 
@@ -287,11 +334,13 @@ export default function BaselineSessionScreen() {
         setResting(true);
     }
 
+    // Open the repetitions-in-reserve questionnaire
     function handleShowQuestion() {
         setSelectedAnswer(null);
         setShowQuestion(true);
     }
 
+    // Submit the selected answer through the API service, then rest or advance
     async function handleSubmitAnswer() {
         if (selectedAnswer === null || !recordingId || loading) return;
 
@@ -304,11 +353,6 @@ export default function BaselineSessionScreen() {
                 recordingId,
                 Number(selectedAnswer)
             );
-
-            setAnswers(previous => ({
-                ...previous,
-                [currentStep.id]: selectedAnswer,
-            }));
 
             setShowQuestion(false);
 
@@ -325,6 +369,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Request session cancellation before returning to Home
     async function handleExit() {
         if (loading) return;
 
@@ -349,6 +394,7 @@ export default function BaselineSessionScreen() {
         }
     }
 
+    // Shared exit confirmation modal used across session views
     const exitModal = (
         <Modal
             visible={showExitModal}
@@ -392,6 +438,7 @@ export default function BaselineSessionScreen() {
         </Modal>
     );
 
+    // Development-only navigation controls
     const debugControls = (
         __DEV__ && !recording && !loading && (
             <View style={styles.debugRow}>
@@ -429,6 +476,7 @@ export default function BaselineSessionScreen() {
         )
     );
 
+    // Questionnaire view shown after applicable recordings
     if (showQuestion) {
         return (
             <SafeAreaView style={styles.container}>
@@ -468,6 +516,7 @@ export default function BaselineSessionScreen() {
                             you could have completed?
                         </Text>
 
+                        {/* Selectable repetitions-in-reserve answers */}
                         <View style={styles.answerGrid}>
                             {['0', '1', '2', '3', '4', '5'].map(answer => (
                                 <Pressable
@@ -520,6 +569,7 @@ export default function BaselineSessionScreen() {
         );
     }
 
+    // Rest view with circular countdown and upcoming step
     if (resting) {
         return (
             <SafeAreaView style={styles.container}>
@@ -550,6 +600,7 @@ export default function BaselineSessionScreen() {
                                 : 'Ready to continue?'}
                         </Text>
 
+                        {/* Circular countdown visualization */}
                         <View style={styles.restCircle}>
                             <Svg
                                 width={220}
@@ -623,6 +674,7 @@ export default function BaselineSessionScreen() {
                         </Text>
                     </Pressable>
 
+                    {/* Development-only rest bypass */}
                     {__DEV__ && restRemaining > 0 && (
                         <Pressable
                             style={styles.skipButton}
@@ -639,6 +691,7 @@ export default function BaselineSessionScreen() {
         );
     }
 
+    // Main recording view: instructions, progress, recording and quality feedback
     return (
         <SafeAreaView style={styles.container}>
             {exitModal}
@@ -663,6 +716,7 @@ export default function BaselineSessionScreen() {
                     Step {stepIndex + 1} of {totalSteps}
                 </Text>
 
+                {/* Protocol position indicator */}
                 <View style={styles.progressBar}>
                     <View
                         style={[
@@ -676,6 +730,7 @@ export default function BaselineSessionScreen() {
                     {currentStep.title}
                 </Text>
 
+                {/* Instructions for the current test */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>Instructions</Text>
 
@@ -684,6 +739,7 @@ export default function BaselineSessionScreen() {
                     </Text>
                 </View>
 
+                {/* Configured duration, weight, repetitions and rest */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>Test details</Text>
 
@@ -710,6 +766,7 @@ export default function BaselineSessionScreen() {
                     )}
                 </View>
 
+                {/* Recording timer and phase feedback */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>Recording</Text>
 
@@ -744,6 +801,7 @@ export default function BaselineSessionScreen() {
                 </View>
 
 
+                {/* Successful recording feedback */}
                 {recordingComplete && quality === 'OK' && (
                     <View style={styles.card}>
                         <Text style={styles.qualitySuccess}>
@@ -756,6 +814,7 @@ export default function BaselineSessionScreen() {
                     </View>
                 )}
 
+                {/* Quality issues returned by the API service */}
                 {recordingComplete && quality === 'redo' && (
                     <View style={styles.card}>
                         <Text style={styles.qualityWarning}>
@@ -777,6 +836,7 @@ export default function BaselineSessionScreen() {
                 {error !== '' && (
                     <Text style={styles.errorText}>{error}</Text>
                 )}
+                {/* Start a new recording */}
                 {!recording && !recordingComplete && (
                     <Pressable
                         style={styles.button}
@@ -789,6 +849,7 @@ export default function BaselineSessionScreen() {
                     </Pressable>
                 )}
 
+                {/* Cancel timed recordings or manually stop other recordings */}
                 {recording && (
                     <Pressable
                         style={[styles.button, styles.stopButton]}
@@ -807,6 +868,7 @@ export default function BaselineSessionScreen() {
                     </Pressable>
                 )}
 
+                {/* Continue to the questionnaire when required */}
                 {recordingComplete && quality === 'OK' &&
                     currentStep.askQuestion && (
                         <Pressable
@@ -820,6 +882,7 @@ export default function BaselineSessionScreen() {
                         </Pressable>
                     )}
 
+                {/* Start the required rest period */}
                 {recordingComplete && quality === 'OK' &&
                     !currentStep.askQuestion &&
                     currentStep.restSeconds > 0 && !resting && (
@@ -834,6 +897,7 @@ export default function BaselineSessionScreen() {
                         </Pressable>
                     )}
 
+                {/* Advance or finish after a successful recording */}
                 {recordingComplete && quality === 'OK' &&
                     !currentStep.askQuestion &&
                     (currentStep.restSeconds === 0 ||
@@ -851,6 +915,7 @@ export default function BaselineSessionScreen() {
                         </Pressable>
                     )}
 
+                {/* Retry a recording that did not pass the quality check */}
                 {recordingComplete && quality === 'redo' && (
                     <Pressable
                         style={styles.button}
@@ -872,7 +937,10 @@ export default function BaselineSessionScreen() {
 }
 
 
+// Screen styling
 const styles = StyleSheet.create({
+
+    // Main screen layout
     container: {
         flex: 1,
         backgroundColor: '#F5F5F5',
@@ -883,6 +951,8 @@ const styles = StyleSheet.create({
         maxWidth: 450,
         alignSelf: 'center',
     },
+
+    // Session header and protocol progress
     subtitle: {
         fontSize: 16,
         color: '#666666',
@@ -907,6 +977,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#3659E3',
         borderRadius: 4,
     },
+
+    // Step title and information cards
     title: {
         fontSize: 28,
         fontWeight: 'bold',
@@ -931,6 +1003,8 @@ const styles = StyleSheet.create({
         lineHeight: 24,
         marginBottom: 4,
     },
+
+    // Primary action buttons
     button: {
         backgroundColor: '#3659E3',
         borderRadius: 12,
@@ -943,12 +1017,16 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: 'bold',
     },
+
+    // Main recording header
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         marginTop: 16,
     },
+
+    // Exit confirmation modal
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -978,6 +1056,8 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
     },
+
+    // Recording timer
     timer: {
         fontSize: 48,
         fontWeight: 'bold',
@@ -986,6 +1066,8 @@ const styles = StyleSheet.create({
         marginVertical: 16,
         fontVariant: ['tabular-nums'],
     },
+
+    // Recording stop and error feedback
     stopButton: {
         backgroundColor: '#C83D3D',
     },
@@ -993,6 +1075,8 @@ const styles = StyleSheet.create({
         color: '#C83D3D',
         marginTop: 12,
     },
+
+    // Signal quality feedback
     qualitySuccess: {
         fontSize: 18,
         fontWeight: 'bold',
@@ -1005,6 +1089,8 @@ const styles = StyleSheet.create({
         color: '#C83D3D',
         marginBottom: 8,
     },
+
+    // Recording phase instruction
     phaseText: {
         fontSize: 24,
         fontWeight: 'bold',
@@ -1012,6 +1098,8 @@ const styles = StyleSheet.create({
         color: '#3659E3',
         marginTop: 12,
     },
+
+    // Rest and questionnaire screen layout
     restContent: {
         flex: 1,
         padding: 24,
@@ -1029,6 +1117,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
+
+    // Rest countdown and recovery instructions
     restTitle: {
         fontSize: 28,
         fontWeight: 'bold',
@@ -1058,6 +1148,8 @@ const styles = StyleSheet.create({
         marginTop: 24,
         lineHeight: 24,
     },
+
+    // Upcoming step and disabled action styling
     upNext: {
         fontSize: 12,
         fontWeight: '600',
@@ -1067,6 +1159,8 @@ const styles = StyleSheet.create({
     restDisabledButton: {
         backgroundColor: '#CCCCCC',
     },
+
+    // Repetitions-in-reserve questionnaire
     questionTitle: {
         fontSize: 28,
         fontWeight: 'bold',
@@ -1112,6 +1206,8 @@ const styles = StyleSheet.create({
     selectedAnswerText: {
         color: '#FFFFFF',
     },
+
+    // Development-only controls
     skipButton: {
         marginTop: 24,
         padding: 12,
@@ -1137,6 +1233,8 @@ const styles = StyleSheet.create({
     debugDisabled: {
         opacity: 0.3,
     },
+
+    // Individual signal quality issue
     qualityIssue: {
         fontSize: 14,
         color: '#B45309',

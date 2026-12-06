@@ -1,3 +1,16 @@
+/**
+ * Workout session screen
+ *
+ * Guides the user through a single self-paced set of bilateral bicep curls.
+ * Uses the real recording API to check sensor connections, start and stop
+ * recordings, retrieve backend status and display recording quality.
+ *
+ * Recording time is reported by the backend rather than a local timer.
+ * Recovery controls distinguish retrying, reconnecting sensors and manually
+ * restarting the recorder. The Exit button is restricted while recording
+ * cleanup or reconnection is pending.
+ */
+
 import { useState, useEffect } from 'react';
 import {
     Text,
@@ -13,22 +26,28 @@ import { Ionicons } from '@expo/vector-icons';
 import { startRealRecording, getRecordingStatus, stopRealRecording, getSensorStatus, connectSensors } from '@/services/api';
 
 export default function WorkoutSessionScreen() {
+    // Retrieve the session identifier created before entering the workout.
     const { sessionId } = useLocalSearchParams<{
         sessionId: string;
     }>();
     const router = useRouter();
 
+    // Exercise input and recording lifecycle.
     const [weight, setWeight] = useState('');
     const [recordingState, setRecordingState] = useState<
         'idle' | 'preparing' | 'recording' | 'stopping' | 'completed' | 'error'
     >('idle');
 
+    // Backend-reported elapsed time and recording feedback.
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
     const [error, setError] = useState('');
     const [statusMessage, setStatusMessage] = useState('');
     const [qualityMessage, setQualityMessage] = useState('');
     const [qualityIssues, setQualityIssues] = useState<string[]>([]);
+    // Track whether an accepted recording still needs to be closed.
+    // Keep cleanup pending if the stop request fails.
     const [needsCleanup, setNeedsCleanup] = useState(false);
+    // Sensor reconnection state and recovery requirements.
     const [reconnecting, setReconnecting] = useState(false);
     const [reconnectRequired, setReconnectRequired] = useState(false);
 
@@ -51,9 +70,11 @@ export default function WorkoutSessionScreen() {
         router.replace('/(tabs)/workout');
     }
 
+    // Validate the exercise input and start a real sensor recording.
     async function handleStartRecording() {
         if (recordingState !== 'idle') return;
 
+        // Accept decimal commas and decimal points for the dumbbell weight.
         const weightKg = Number(weight.replace(',', '.'));
 
         if (!weight.trim() || !Number.isFinite(weightKg) ||
@@ -103,6 +124,7 @@ export default function WorkoutSessionScreen() {
                 weightKg
             );
 
+            // The start request succeeded; a stop request is now required.
             setNeedsCleanup(true);
 
         } catch (error) {
@@ -162,6 +184,8 @@ export default function WorkoutSessionScreen() {
     }
 
 
+    // Stop the recording and evaluate the returned quality information.
+    // Also used to close a recording after a backend-reported error.
     async function handleStopRecording() {
         if (
             !needsCleanup ||
@@ -174,10 +198,12 @@ export default function WorkoutSessionScreen() {
 
         try {
             const result = await stopRealRecording();
+            // A successful stop response completes the frontend cleanup.
             setNeedsCleanup(false);
 
             console.log('Recording result:', result);
 
+            // Display the quality assessment returned by the backend.
             setQualityMessage(result.quality.message);
             setQualityIssues(result.quality.issues);
 
@@ -210,6 +236,7 @@ export default function WorkoutSessionScreen() {
             reconnecting
         ) return;
 
+        // Ignore asynchronous responses after this effect is cleaned up.
         let cancelled = false;
 
         async function checkConnections() {
@@ -239,9 +266,7 @@ export default function WorkoutSessionScreen() {
     }, [recordingState, needsCleanup, restartRequired, reconnecting]);
 
 
-    // ==================================================
-    // RECORDING STATUS POLLING (EVERY SECOND)
-    // ==================================================
+    // Poll backend recording status every second while preparing or recording.
 
     useEffect(() => {
         if (
@@ -252,7 +277,9 @@ export default function WorkoutSessionScreen() {
             )
         ) return;
 
+        // Ignore asynchronous responses after this effect is cleaned up.
         let cancelled = false;
+        // Prevent overlapping status requests.
         let checking = false;
 
         async function checkStatus() {
@@ -269,6 +296,7 @@ export default function WorkoutSessionScreen() {
                 if (status.session_id !== sessionId) return;
                 setStatusMessage(status.message);
 
+                // Only start displaying elapsed time when the backend is recording.
                 if (status.state === 'recording') {
                     setRecordingState('recording');
                     setElapsedSeconds(status.elapsed_s);
@@ -304,6 +332,7 @@ export default function WorkoutSessionScreen() {
         };
     }, [recordingState, sessionId, needsCleanup]);
 
+    // Format backend-reported elapsed time as MM:SS.
     const minutes = Math.floor(elapsedSeconds / 60);
     const seconds = Math.floor(elapsedSeconds % 60);
 
@@ -315,9 +344,11 @@ export default function WorkoutSessionScreen() {
         <SafeAreaView style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={true}>
 
+                {/* Workout header and current set */}
                 <Text style={styles.title}>Workout session</Text>
                 <Text style={styles.subtitle}>Set 1 of 1</Text>
 
+                {/* Exercise instructions and dumbbell weight input */}
                 <View style={styles.card}>
                     <Ionicons
                         name="barbell-outline"
@@ -347,7 +378,7 @@ export default function WorkoutSessionScreen() {
                     />
                 </View>
 
-                {/* RECORDING TIMER AND STATUS */}
+                {/* Recording timer and lifecycle status */}
                 <View style={styles.timerContainer}>
 
                     <Text style={styles.timer}>
@@ -409,8 +440,8 @@ export default function WorkoutSessionScreen() {
                     )}
 
                 </View>
-                {/* END RECORDING TIMER AND STATUS */}
 
+                {/* Recording controls depend on the current lifecycle state. */}
                 {recordingState === 'idle' && (
                     <Pressable
                         style={styles.button}
@@ -422,6 +453,7 @@ export default function WorkoutSessionScreen() {
                     </Pressable>
                 )}
 
+                {/* During preparation, cancellation uses the stop API. */}
                 {recordingState === 'preparing' && (
                     <Pressable
                         style={[
@@ -463,6 +495,7 @@ export default function WorkoutSessionScreen() {
                     </Pressable>
                 )}
 
+                {/* Close a failed recording before allowing recovery. */}
                 {recordingState === 'error' && needsCleanup && (
                     <Pressable
                         style={[styles.button, styles.stopButton]}
@@ -474,12 +507,14 @@ export default function WorkoutSessionScreen() {
                     </Pressable>
                 )}
 
+                {/* Recording and connection error feedback */}
                 {error !== '' && (
                     <Text style={styles.errorText}>
                         {error}
                     </Text>
                 )}
 
+                {/* Backend quality assessment and reported issues */}
                 {qualityMessage !== '' && (
                     <View style={styles.qualityCard}>
                         <Text style={styles.exerciseTitle}>
@@ -561,12 +596,16 @@ export default function WorkoutSessionScreen() {
     );
 }
 
+// Screen styling
 const styles = StyleSheet.create({
+    // Main screen layout
     container: {
         flex: 1,
         backgroundColor: '#fff',
         padding: 24,
     },
+
+    // Workout header
     title: {
         fontSize: 28,
         fontWeight: '700',
@@ -578,6 +617,8 @@ const styles = StyleSheet.create({
         marginTop: 6,
         marginBottom: 24,
     },
+
+    // Exercise card and shared descriptive text
     card: {
         backgroundColor: '#F5F5F5',
         borderRadius: 20,
@@ -594,6 +635,8 @@ const styles = StyleSheet.create({
         color: '#777',
         marginTop: 6,
     },
+
+    // Dumbbell weight input
     label: {
         fontSize: 15,
         fontWeight: '500',
@@ -610,6 +653,8 @@ const styles = StyleSheet.create({
         width: '100%',
         textAlign: 'center',
     },
+
+    // Recording timer and phase indicators
     timerContainer: {
         alignItems: 'center',
         marginVertical: 36,
@@ -631,6 +676,8 @@ const styles = StyleSheet.create({
         color: '#2E7D32',
         marginTop: 12,
     },
+
+    // Recording and recovery action buttons
     button: {
         backgroundColor: '#222',
         borderRadius: 14,
@@ -648,6 +695,8 @@ const styles = StyleSheet.create({
     stopButton: {
         backgroundColor: '#C62828',
     },
+
+    // Error feedback and recording quality card
     errorText: {
         color: '#C62828',
         fontSize: 14,
@@ -660,9 +709,13 @@ const styles = StyleSheet.create({
         padding: 20,
         marginTop: 20,
     },
+
+    // Recovery action spacing
     retryButton: {
         marginTop: 20,
     },
+
+    // Exit workout action
     exitButton: {
         marginTop: 16,
         padding: 16,

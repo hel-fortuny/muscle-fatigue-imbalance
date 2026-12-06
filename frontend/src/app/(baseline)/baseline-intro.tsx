@@ -1,3 +1,17 @@
+/**
+ * Baseline introduction screen
+ *
+ * Introduces the purpose and structure of the baseline session.
+ * Provides an overview of the physical tests, required equipment
+ * and subjective effort assessments.
+ *
+ * The baseline is intended to establish individual reference
+ * measurements for personalized feedback during future workouts.
+ *
+ * The session overview and estimated duration are currently
+ * hardcoded and must be kept consistent with the baseline protocol.
+ */
+
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,10 +24,12 @@ export default function BaselineIntroScreen() {
         <SafeAreaView style={styles.container}>
             <ScrollView contentContainerStyle={styles.content}>
 
+                {/* Baseline illustration */}
                 <View style={styles.iconContainer}>
                     <Ionicons name="pulse-outline" size={48} color="#3659E3" />
                 </View>
 
+                {/* Session title and purpose */}
                 <Text style={styles.title}>Baseline session</Text>
 
                 <Text style={styles.subtitle}>
@@ -22,6 +38,7 @@ export default function BaselineIntroScreen() {
                     during future workouts.
                 </Text>
 
+                {/* Estimated session duration and structure */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>What to expect</Text>
                     <Text style={styles.description}>
@@ -30,6 +47,7 @@ export default function BaselineIntroScreen() {
                     </Text>
                 </View>
 
+                {/* Overview of the baseline test categories */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>Session overview</Text>
 
@@ -53,6 +71,7 @@ export default function BaselineIntroScreen() {
                     ))}
                 </View>
 
+                {/* Required sensors and exercise equipment */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>Before you begin</Text>
                     <Text style={styles.description}>
@@ -62,12 +81,15 @@ export default function BaselineIntroScreen() {
                     </Text>
                 </View>
 
+                {/* Introduce the guided tests and subjective effort questions */}
                 <Text style={styles.note}>
                     You will be guided through each test and asked
                     questions about your perceived effort during
                     the session.
                 </Text>
 
+                {/* Navigate to the shared sensor connection screen.
+                    Baseline is the default session mode. */}
                 <Pressable
                     style={styles.button}
                     onPress={() => router.push('/connect-sensors')}
@@ -80,7 +102,10 @@ export default function BaselineIntroScreen() {
     );
 }
 
+// Screen styling
 const styles = StyleSheet.create({
+
+    // Main layout and responsive content width
     container: {
         flex: 1,
         backgroundColor: '#F5F5F5',
@@ -91,6 +116,8 @@ const styles = StyleSheet.create({
         maxWidth: 450,
         alignSelf: 'center',
     },
+
+    // Baseline illustration
     iconContainer: {
         width: 90,
         height: 90,
@@ -101,6 +128,8 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         marginVertical: 24,
     },
+
+    // Screen title and introductory text
     title: {
         fontSize: 32,
         fontWeight: 'bold',
@@ -115,6 +144,8 @@ const styles = StyleSheet.create({
         marginTop: 12,
         marginBottom: 24,
     },
+
+    // Information cards
     card: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
@@ -132,31 +163,14 @@ const styles = StyleSheet.create({
         color: '#666666',
         lineHeight: 22,
     },
-    note: {
-        fontSize: 14,
-        color: '#666666',
-        lineHeight: 20,
-        marginVertical: 16,
-    },
-    button: {
-        backgroundColor: '#3659E3',
-        borderRadius: 12,
-        padding: 16,
-        alignItems: 'center',
-        marginTop: 16,
-    },
-    buttonText: {
-        color: '#FFFFFF',
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
+
+    // Numbered session overview
     stepRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
         paddingVertical: 10,
     },
-    
     stepNumber: {
         width: 30,
         height: 30,
@@ -176,4 +190,25 @@ const styles = StyleSheet.create({
         color: '#222222',
     },
 
+    // Additional session information
+    note: {
+        fontSize: 14,
+        color: '#666666',
+        lineHeight: 20,
+        marginVertical: 16,
+    },
+
+    // Primary action – proceed to sensor connection
+    button: {
+        backgroundColor: '#3659E3',
+        borderRadius: 12,
+        padding: 16,
+        alignItems: 'center',
+        marginTop: 16,
+    },
+    buttonText: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
 });

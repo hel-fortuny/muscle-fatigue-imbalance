@@ -1,3 +1,13 @@
+/**
+ * Sensor connection screen
+ *
+ * Shared entry point for baseline and workout sessions.
+ * Displays EMG and IMU connection status and battery warnings,
+ * polls the backend after a connection attempt returns successfully,
+ * and creates a session once all required sensors are ready.
+ * Baseline demo mode and sensor simulation are separate settings.
+ */
+
 import {
     connectSensors,
     disconnectSensors,
@@ -13,21 +23,24 @@ import { getUser } from '@/services/userStorage';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ConnectSensorsScreen() {
     const router = useRouter();
     const { mode } = useLocalSearchParams<{ mode?: string }>();
 
+    // Baseline is the default mode when no workout parameter is supplied.
     const isWorkout = mode === 'workout';
 
-    // Sensor and UI states
+    // Latest sensor connection information
     const [emg, setEmg] = useState<EMGSensor | null>(null);
     const [imuConnected, setImuConnected] = useState(false);
     const [imuCount, setImuCount] = useState(0);
     const [imuExpected, setImuExpected] = useState(4);
     const [imuSensors, setImuSensors] = useState<IMUSensor[]>([]);
+
+    // Request lifecycle and error feedback
     const [connecting, setConnecting] = useState(false);
     const [error, setError] = useState('');
     const [creatingSession, setCreatingSession] = useState(false);
@@ -46,6 +59,7 @@ export default function ConnectSensorsScreen() {
             return;
         }
 
+        // Ignore stale responses and prevent overlapping requests.
         let cancelled = false;
         let checking = false;
 
@@ -65,7 +79,8 @@ export default function ConnectSensorsScreen() {
                 setImuExpected(status.imuExpected);
                 setImuSensors(status.imuSensors);
 
-            } catch (error) {
+            } catch {
+                // Connection status is unknown when polling fails.
                 if (!cancelled) {
                     setEmg(null);
                     setImuConnected(false);
@@ -95,33 +110,40 @@ export default function ConnectSensorsScreen() {
     const emgConnected = emg?.connected === true;
     const allConnected = emgConnected && imuConnected;
 
-    // Disconnect sensors and exit session
+    // Attempt to disconnect before leaving. If the backend cannot
+    // confirm disconnection, warn the user but allow navigation.
     async function handleExit() {
         if (connecting || creatingSession || disconnecting) return;
 
         setDisconnecting(true);
+        setPollingEnabled(false);
         setError('');
 
         try {
             await disconnectSensors();
-            setPollingEnabled(false);
-            setEmg(null);
-            setImuConnected(false);
-            setImuCount(0);
-            setImuSensors([]);
-
-            if (router.canDismiss()) {
-                router.dismissAll();
+        } catch (error) {
+            console.warn('Sensor disconnection could not be confirmed:', error);
+            const message = 'Could not confirm sensor disconnection. Check the recorder before starting another session.';
+            if (Platform.OS === 'web') {
+                window.alert(message);
+            } else {
+                Alert.alert('Sensor disconnection', message);
             }
-
-            router.replace(isWorkout ? '/workout' : '/');
-
-        } catch {
-            setError('Could not disconnect sensors. Please try again.');
-
         } finally {
             setDisconnecting(false);
         }
+
+        // Clear local connection information, not the physical sensor state.
+        setEmg(null);
+        setImuConnected(false);
+        setImuCount(0);
+        setImuSensors([]);
+
+        if (router.canDismiss()) {
+            router.dismissAll();
+        }
+
+        router.replace(isWorkout ? '/workout' : '/');
     }
 
     // Connect or reconnect sensors
@@ -172,6 +194,7 @@ export default function ConnectSensorsScreen() {
                 throw new Error('No user profile found.');
             }
 
+            // Workout uses real session creation; baseline uses the baseline API flow.
             const response = isWorkout
                 ? await createRealSession(user.userId)
                 : await createSession(user.userId);
@@ -198,7 +221,7 @@ export default function ConnectSensorsScreen() {
         }
     }
 
-    // Debug: skip directly to baseline analysis
+    // Development-only shortcut to analysis using the baseline demo flow
     async function handleDebugAnalysis() {
         if (!__DEV__ || !DEMO_MODE || isWorkout || connecting || creatingSession || disconnecting) {
             return;
@@ -243,7 +266,7 @@ export default function ConnectSensorsScreen() {
                     and connected before starting your session.
                 </Text>
 
-                {/* EMG CARD */}
+                {/* EMG connection and battery status */}
 
                 <View style={styles.card}>
                     <View style={styles.sensorRow}>
@@ -296,7 +319,7 @@ export default function ConnectSensorsScreen() {
 
                 </View>
 
-                {/* IMU CARD */}
+                {/* IMU connection summary and individual sensor status */}
 
                 <View style={styles.card}>
                     <View style={styles.sensorRow}>
@@ -364,7 +387,7 @@ export default function ConnectSensorsScreen() {
 
                 </View>
 
-                {/* CONNECT SENSORS BUTTON */}
+                {/* Connect or reconnect all required sensors */}
 
                 <Pressable
                     style={[
@@ -383,7 +406,7 @@ export default function ConnectSensorsScreen() {
                     </Text>
                 </Pressable>
 
-                {/* DEMO MODE INFORMATION */}
+                {/* Error feedback and demo mode information */}
 
                 {error !== '' && (
                     <Text style={styles.error}>{error}</Text>
@@ -396,7 +419,7 @@ export default function ConnectSensorsScreen() {
                     </Text>
                 )}
 
-                {/* START SESSION BUTTON */}
+                {/* Start the selected session once all sensors are ready */}
 
                 <Pressable
                     style={[
@@ -415,7 +438,7 @@ export default function ConnectSensorsScreen() {
                     </Text>
                 </Pressable>
 
-                {/* EXIT SESSION BUTTON */}
+                {/* Disconnect and leave the sensor setup screen */}
 
                 <Pressable
                     style={styles.backButton}
@@ -431,7 +454,7 @@ export default function ConnectSensorsScreen() {
                     </Text>
                 </Pressable>
 
-                {/* DEBUG ANALYSIS BUTTON */}
+                {/* Development-only shortcut to baseline analysis */}
 
                 {__DEV__ && DEMO_MODE && !isWorkout && (
                     <Pressable
@@ -452,9 +475,7 @@ export default function ConnectSensorsScreen() {
 
 const styles = StyleSheet.create({
 
-    // ==================================================
-    // LAYOUT
-    // ==================================================
+    // Layout
 
     container: {
         flex: 1,
@@ -467,9 +488,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
     },
 
-    // ==================================================
-    // PAGE HEADER
-    // ==================================================
+    // Page header
 
     title: {
         fontSize: 32,
@@ -485,9 +504,7 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
 
-    // ==================================================
-    // SENSOR CARDS (EMG AND IMU)
-    // ==================================================
+    // Sensor cards (emg and imu)
 
     card: {
         backgroundColor: '#FFFFFF',
@@ -514,9 +531,7 @@ const styles = StyleSheet.create({
         marginTop: 4,
     },
 
-    // ==================================================
-    // CONNECTION STATUS
-    // ==================================================
+    // Connection status
 
     statusDot: {
         width: 12,
@@ -533,9 +548,7 @@ const styles = StyleSheet.create({
         marginTop: 16,
     },
 
-    // ==================================================
-    // INDIVIDUAL IMU SENSOR DETAILS
-    // ==================================================
+    // Individual imu sensor details
 
     sensorDetailRow: {
         flexDirection: 'row',
@@ -555,9 +568,7 @@ const styles = StyleSheet.create({
         textTransform: 'capitalize',
     },
 
-    // ==================================================
-    // BATTERY INDICATORS AND WARNINGS
-    // ==================================================
+    // Battery indicators and warnings
 
     batteryRow: {
         flexDirection: 'row',
@@ -576,9 +587,7 @@ const styles = StyleSheet.create({
         lineHeight: 18,
     },
 
-    // ==================================================
-    // CONNECT / RECONNECT SENSORS BUTTON
-    // ==================================================
+    // Connect / reconnect sensors button
 
     connectButton: {
         borderWidth: 1,
@@ -596,9 +605,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
 
-    // ==================================================
-    // START SESSION BUTTON
-    // ==================================================
+    // Start session button
 
     button: {
         backgroundColor: '#3659E3',
@@ -613,26 +620,20 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
 
-    // ==================================================
-    // DISABLED BUTTON STATE
-    // ==================================================
+    // Disabled button state
 
     disabledButton: {
         backgroundColor: '#BBBBBB',
     },
 
-    // ==================================================
-    // EXIT SESSION BUTTON
-    // ==================================================
+    // Exit session button
 
     backButton: {
         alignItems: 'center',
         padding: 16,
     },
 
-    // ==================================================
-    // ERROR AND INFORMATION MESSAGES
-    // ==================================================
+    // Error and information messages
 
     error: {
         color: '#C62828',
@@ -646,9 +647,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
 
-    // ==================================================
-    // DEBUG BUTTON (DEVELOPMENT ONLY)
-    // ==================================================
+    // Debug button (development only)
 
     debugButton: {
         borderWidth: 1,

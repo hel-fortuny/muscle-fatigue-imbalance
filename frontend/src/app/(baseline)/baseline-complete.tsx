@@ -1,3 +1,16 @@
+/**
+ * Baseline completion screen
+ *
+ * Summarizes the completed baseline recordings and displays
+ * completion status for each test category.
+ *
+ * Checks whether all required recordings in the baseline protocol
+ * have been completed before allowing the user to proceed to analysis.
+ *
+ * In development mode, incomplete sessions can also proceed
+ * to analysis for debugging and demonstration purposes.
+ */
+
 import { baselineProtocol } from '@/constants/baselineProtocol';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -5,27 +18,35 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function BaselineCompleteScreen() {
-
     const router = useRouter();
 
+    // Retrieve the session ID and completed recordings
+    // from the baseline session screen
     const { sessionId, completedSteps } = useLocalSearchParams<{
         sessionId: string;
         completedSteps: string;
     }>();
 
+    // Convert the serialized list of completed step IDs into an array
     const completed: string[] = completedSteps
         ? JSON.parse(completedSteps)
         : [];
 
+    // Calculate overall session completion
     const totalRecordings = baselineProtocol.length;
 
+    // Verify that every required protocol step has been completed
     const allCompleted = baselineProtocol.every(
         step => completed.includes(step.id)
     );
 
+    // Calculate the percentage of completed recordings
     const completionProgress =
         completed.length / totalRecordings * 100;
 
+    // Group individual recordings into test categories
+    // for the session overview.
+    // These groups must remain consistent with baselineProtocol.
     const testGroups = [
         {
             title: 'Resting muscle activity',
@@ -55,9 +76,11 @@ export default function BaselineCompleteScreen() {
         }
     ];
 
+    // Navigate to the analysis screen
     function handleAnalyse() {
         if (!sessionId) return;
 
+        // Only allow incomplete sessions to proceed in development mode
         if (!allCompleted && !__DEV__) return;
 
         router.push({
@@ -70,12 +93,15 @@ export default function BaselineCompleteScreen() {
         <SafeAreaView style={styles.container}>
             <View style={styles.content}>
 
+                {/* Session header */}
                 <Text style={styles.subtitle}>
                     Baseline session
                 </Text>
 
+                {/* Overall session completion status */}
                 <View style={styles.center}>
 
+                    {/* Success or warning icon depending on completion */}
                     <View style={[
                         styles.iconCircle,
                         !allCompleted && styles.incompleteCircle
@@ -103,15 +129,18 @@ export default function BaselineCompleteScreen() {
 
                 </View>
 
+                {/* Detailed session completion overview */}
                 <View style={styles.card}>
                     <Text style={styles.cardTitle}>
                         Session overview
                     </Text>
 
+                    {/* Total number of completed recordings */}
                     <Text style={styles.description}>
                         {completed.length} of {totalRecordings} recordings completed
                     </Text>
 
+                    {/* Overall recording completion progress bar */}
                     <View style={styles.progressBar}>
                         <View
                             style={[
@@ -121,7 +150,10 @@ export default function BaselineCompleteScreen() {
                         />
                     </View>
 
+                    {/* Display completion status for each test category */}
                     {testGroups.map(group => {
+
+                        // Count completed recordings within the category
                         const completedCount = group.ids.filter(
                             id => completed.includes(id)
                         ).length;
@@ -132,6 +164,7 @@ export default function BaselineCompleteScreen() {
                         return (
                             <View key={group.title} style={styles.overviewRow}>
 
+                                {/* Indicate complete, partial or missing recordings */}
                                 <Ionicons
                                     name={
                                         groupComplete
@@ -154,6 +187,7 @@ export default function BaselineCompleteScreen() {
                                     {group.title}
                                 </Text>
 
+                                {/* Completed recordings within this category */}
                                 <Text style={styles.groupCount}>
                                     {completedCount}/{group.ids.length}
                                 </Text>
@@ -164,6 +198,8 @@ export default function BaselineCompleteScreen() {
 
                 </View>
 
+                {/* Proceed to analysis.
+                    Incomplete sessions are only allowed in development mode. */}
                 <Pressable
                     style={[
                         styles.button,
@@ -178,12 +214,16 @@ export default function BaselineCompleteScreen() {
                             : 'Analyse session'}
                     </Text>
                 </Pressable>
+
             </View>
-        </SafeAreaView >
+        </SafeAreaView>
     );
 }
 
+// Screen styling
 const styles = StyleSheet.create({
+
+    // Main layout and responsive content width
     container: {
         flex: 1,
         backgroundColor: '#F5F5F5',
@@ -195,10 +235,14 @@ const styles = StyleSheet.create({
         maxWidth: 450,
         alignSelf: 'center',
     },
+
+    // Session header
     subtitle: {
         fontSize: 16,
         color: '#666666',
     },
+
+    // Overall completion status
     center: {
         flex: 1,
         justifyContent: 'center',
@@ -213,6 +257,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 24,
     },
+    incompleteCircle: {
+        backgroundColor: '#FFF0DB',
+    },
     title: {
         fontSize: 30,
         fontWeight: 'bold',
@@ -226,6 +273,8 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         lineHeight: 24,
     },
+
+    // Session overview card
     card: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
@@ -237,34 +286,8 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         marginBottom: 16,
     },
-    overviewRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        marginBottom: 12,
-    },
-    overviewText: {
-        fontSize: 16,
-        color: '#222222',
-    },
-    button: {
-        backgroundColor: '#3659E3',
-        borderRadius: 12,
-        padding: 16,
-        alignItems: 'center',
-        marginTop: 16,
-    },
-    buttonText: {
-        color: '#FFFFFF',
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
-    sessionId: {
-        fontSize: 12,
-        color: '#888888',
-        textAlign: 'center',
-        marginTop: 16,
-    },
+
+    // Overall completion progress bar
     progressBar: {
         height: 8,
         backgroundColor: '#DDDDDD',
@@ -278,13 +301,36 @@ const styles = StyleSheet.create({
         backgroundColor: '#3659E3',
         borderRadius: 4,
     },
+
+    // Individual test category rows
+    overviewRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginBottom: 12,
+    },
+    overviewText: {
+        fontSize: 16,
+        color: '#222222',
+    },
     groupCount: {
         fontSize: 14,
         color: '#666666',
         marginLeft: 'auto',
     },
-    incompleteCircle: {
-        backgroundColor: '#FFF0DB',
+
+    // Primary action – proceed to analysis
+    button: {
+        backgroundColor: '#3659E3',
+        borderRadius: 12,
+        padding: 16,
+        alignItems: 'center',
+        marginTop: 16,
+    },
+    buttonText: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: 'bold',
     },
     disabledButton: {
         backgroundColor: '#CCCCCC',

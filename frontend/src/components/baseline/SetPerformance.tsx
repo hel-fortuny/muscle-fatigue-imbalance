@@ -1,3 +1,21 @@
+/**
+ * Set performance component
+ *
+ * Presents exercise performance metrics for individual
+ * fixed sets and failure sets.
+ *
+ * The component displays:
+ * - Number of repetitions.
+ * - Average repetition duration.
+ * - Time under tension.
+ * - Percentage change in repetition duration.
+ * - Comparison of average repetition duration across sets.
+ *
+ * Performance metrics are provided by the signal processing
+ * pipeline. The frontend handles set selection, formatting
+ * and visualization of the results.
+ */
+
 import ExpandableSection from '@/components/ExpandableSection';
 import { styles } from './resultsStyles';
 import { BaselineResults } from '@/types/baselineResults';
@@ -5,6 +23,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import SetSelector from './SetSelector';
 
+// Component properties
 type Props = {
     results: BaselineResults;
     expanded: boolean;
@@ -16,19 +35,26 @@ export default function SetPerformance({
     expanded,
     onToggle,
 }: Props) {
+
+    // Track the selected exercise set type and set index
     const [selectedPerformanceType, setSelectedPerformanceType] =
         useState<'set' | 'failure'>('set');
 
     const [selectedPerformanceSet, setSelectedPerformanceSet] =
         useState(0);
 
+    // Filter exercise sets by the selected type and sort by index
     const performanceSets = results.sets
         .filter(set => set.kind === selectedPerformanceType)
         .sort((a, b) => a.index - b.index);
 
+    // Retrieve the currently selected exercise set
     const currentPerformanceSet =
         performanceSets[selectedPerformanceSet];
 
+    // Scale repetition duration bars relative to the longest
+    // average repetition duration among the selected set type.
+    // A minimum value of 1 prevents division by zero.
     const maxRepDuration = Math.max(
         1,
         ...performanceSets.map(set => set.mean_rep_s)
@@ -41,8 +67,7 @@ export default function SetPerformance({
             expanded={expanded}
             onToggle={onToggle}
         >
-            {/* Select individual set */}
-
+            {/* Reusable selector for fixed sets and failure sets */}
             <SetSelector
                 sets={performanceSets}
                 selectedType={selectedPerformanceType}
@@ -51,16 +76,17 @@ export default function SetPerformance({
                 onSetChange={setSelectedPerformanceSet}
             />
 
-            {/* Selected set metrics */}
-
+            {/* Display performance metrics for the selected set */}
             {currentPerformanceSet ? (
                 <>
+                    {/* Repetition count and average repetition duration */}
                     <View style={styles.performanceGrid}>
 
                         <View style={styles.statItem}>
                             <Text style={styles.statLabel}>
                                 Repetitions
                             </Text>
+
                             <Text style={styles.statValue}>
                                 {currentPerformanceSet.n_reps}
                             </Text>
@@ -70,6 +96,7 @@ export default function SetPerformance({
                             <Text style={styles.statLabel}>
                                 Avg. rep duration
                             </Text>
+
                             <Text style={styles.statValue}>
                                 {currentPerformanceSet.mean_rep_s?.toFixed(2) ?? '–'} s
                             </Text>
@@ -77,12 +104,14 @@ export default function SetPerformance({
 
                     </View>
 
+                    {/* Time under tension and repetition duration change */}
                     <View style={styles.performanceGrid}>
 
                         <View style={styles.statItem}>
                             <Text style={styles.statLabel}>
                                 Time under tension
                             </Text>
+
                             <Text style={styles.statValue}>
                                 {currentPerformanceSet.time_under_tension_s?.toFixed(1) ?? '–'} s
                             </Text>
@@ -92,6 +121,7 @@ export default function SetPerformance({
                             <Text style={styles.statLabel}>
                                 Rep duration change
                             </Text>
+
                             <Text style={styles.statValue}>
                                 {currentPerformanceSet.rep_duration_change_pct?.toFixed(1) ?? '–'}%
                             </Text>
@@ -100,10 +130,14 @@ export default function SetPerformance({
                     </View>
                 </>
             ) : (
+                // Fallback when no results are available for the selected set
                 <Text style={styles.smallDescription}>
                     No set data available.
                 </Text>
             )}
+
+            {/* Compare average repetition duration across sets
+                of the selected exercise type */}
             {performanceSets.length > 0 && (
                 <>
                     <View style={styles.sectionDivider} />
@@ -124,6 +158,7 @@ export default function SetPerformance({
                                 </Text>
                             </View>
 
+                            {/* Bar length relative to the shared duration scale */}
                             <View style={styles.barTrack}>
                                 <View
                                     style={[

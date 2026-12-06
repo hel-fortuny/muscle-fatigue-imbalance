@@ -1,6 +1,27 @@
+/**
+ * Shared baseline results styles
+ *
+ * Defines the visual appearance of the baseline results screen
+ * and its associated analysis components:
+ *
+ * - FatigueAnalysis
+ * - MuscleImbalance
+ * - SetPerformance
+ * - SetSelector
+ *
+ * Centralizing these styles ensures consistent typography,
+ * spacing, colors, cards and data visualizations across
+ * the baseline results interface.
+ */
+
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
+
+    // ==================================================
+    // MAIN SCREEN LAYOUT
+    // ==================================================
+
     container: {
         flex: 1,
         backgroundColor: '#F5F5F5',
@@ -12,6 +33,11 @@ export const styles = StyleSheet.create({
         maxWidth: 600,
         alignSelf: 'center',
     },
+
+    // ==================================================
+    // PAGE HEADER AND INTRODUCTORY TEXT
+    // ==================================================
+
     header: {
         alignItems: 'center',
         gap: 12,
@@ -29,6 +55,11 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
         lineHeight: 24,
     },
+
+    // ==================================================
+    // RESULT CARDS
+    // ==================================================
+
     card: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
@@ -40,6 +71,11 @@ export const styles = StyleSheet.create({
         fontWeight: '600',
         color: '#222222',
     },
+
+    // ==================================================
+    // PRIMARY ACTION BUTTONS
+    // ==================================================
+
     button: {
         backgroundColor: '#3659E3',
         borderRadius: 12,
@@ -51,6 +87,11 @@ export const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
     },
+
+    // ==================================================
+    // STATISTICS AND NUMERICAL RESULTS
+    // ==================================================
+
     statsRow: {
         flexDirection: 'row',
         gap: 16,
@@ -71,6 +112,11 @@ export const styles = StyleSheet.create({
         fontSize: 14,
         color: '#666666',
     },
+
+    // ==================================================
+    // KEY TAKEAWAYS
+    // ==================================================
+
     takeawayRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
@@ -83,6 +129,11 @@ export const styles = StyleSheet.create({
         lineHeight: 23,
         color: '#444444',
     },
+
+    // ==================================================
+    // ANALYSIS SECTION LABELS AND DESCRIPTIONS
+    // ==================================================
+
     sectionLabel: {
         fontSize: 16,
         fontWeight: '600',
@@ -93,11 +144,16 @@ export const styles = StyleSheet.create({
         color: '#666666',
         lineHeight: 21,
     },
-    analysisImage: {
-        width: '100%',
-        height: 300,
-        borderRadius: 8,
+    sectionDivider: {
+        height: 1,
+        backgroundColor: '#EEEEEE',
+        marginVertical: 8,
     },
+
+    // ==================================================
+    // HORIZONTAL BAR VISUALIZATIONS
+    // ==================================================
+
     barRow: {
         gap: 8,
     },
@@ -112,16 +168,20 @@ export const styles = StyleSheet.create({
         borderRadius: 6,
         overflow: 'hidden',
     },
+
+    // Default bar appearance.
+    // Width and side-specific colors are assigned dynamically
+    // by the individual analysis components.
     barFill: {
         height: '100%',
         backgroundColor: '#3659E3',
         borderRadius: 6,
     },
-    sectionDivider: {
-        height: 1,
-        backgroundColor: '#EEEEEE',
-        marginVertical: 8,
-    },
+
+    // ==================================================
+    // EXERCISE SET SELECTOR
+    // ==================================================
+
     setSelector: {
         flexDirection: 'row',
         flexWrap: 'wrap',
@@ -147,12 +207,22 @@ export const styles = StyleSheet.create({
     selectedSetOptionText: {
         color: '#FFFFFF',
     },
+
+    // ==================================================
+    // MUSCLE IMBALANCE SUMMARY
+    // ==================================================
+
     overallCard: {
         backgroundColor: '#F5F5F5',
         borderRadius: 12,
         padding: 16,
         gap: 6,
     },
+
+    // ==================================================
+    // SET PERFORMANCE METRICS
+    // ==================================================
+
     performanceGrid: {
         flexDirection: 'row',
         gap: 12,
