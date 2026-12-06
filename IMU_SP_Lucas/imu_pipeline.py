@@ -22,6 +22,11 @@ top of the peak detection:
   - lifting direction (gravity check): the arm hangs down at the start of the recording and at the start of
     every rep, so rep starts must be closer to that orientation (accelerometer) than the tops of the curl;
     if not, lifting and lowering were swapped and the detection is run with the direction reversed.
+  - picking up and setting down the dumbbells (the start and end of every set recording) also rotate the
+    wrist and can look like reps, so drop_handling_reps() removes up to HANDLING_MAX_PER_END reps at each end
+    of a recording that are cut off from the curls by a long pause or barely change the forearm's
+    orientation with respect to gravity (a curl swings the forearm from hanging to pointing up). What was
+    removed is listed in imu_results.json (ignored_handling_reps) and drawn as grey bands in the figures.
 Each rep also gets its lifting phase (start -> top of the curl), range of motion (lift_angle_deg) and mean
 lifting speed, and its times on the shared session clock (start_ms, lift_end_ms, end_ms = time_ms in the
 CSVs), which is the same clock as the EMG files of that recording.
@@ -62,8 +67,8 @@ SENSOR_SIDES = {
 
 # Axis polarity multipliers (x, y, z) applied immediately on load.
 AXIS_SIGNS = {
-    "left": (-1.0, -1.0, -1.0),
-    "right": (-1.0, -1.0, -1.0),
+    "left": (1.0, 1.0, 1.0),
+    "right": (1.0, 1.0, 1.0),
 }
 
 # Chronological protocol definition (1-indexed order of sorted recording IDs)
@@ -98,6 +103,14 @@ MIN_PHASE_DISTANCE_S = 0.65
 MIN_REP_DURATION_S = 0.60
 MAX_REP_DURATION_S = 8.0
 MIN_ROTATION_FRACTION = 0.5              # keep reps rotating >= half the median rep (up + down)
+
+# Picking up / setting down the dumbbells (start and end of a recording): see drop_handling_reps()
+HANDLING_MAX_PER_END = 2                 # remove at most this many reps from each end of a recording
+HANDLING_MIN_SWING_FRACTION = 0.5        # curl = forearm swings >= half as far (vs gravity) as the median rep
+HANDLING_PAUSE_FACTOR = 1.0              # a pause longer than this many median rep durations ...
+HANDLING_MIN_PAUSE_S = 2.0               # ... and at least this long cuts the movement off from the curls
+HANDLING_GAP_FACTOR = 3.0                # ... and longer than this many times the usual rest between curls
+HANDLING_KEEP_AT_LEAST = 3               # never trim a recording below this many reps
 
 
 @dataclass
@@ -373,6 +386,77 @@ def _lifting_is_flipped(reps, acc: np.ndarray, fs: float) -> bool:
     return bool(np.median([angle(r["start"]) for r in reps]) > np.median([angle(r["top"]) for r in reps]))
 
 
+def _gravity_angle(acc: np.ndarray, i: int, j: int) -> float:
+    """Angle (degrees) between the gravity direction (accelerometer) around sample i and around sample j."""
+    a = np.median(acc[max(0, i - 5):i + 5], axis=0)
+    b = np.median(acc[max(0, j - 5):j + 5], axis=0)
+    denom = np.linalg.norm(a) * np.linalg.norm(b)
+    if denom == 0:
+        return float("nan")
+    return float(np.degrees(np.arccos(np.clip(a @ b / denom, -1, 1))))
+
+
+def drop_handling_reps(reps, acc: np.ndarray, fs: float):
+    """Remove the pick-up / set-down of the dumbbells from the detected reps -> (kept, dropped).
+
+    At the start of a recording the weights are picked up from the floor and at the end they are put back.
+    That rotates the wrist too, so it can be detected as a rep. Only the first and last reps of a recording
+    can be handling (at most HANDLING_MAX_PER_END at each end, and at least HANDLING_KEEP_AT_LEAST reps
+    always stay). A rep at the edge is removed when
+      1. pause: it is cut off from the next rep by a pause longer than HANDLING_PAUSE_FACTOR median rep
+         durations (and >= HANDLING_MIN_PAUSE_S, and > HANDLING_GAP_FACTOR times the median rest between
+         reps, so slow paced sets with long rests are not cut): people stand up and get ready before the
+         first curl, and the weights are lowered only after the last curl. Curls follow each other in a
+         steady rhythm.
+      2. swing: the forearm hardly changes its orientation with respect to gravity between the start and the
+         top of the rep (< HANDLING_MIN_SWING_FRACTION of the median rep). A curl swings the forearm from
+         hanging to pointing up (about 100 degrees); bending to the floor with the arm hanging does not.
+    Dropped reps are returned as dicts with the extra keys position ("start" | "end"), reason, swing_deg.
+    """
+    n = len(reps)
+    if n <= HANDLING_KEEP_AT_LEAST:
+        return reps, []
+    swing = [_gravity_angle(acc, r["start"], r["top"]) for r in reps]
+    ref_swing = float(np.nanmedian(swing))
+    ref_dur = float(np.median([(r["end"] - r["start"]) / fs for r in reps]))
+
+    def pause_after(i):      # seconds of rest between rep i and rep i + 1
+        return (reps[i + 1]["start"] - reps[i]["end"]) / fs
+
+    ref_gap = float(np.median([pause_after(i) for i in range(n - 1)]))
+    pause_limit = max(HANDLING_MIN_PAUSE_S, HANDLING_PAUSE_FACTOR * ref_dur, HANDLING_GAP_FACTOR * ref_gap)
+
+    lo, hi = 0, n            # reps[lo:hi] are kept
+    why = {}
+    # 1) pause: a block of 1..HANDLING_MAX_PER_END reps cut off from the rest by a long pause
+    for k in range(HANDLING_MAX_PER_END):
+        if n - (k + 1) < HANDLING_KEEP_AT_LEAST:
+            break
+        if pause_after(k) > pause_limit:
+            lo = k + 1
+            why.update({i: f"{pause_after(k):.1f} s pause before the curls" for i in range(lo)})
+            break
+    for k in range(HANDLING_MAX_PER_END):
+        if (hi - lo) - (k + 1) < HANDLING_KEEP_AT_LEAST:
+            break
+        if pause_after(n - k - 2) > pause_limit:
+            hi = n - k - 1
+            why.update({i: f"{pause_after(n - k - 2):.1f} s pause after the curls" for i in range(hi, n)})
+            break
+    # 2) swing: peel reps off each end while they barely change the forearm's orientation
+    limit = HANDLING_MIN_SWING_FRACTION * ref_swing
+    while lo < HANDLING_MAX_PER_END and hi - lo > HANDLING_KEEP_AT_LEAST and swing[lo] < limit:
+        why[lo] = f"forearm turned only {swing[lo]:.0f} deg vs gravity (typical rep {ref_swing:.0f} deg)"
+        lo += 1
+    while n - hi < HANDLING_MAX_PER_END and hi - lo > HANDLING_KEEP_AT_LEAST and swing[hi - 1] < limit:
+        why[hi - 1] = f"forearm turned only {swing[hi - 1]:.0f} deg vs gravity (typical rep {ref_swing:.0f} deg)"
+        hi -= 1
+
+    dropped = [{**reps[i], "position": "start" if i < lo else "end", "reason": why[i], "swing_deg": swing[i]}
+               for i in sorted(why)]
+    return reps[lo:hi], dropped
+
+
 def detect_curl_reps(acc_filtered: np.ndarray, gyro_filtered: np.ndarray, fs: float):
     """Reps as dicts with sample indices (start, lift_peak, top, lower_peak, end) and lift_angle_deg,
     plus the detection threshold and whether the lifting direction had to be reversed."""
@@ -424,6 +508,7 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
     mag = np.linalg.norm(gyro_f, axis=1)
     smooth_mag = lowpass(mag, rec.sample_rate_hz, cutoff_hz=3.5)
     integrate = getattr(np, "trapezoid", getattr(np, "trapz", None))
+    handling_reps, ignored = [], []
 
     if protocol["is_mvc"]:
         peaks = np.empty(0, dtype=int)
@@ -443,12 +528,18 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
     else:
         fs = rec.sample_rate_hz
         curl_reps, threshold, lifting_direction_reversed = detect_curl_reps(acc_f, gyro_f, fs)
+        curl_reps, handling_reps = drop_handling_reps(curl_reps, acc_f, fs)   # pick-up / set-down of the weights
         rep_bounds = [(r["start"], r["end"]) for r in curl_reps]
         peaks = np.asarray(sorted(p for r in curl_reps for p in (r["lift_peak"], r["lower_peak"])), dtype=int)
         mvc_stability = None
 
         def clock_ms(i):        # shared session clock (time_ms in the CSVs, same as the EMG)
             return round(rec.t0_ms + 1000.0 * float(rec.time_s[i]), 1)
+
+        ignored = [{"position": r["position"], "reason": r["reason"],
+                    "start_s": round(float(rec.time_s[r["start"]]), 2), "end_s": round(float(rec.time_s[r["end"]]), 2),
+                    "start_ms": clock_ms(r["start"]), "end_ms": clock_ms(r["end"]),
+                    "gravity_swing_deg": round(r["swing_deg"], 1)} for r in handling_reps]
 
         rep_rows = []
         for rep_no, r in enumerate(curl_reps, start=1):
@@ -489,6 +580,7 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         "sample_count": len(rec.time_s),
         "expected_repetitions": protocol["expected_reps"],
         "detected_repetitions": len(df),
+        "ignored_handling_reps": ignored,      # pick-up / set-down removed from the reps (drop_handling_reps)
         "lifting_direction_reversed": lifting_direction_reversed,
         "mean_rep_duration_s": _mean(df, "duration_s"),
         "mean_lift_angle_deg": _mean(df, "lift_angle_deg"),
@@ -509,6 +601,7 @@ def analyse_one(rec: Recording, protocol: dict[str, Any]):
         "smoothed_magnitude": smooth_mag,
         "peaks": peaks,
         "rep_bounds": rep_bounds,
+        "discarded_bounds": [(r["start"], r["end"]) for r in handling_reps],
         "label": protocol["label"],
         "is_mvc": protocol["is_mvc"],
     }
@@ -702,6 +795,10 @@ def _print_rep_summary(all_results: list[dict[str, Any]]) -> None:
         right_str = f"{right_reps}" if right_reps is not None else "N/A"
         exp_str = f" (expected {expected})" if expected is not None else ""
         print(f"Step {step:2d} | {label:<12} ({rec_id}) -> Left: {left_str} reps | Right: {right_str} reps{exp_str}")
+        for side_name, s in sides.items():
+            for ig in s.get("ignored_handling_reps", []):
+                print(f"         ignored {side_name} {ig['position']} movement ({ig['start_s']:.1f}-{ig['end_s']:.1f} s):"
+                      f" {ig['reason']}")
     print("--------------------------------")
 
     print("\n--- Summary of Dynamic Set Metrics ---")
@@ -828,6 +925,8 @@ def run_pipeline(input_dir: Path, output_dir: Path | None = None):
          if session_format else "One IMU per wrist cannot directly measure elbow joint angle or elbow ROM."),
         "Integrated angular-speed magnitude is a movement-activity proxy, not anatomical ROM.",
         "MVC trials are isometric holds; dynamic repetition counts are omitted for MVC.",
+        "Picking up / setting down the dumbbells at the start and end of a recording is removed by a rule "
+        "(drop_handling_reps); check the grey bands in the figures.",
         "Gyroscope units are retained as supplied; confirm device metadata before assigning deg/s.",
     ]
     output = {
