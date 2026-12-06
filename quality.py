@@ -29,10 +29,13 @@ from pathlib import Path
 
 IMU_MIN_FRACTION = 0.8          # at least 80 % of the expected samples
 IMU_MAX_GAP_MS = 100
-MAX_LATE_START_S = 8            # data must start within 8 s of Start (real sessions: 2-5.5 s)
+# No "late start" check: the recorder only says "Ready to lift" once EMG and IMU data arrive,
+# so the wait after Start (3-10 s in real sessions) is not missing data. If no data comes at
+# all, the recorder itself stops with an error (STARTUP_TIMEOUT_S in movesense_recorder.py).
 EMG_RATE_HZ = 1000
 EMG_MIN_FRACTION = 0.9
-EMG_FLAT_STD_MV = 0.002         # below this the channel carries no signal
+EMG_FLAT_STD_MV = 0.0005        # below this the channel carries no signal (a dead channel is 0.0000;
+                                # a relaxed muscle at REST is ~0.0025-0.005)
 EMG_CLIP_MV = 1.49              # sensor range is about +-1.5 mV (as in emg_pipeline.py)
 EMG_CLIP_FRACTION = 0.02        # more than 2 % of samples at the limits (MVC/FAIL reach ~1 %)
 EMG_MAINS_SHARE = 0.5           # 50 Hz component > 50 % of the signal power
@@ -89,8 +92,6 @@ def check_recording(info: dict) -> dict:
         expected = (t[-1] - t[0]) / 1000 * info["imu_rate_hz"]
         if len(t) < IMU_MIN_FRACTION * expected:
             issues.append(f"IMU {position}: only {len(t)} of ~{int(expected)} samples")
-        if t[0] > MAX_LATE_START_S * 1000:
-            issues.append(f"IMU {position}: data started {t[0] / 1000:.1f} s after Start")
         gaps = [b - a for a, b in zip(t, t[1:])]
         if gaps and max(gaps) > IMU_MAX_GAP_MS:
             issues.append(f"IMU {position}: data gap of {max(gaps):.0f} ms")
@@ -107,8 +108,6 @@ def check_recording(info: dict) -> dict:
             else:
                 if n < EMG_MIN_FRACTION * (t[-1] - t[0]) / 1000 * EMG_RATE_HZ:
                     issues.append(f"EMG: only {n} samples")
-                if t[0] > MAX_LATE_START_S * 1000:
-                    issues.append(f"EMG: data started {t[0] / 1000:.1f} s after Start")
             for side in ("right", "left"):
                 mv = emg[f"{side}_mV"]
                 if not mv:
