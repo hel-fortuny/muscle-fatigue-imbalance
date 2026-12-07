@@ -30,6 +30,7 @@ Errors always come back as {"error": "<code>", "message": "<text for the user>"}
 """
 
 import json
+import os
 import re
 import threading
 import traceback
@@ -44,7 +45,8 @@ from movesense_recorder import DEFAULT_IMU_RATE, HERE, IMU_RATES, MovesenseRecor
 from processing import process_session
 from step_recording import start_step, stop_step
 
-HOST, PORT = "127.0.0.1", 5000
+HOST = os.environ.get("RECORDER_HOST", "127.0.0.1")
+PORT = int(os.environ.get("RECORDER_PORT", "5000"))
 USERS_DIR = HERE / "data" / "users"
 FRONTEND_DIR = HERE / "frontend"
 FITNESS_LEVELS = ("beginner", "intermediate", "advanced")
@@ -210,8 +212,7 @@ def connect():
     Can be called again: sensors that dropped are reconnected, and the reply says
     which ones are (still) not connected. Send {"emg": false} to skip the PLUX hub."""
     data = body()
-    devices = rec.connect()
-    usable = [i for i in devices["imus"] if i["usable"]]
+    rec.connect()
     message = None
     if data.get("emg", True):
         try:
@@ -221,6 +222,7 @@ def connect():
     else:
         message = "EMG skipped"
     devices = rec.devices()
+    usable = [i for i in devices["imus"] if i["usable"]]
     return jsonify(
         imu={"connected": bool(usable), "count": len(usable), "expected": rec.max_sensors,
              "all_connected": len(usable) == rec.max_sensors,

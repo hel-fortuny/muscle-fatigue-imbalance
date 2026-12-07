@@ -13,7 +13,7 @@
  */
 
 // Backend address: localhost refers to the device running the frontend.
-const API_URL = 'http://localhost:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
 // Enable simulated profile and baseline operations.
 export const DEMO_MODE = true;
 // Use real sensor connections when false.
@@ -180,13 +180,20 @@ export async function connectSensors(): Promise<SensorStatus> {
         body: JSON.stringify({
             emg: true,
         }),
+    }).catch(() => {
+        throw new Error(`Could not reach the sensor backend at ${API_URL}. Start backend.py on the recorder computer and check the app's backend address.`);
     });
 
+    const data = await response.json().catch(() => null);
+
     if (!response.ok) {
-        throw new Error('Could not connect sensors.');
+        const detail = typeof data?.message === 'string' ? ` ${data.message}` : '';
+        throw new Error(`Sensor connection failed (HTTP ${response.status}).${detail}`);
     }
 
-    const data = await response.json();
+    if (!data?.emg || !Array.isArray(data?.imu?.sensors)) {
+        throw new Error(`Unexpected response from ${API_URL}. Check that backend.py is running at that address.`);
+    }
 
     console.log('Sensor connection response:', data);
 

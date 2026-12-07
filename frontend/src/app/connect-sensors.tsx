@@ -151,12 +151,7 @@ export default function ConnectSensorsScreen() {
         if (connecting || creatingSession || disconnecting) return;
 
         setConnecting(true);
-        setPollingEnabled(false);
         setError('');
-        setEmg(null);
-        setImuConnected(false);
-        setImuCount(0);
-        setImuSensors([]);
 
         try {
             const status = await connectSensors();
@@ -172,8 +167,8 @@ export default function ConnectSensorsScreen() {
                 setError('Not all sensors could be connected.');
             }
 
-        } catch {
-            setError('Could not connect sensors. Please try again.');
+        } catch (error) {
+            setError(error instanceof Error ? error.message : 'Could not connect sensors. Please try again.');
 
         } finally {
             setConnecting(false);
@@ -290,10 +285,10 @@ export default function ConnectSensorsScreen() {
                     </View>
 
                     <Text style={styles.statusText}>
-                        {connecting
-                            ? 'Connecting...'
-                            : emgConnected
-                                ? 'Connected'
+                        {emgConnected
+                            ? 'Connected'
+                            : connecting
+                                ? 'Connecting...'
                                 : emg?.message ?? 'Not connected'}
 
                     </Text>
@@ -399,10 +394,14 @@ export default function ConnectSensorsScreen() {
                 >
                     <Text style={styles.connectText}>
                         {connecting
-                            ? 'Connecting...'
+                            ? imuCount > 0 || emgConnected
+                                ? 'Connecting missing sensors...'
+                                : 'Connecting...'
                             : allConnected
                                 ? 'Reconnect sensors'
-                                : 'Connect sensors'}
+                                : imuCount > 0 || emgConnected
+                                    ? 'Connect missing sensors'
+                                    : 'Connect sensors'}
                     </Text>
                 </Pressable>
 

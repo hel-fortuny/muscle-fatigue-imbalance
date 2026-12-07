@@ -65,6 +65,11 @@ cd frontend
 npm install
 ```
 
+For local web development, run `python start_app.py` from the repository
+root with the Python environment activated. It starts the backend and Expo
+with an automatically assigned backend port on macOS and Windows. The
+steps below describe manual startup.
+
 ### 2. Start the backend
 
 Open a separate terminal in the repository root.
@@ -83,7 +88,7 @@ python backend.py
 Refer to the backend documentation for Python dependencies,
 sensor configuration and platform-specific requirements.
 
-The frontend currently expects the backend to be available at:
+By default, the frontend expects the backend to be available at:
 
 ```text
 http://localhost:5000
@@ -462,7 +467,7 @@ The following configuration is located at the top of
 `src/services/api.ts`:
 
 ```typescript
-const API_URL = 'http://localhost:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
 
 export const DEMO_MODE = true;
 export const SIMULATE_SENSORS = false;
@@ -624,7 +629,7 @@ of a real baseline assessment.
 The current backend URL uses localhost:
 
 ```typescript
-const API_URL = 'http://localhost:5000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
 ```
 
 This works when the frontend is running in a web browser
@@ -638,15 +643,15 @@ For mobile testing:
 
 1. Connect the mobile device and backend computer to
    the same accessible network.
-2. Configure the backend to accept network connections.
-3. Replace localhost with the backend computer's
-   local network IP address in `api.ts`.
+2. Start the backend with `RECORDER_HOST=0.0.0.0 python backend.py` on macOS.
+3. Set `EXPO_PUBLIC_API_URL` in `frontend/.env.local` using the backend
+   computer's local network IP address, then restart Expo.
 4. Ensure that the required backend port is accessible.
 
 For example:
 
-```typescript
-const API_URL = 'http://192.168.1.100:5000';
+```dotenv
+EXPO_PUBLIC_API_URL=http://192.168.1.100:5000
 ```
 
 The IP address above is only an example and must be
