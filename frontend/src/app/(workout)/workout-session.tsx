@@ -576,6 +576,20 @@ export default function WorkoutSessionScreen() {
 
                     </View>
                 )}
+                {/* Analyse the accepted recording against the baseline */}
+                {recordingState === 'completed' && (
+                    <Pressable
+                        style={[styles.button, styles.retryButton]}
+                        onPress={() => router.push({
+                            pathname: '/workout-results',
+                            params: { sessionId },
+                        })}
+                    >
+                        <Text style={styles.buttonText}>
+                            See analysis
+                        </Text>
+                    </Pressable>
+                )}
                 {/* Exit workout */}
                 {!needsCleanup &&
                     !reconnecting &&

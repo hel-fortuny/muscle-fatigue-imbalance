@@ -13,7 +13,7 @@
  */
 
 // Backend address: localhost refers to the device running the frontend.
-const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5000';
 // Enable simulated profile and baseline operations.
 export const DEMO_MODE = true;
 // Use real sensor connections when false.
@@ -253,6 +253,10 @@ export async function createRealSession(userId: string) {
         },
         body: JSON.stringify({
             user_id: userId,
+            // A workout is one 8-rep set (SET_1), compared with the user's
+            // latest baseline. The backend refuses it (409 no_baseline)
+            // when the user has no baseline yet.
+            session_type: 'workout',
         }),
     });
 
@@ -261,6 +265,53 @@ export async function createRealSession(userId: string) {
     if (!response.ok) {
         throw new Error(
             data.message || 'Could not create session.'
+        );
+    }
+
+    return data;
+}
+
+// Analyse a recorded workout against the user's baseline.
+// Runs the processing on the backend (takes a few seconds) and returns
+// results.json plus links to the figures (paths relative to API_URL).
+export type WorkoutAnalysis = {
+    session_id: string;
+    results: {
+        takeaways: string[];
+        summary: { quality: { warnings: string[] } };
+        app: {
+            baseline_session_id: string | null;
+            reps: { left: number; right: number };
+            comparison: {
+                lifting_speed_change_percent: SideValues;
+                range_of_motion_change_percent: SideValues;
+                effort_change_percent: SideValues;
+            };
+        };
+    };
+    figures: Record<string, string>;
+};
+
+type SideValues = { left: number | null; right: number | null };
+
+export async function analyseWorkout(
+    sessionId: string
+): Promise<WorkoutAnalysis> {
+    const response = await fetch(`${API_URL}/api/analyse`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            session_id: sessionId,
+        }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || 'Could not analyse the workout.'
         );
     }
 
