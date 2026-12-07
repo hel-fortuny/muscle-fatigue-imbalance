@@ -1,14 +1,17 @@
 """
-emg_pipeline.py - EMG analysis of a baseline session (biceps curls, both arms)
-==============================================================================
+emg_pipeline.py - IMU + EMG analysis of a session (biceps curls, both arms)
+==========================================================================
 
 Input : a session folder as defined in RECORDING_CONVENTION.md, as the recording app writes it
             <Username>_<YYYY-MM-DD>_<HHMM>/EMG/<STEP>_<YYYY-MM-DD>_<HHMMSS>_EMG.csv
                                           IMU/<STEP>_<YYYY-MM-DD>_<HHMMSS>_IMU_<position>.csv
                                           session.json
         What each recording is (REST / MVC_R1 / SET_2 / FAIL_3 ...) is its step name, see classify().
+        Two session types (session_type()):
+          baseline = REST, MVC_R/L 1-3, SET_1-3, FAIL_1-3  -> fatigue, imbalance, personal reference
+          workout  = one set (SET_1, 8 reps), no MVC       -> compared with the user's latest baseline
 Output: results.json + PNG figures, in <session>/ANALYSIS/ (or the given output folder),
-        see analyse_baseline().
+        see analyse_session().
 
 Run:    .venv/bin/python EMG_SP_Rafa/emg_pipeline.py <session folder> [<output folder>]
 Backend: from emg_pipeline import process_session; process_session(<session folder>)
@@ -53,6 +56,8 @@ MIN_REPS_FOR_FATIGUE = 10                          # shorter sets: values only, 
 ASYM_WATCH_PCT, ASYM_NOTABLE_PCT = 10, 20          # |symmetry index|
 FATIGUE_ASYM_PP = 3                                # MDF-drop difference between arms
 VELOCITY_ASYM_PP = 5                               # IMU velocity-loss difference between arms
+SIMILAR_PCT = 5                                    # workout vs baseline: "about the same" below this
+WORKOUT_REPS = 8                                   # a workout set (RECORDING_CONVENTION.md §8)
 
 
 # --------------------------------------------------------------------------- loading
@@ -488,12 +493,207 @@ def app_summary(summary: dict, sets: list) -> dict:
                           "weaker_side": asym["harder_working_side"]}}
 
 
+# --------------------------------------------------------------------------- workout vs baseline
+
+def _read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def session_type(folder, info: dict | None = None) -> str:
+    """"baseline" or "workout": from session.json's session_type if set, else a session with MVC
+    recordings is a baseline and one without is a workout (e.g. a single 8-rep set)."""
+    info = _read_json(Path(folder) / "session.json") if info is None else info
+    if info.get("session_type") in ("baseline", "workout"):
+        return info["session_type"]
+    return "baseline" if any((Path(folder) / "EMG").glob("MVC_*_EMG.csv")) else "workout"
+
+
+def find_baseline(folder) -> Path | None:
+    """The baseline that session.json names (baseline_session_id, set by the backend when the workout
+    was created). Else the same user's latest baseline session recorded before this one, in the same
+    sessions folder. Same user = same user_id when both sessions have one, else the same username."""
+    folder = Path(folder)
+    info = _read_json(folder / "session.json")
+    named = info.get("baseline_session_id")
+    if named and (folder.parent / named / "session.json").is_file():
+        return folder.parent / named
+    user_id, username = info.get("user_id"), (info.get("username") or "").lower()
+    created = info.get("created") or ""
+    best = None
+    for cand in folder.parent.iterdir():
+        c = _read_json(cand / "session.json") if cand.is_dir() and cand != folder else {}
+        if not c:
+            continue
+        same_user = (c.get("user_id") == user_id if user_id and c.get("user_id")
+                     else bool(username) and (c.get("username") or "").lower() == username)
+        c_created = c.get("created") or ""
+        if (same_user and session_type(cand, c) == "baseline"
+                and not (created and c_created and c_created > created)
+                and (best is None or c_created > best[0])):
+            best = (c_created, cand)
+    return best[1] if best else None
+
+
+def load_baseline(path: Path) -> dict:
+    """The baseline's results.json (analysed first if it has not been yet)."""
+    res = _read_json(Path(path) / "ANALYSIS" / "results.json")
+    return res if res.get("sets") else analyse_session(path)
+
+
+def _avg(values):
+    values = [v for v in values if v is not None]
+    return float(np.mean(values)) if values else None
+
+
+def _change_pct(new, old):
+    return None if new is None or not old else 100 * (new - old) / old
+
+
+def _rom_asym(s: dict):
+    imu = s.get("imu")
+    if not imu:
+        return None
+    r, l = imu["right"]["mean_rom_deg"], imu["left"]["mean_rom_deg"]
+    return abs(100 * (r - l) / ((r + l) / 2))
+
+
+def compare_to_baseline(ws: dict, base: dict) -> dict:
+    """One workout set vs the baseline's normal sets (SET_1-3: same exercise, 8 reps).
+
+    IMU values (speed, range of motion, velocity loss) and within-set EMG changes compare well between
+    sessions. %MVC uses the baseline's MVC with re-applied electrodes, so effort values are estimates."""
+    ref = [s for s in base["sets"] if s["kind"] == "set"] or base["sets"]
+
+    def b(side, getter):
+        return _avg([getter(s, side) for s in ref])
+
+    def imu(s, side, key):
+        return s.get("imu", {}).get(side, {}).get(key)
+
+    per = {}
+    for side in ("left", "right"):
+        p = {
+            "reps": imu(ws, side, "n_reps") or ws["n_reps"],
+            "baseline_reps": b(side, lambda s, sd: imu(s, sd, "n_reps") or s["n_reps"]),
+            "lifting_speed_dps": imu(ws, side, "mean_lift_speed_dps"),
+            "baseline_lifting_speed_dps": b(side, lambda s, sd: imu(s, sd, "mean_lift_speed_dps")),
+            "rom_deg": imu(ws, side, "mean_rom_deg"),
+            "baseline_rom_deg": b(side, lambda s, sd: imu(s, sd, "mean_rom_deg")),
+            "velocity_loss_pct": imu(ws, side, "velocity_loss_pct"),
+            "baseline_velocity_loss_pct": b(side, lambda s, sd: imu(s, sd, "velocity_loss_pct")),
+            "effort_pct_mvc": ws.get("effort_pct_mvc", {}).get(side),
+            "baseline_effort_pct_mvc": b(side, lambda s, sd: s.get("effort_pct_mvc", {}).get(sd)),
+            "mdf_change_pct": ws.get("fatigue", {}).get(side, {}).get("mdf_change_pct"),
+            "baseline_mdf_change_pct": b(side, lambda s, sd: s.get("fatigue", {}).get(sd, {}).get("mdf_change_pct")),
+        }
+        p["lifting_speed_change_pct"] = _change_pct(p["lifting_speed_dps"], p["baseline_lifting_speed_dps"])
+        p["rom_change_pct"] = _change_pct(p["rom_deg"], p["baseline_rom_deg"])
+        p["effort_change_pct"] = _change_pct(p["effort_pct_mvc"], p["baseline_effort_pct_mvc"])
+        per[side] = p
+    return {"baseline_session_id": base.get("session"),
+            "baseline_sets": [s["name"] for s in ref],
+            "weight_kg": ws.get("weight_kg"),
+            "baseline_weight_kg": _avg([s.get("weight_kg") for s in ref]),
+            "per_side": per,
+            "rom_asymmetry_pct": _rom_asym(ws),
+            "baseline_rom_asymmetry_pct": _avg([_rom_asym(s) for s in ref]),
+            "effort_si_pct": ws.get("asymmetry", {}).get("mean_si_pct"),
+            "baseline_effort_si_pct": _avg([s.get("asymmetry", {}).get("mean_si_pct") for s in ref])}
+
+
+def build_workout_takeaways(cmp: dict) -> list[str]:
+    """Plain-language messages for a workout set compared with the baseline."""
+    t = []
+    L, R = cmp["per_side"]["left"], cmp["per_side"]["right"]
+    kg = cmp["weight_kg"]
+    with_kg = f" with {kg:g} kg" if kg else ""
+    t.append(f"You did {L['reps']} reps{with_kg}." if L["reps"] == R["reps"] else
+             f"You did {L['reps']} reps with your left arm and {R['reps']} with your right{with_kg}.")
+    if kg and cmp["baseline_weight_kg"] and abs(kg - cmp["baseline_weight_kg"]) > 0.01:
+        t.append(f"Your weight was different from your baseline ({kg:g} kg vs {cmp['baseline_weight_kg']:g} kg), "
+                 "so compare speed and effort with care.")
+
+    speed = _avg([L["lifting_speed_change_pct"], R["lifting_speed_change_pct"]])
+    if speed is not None:
+        t.append("You lifted about as fast as in your baseline sets." if abs(speed) < SIMILAR_PCT else
+                 f"You lifted {abs(speed):.0f} % {'faster' if speed > 0 else 'slower'} than in your baseline sets.")
+    rom = _avg([L["rom_change_pct"], R["rom_change_pct"]])
+    if rom is not None:
+        t.append("Your curls were as full as in your baseline sets." if abs(rom) < SIMILAR_PCT else
+                 f"Your curls were {abs(rom):.0f} % {'fuller' if rom > 0 else 'shorter'} than in your baseline sets.")
+
+    vl = _avg([L["velocity_loss_pct"], R["velocity_loss_pct"]])
+    if vl is not None:
+        if vl < SIMILAR_PCT:
+            t.append("You kept your lifting speed until the last rep, so this set did not tire you much.")
+        else:
+            base_vl = _avg([L["baseline_velocity_loss_pct"], R["baseline_velocity_loss_pct"]])
+            base_txt = (f" (in your baseline sets: {base_vl:.0f} %)" if base_vl is not None and base_vl >= SIMILAR_PCT
+                        else " (in your baseline sets you did not slow down)")
+            t.append(f"Your lifting speed dropped {vl:.0f} % from the first to the last reps{base_txt}: "
+                     "this set was more tiring.")
+
+    asym = cmp["rom_asymmetry_pct"]
+    if asym is not None:
+        if asym < ASYM_WATCH_PCT:
+            diff = "less than 1 %" if asym < 1 else f"only {asym:.0f} %"
+            t.append(f"Your arms moved evenly: their range of motion differed by {diff}.")
+        else:
+            shorter = _shorter_arm(cmp)
+            t.append(f"Your {shorter} arm moved {asym:.0f} % less far than your other arm"
+                     f" (in your baseline: {cmp['baseline_rom_asymmetry_pct']:.0f} %).")
+
+    eff, base_eff = (_avg([L["effort_pct_mvc"], R["effort_pct_mvc"]]),
+                     _avg([L["baseline_effort_pct_mvc"], R["baseline_effort_pct_mvc"]]))
+    if eff is not None and base_eff is not None:
+        t.append(f"Your biceps worked at about {eff:.0f} % of their maximum (in your baseline sets: {base_eff:.0f} %). "
+                 "This is an estimate, based on the maximum test of your baseline.")
+    return t
+
+
+def _shorter_arm(cmp: dict) -> str:
+    L, R = cmp["per_side"]["left"], cmp["per_side"]["right"]
+    return "left" if (L["rom_deg"] or 0) < (R["rom_deg"] or 0) else "right"
+
+
+def workout_app_summary(summary: dict, sets: list, cmp: dict) -> dict:
+    """The baseline's app keys for this set, plus how it compares with the baseline.
+
+    weaker_side: without a new MVC test the EMG effort difference is only an estimate, so an arm is
+    named only when the IMU agrees: that arm also moves clearly less far (range of motion)."""
+    def per_side(key):
+        return {s: None if cmp["per_side"][s][key] is None else round(cmp["per_side"][s][key], 1)
+                for s in ("left", "right")}
+
+    app = app_summary(summary, sets)
+    emg_side = summary["asymmetry"]["harder_working_side"]
+    asym = cmp["rom_asymmetry_pct"]
+    imu_side = _shorter_arm(cmp) if asym is not None and asym >= ASYM_WATCH_PCT else None
+    app["imbalance"]["weaker_side"] = emg_side if emg_side and emg_side == imu_side else None
+    return {"session_type": "workout",
+            "baseline_session_id": cmp["baseline_session_id"],
+            **app,
+            "comparison": {
+                "lifting_speed_change_percent": per_side("lifting_speed_change_pct"),
+                "range_of_motion_change_percent": per_side("rom_change_pct"),
+                "effort_change_percent": per_side("effort_change_pct"),
+                "baseline_velocity_loss_percent": per_side("baseline_velocity_loss_pct"),
+                "baseline_range_of_motion_percent": (None if cmp["baseline_rom_asymmetry_pct"] is None
+                                                     else round(cmp["baseline_rom_asymmetry_pct"], 1))}}
+
+
+# --------------------------------------------------------------------------- entry points
+
 def process_session(session_dir) -> dict:
     """Entry point for the backend: analyse a session folder, write <session>/ANALYSIS/."""
-    return analyse_baseline(session_dir)
+    return analyse_session(session_dir)
 
 
-def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
+def analyse_session(folder, out_dir=None, make_figures=True) -> dict:
+    """Analyse a baseline or a workout session (see session_type())."""
     folder = Path(folder)
     found = find_recordings(folder)                 # raises if this is not a session folder
     out_dir = Path(out_dir) if out_dir else folder / "ANALYSIS"
@@ -504,20 +704,31 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
         r.update(classify(r["label"]))
         recs.append(load_recording(r))
     unknown = [r["label"] for r in recs if r["kind"] == "unknown"]
+    kind = session_type(folder)
+    quality = {"warnings": []}
 
-    # MVC per arm (only the arm being tested)
-    mvc = {}
-    for side in ("left", "right"):
-        trials = [r for r in recs if r["kind"] == "mvc" and r["side"] == side]
-        if not trials:
-            raise ValueError(f"no MVC recording for the {side} arm in {folder}")
-        vals = {r["label"]: float(moving_rms(preprocess(r[f"{side}_mV"], r["fs"]), r["fs"], MVC_WINDOW_S).max())
-                for r in trials}
-        mvc[side] = {"rms_mV": max(vals.values()), "trials": vals}
+    # MVC per arm: from this session's MVC trials, or for a workout from the user's baseline
+    baseline = None
+    if kind == "workout":
+        base_dir = find_baseline(folder)
+        if base_dir is None:
+            raise ValueError("No baseline session found for this user: record a baseline session first")
+        baseline = load_baseline(base_dir)
+        mvc = {s: {"rms_mV": baseline["mvc"][s]["rms_mV"], "from_baseline": base_dir.name} for s in ("left", "right")}
+        quality["warnings"].append(f"MVC taken from the baseline ({base_dir.name}); the electrodes were placed "
+                                   "again, so %MVC values are estimates")
+    else:
+        mvc = {}
+        for side in ("left", "right"):
+            trials = [r for r in recs if r["kind"] == "mvc" and r["side"] == side]
+            if not trials:
+                raise ValueError(f"no MVC recording for the {side} arm in {folder}")
+            vals = {r["label"]: float(moving_rms(preprocess(r[f"{side}_mV"], r["fs"]), r["fs"], MVC_WINDOW_S).max())
+                    for r in trials}
+            mvc[side] = {"rms_mV": max(vals.values()), "trials": vals}
     mvc_rms = {s: mvc[s]["rms_mV"] for s in mvc}
 
     # Signal quality
-    quality = {"warnings": []}
     rest = next((r for r in recs if r["kind"] == "rest"), None)
     if rest:
         q = {}
@@ -580,8 +791,22 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
         quality["warnings"].append("Weight unknown: no exercise.json and no dumbbell_kg in session.json")
 
     summary = _summarise(mvc, sets, quality)
+    summary["session_type"] = kind
+    if kind == "workout":
+        if not sets:
+            raise ValueError(f"no set recording (SET_1) in {folder}")
+        if sets[0]["n_reps"] != WORKOUT_REPS:
+            quality["warnings"].append(f"{sets[0]['n_reps']} reps detected in the workout set instead of "
+                                       f"{WORKOUT_REPS}: check the rep detection before trusting the comparison")
+        summary["comparison"] = compare_to_baseline(sets[0], baseline)
+        takeaways = build_workout_takeaways(summary["comparison"])
+        app = workout_app_summary(summary, sets, summary["comparison"])
+    else:
+        takeaways = build_takeaways(summary, sets)
+        app = {"session_type": "baseline", **app_summary(summary, sets)}
     results = {
         "session": folder.name,
+        "session_type": kind,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "exercise": exercise,
         "recordings": [{"name": r["label"], "kind": r["kind"], "side": r["side"],
@@ -589,18 +814,19 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
         "mvc": mvc,
         "sets": sets,
         "summary": summary,
-        "takeaways": build_takeaways(summary, sets),
-        "app": {"session_id": folder.name, **app_summary(summary, sets)},
+        "takeaways": takeaways,
+        "app": {"session_id": folder.name, **app},
         "figures": [],
         "imu_analysis": imu_analysis,   # Lucas's IMU pipeline: its figures, warnings and files in ANALYSIS/
     }
-    main_rec = next((r for r in set_recs if r["kind"] == "failure"), None)   # first failure set
+    # The set the main figures show: the first set to failure (baseline) or the workout set
+    main_rec = next((r for r in set_recs if r["kind"] == "failure"), set_recs[0] if set_recs else None)
     if make_figures:
         from emg_figures import make_all
         results["figures"] = make_all(results, main_rec, mvc_rms, out_dir)
     if imu_analysis:
-        # Lucas's IMU figures for the app: left vs right wrist movement + the rep detection of the
-        # first set to failure (left, right). All his figures stay listed in imu_analysis.figures.
+        # Lucas's IMU figures for the app: left vs right wrist movement + the rep detection of the main set
+        # (left, right). All his figures stay listed in imu_analysis.figures.
         main_id = main_rec["recording"] if main_rec else None
         results["figures"] += [f for f in imu_analysis["figures"]
                                if f == "fig_imu_left_right_comparison.png"
@@ -609,6 +835,9 @@ def analyse_baseline(folder, out_dir=None, make_figures=True) -> dict:
     results = _jsonable(results)
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     return results
+
+
+analyse_baseline = analyse_session      # old name, kept so existing calls keep working
 
 
 def _jsonable(o):
@@ -630,6 +859,6 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent))
     if len(sys.argv) < 2:
         sys.exit("usage: emg_pipeline.py <session folder> [<output folder>]")
-    res = analyse_baseline(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    res = analyse_session(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
     print("\n".join(["Takeaways:"] + [f"  - {t}" for t in res["takeaways"]]))
     print("Warnings:", *res["summary"]["quality"]["warnings"], sep="\n  - ")

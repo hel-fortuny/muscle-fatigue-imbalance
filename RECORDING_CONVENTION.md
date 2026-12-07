@@ -1,8 +1,14 @@
-# Recording convention: baseline session
+# Recording convention: baseline and workout sessions
 
-How a baseline session is recorded, named and saved, so that the app (Nora), the sensors (Helena: IMU,
+How a session is recorded, named and saved, so that the app (Nora), the sensors (Helena: IMU,
 Marissa: EMG) and the processing (Rafa: EMG, Lucas: IMU) all work on the same files without renaming
 anything by hand.
+
+There are two session types. Both use the same folder and file names (§2, §3):
+
+- **Baseline** (§4): the full protocol (rest, MVC, normal sets, sets to failure). Recorded once; it is the
+  user's personal reference.
+- **Workout** (§8): **one normal set of 8 reps** (`SET_1`), compared with the user's latest baseline.
 
 **In one sentence:** the app guides the user through a fixed list of steps. Every **Start** starts both
 sensors, and every **Stop** saves one EMG file and one IMU file per sensor, named after the step and the
@@ -227,6 +233,7 @@ Written by the backend at the session root, updated after every Stop.
   "session_id": "Lucas_2026-12-03_1405",
   "username": "Lucas",
   "created": "2026-12-03T14:05:12",
+  "session_type": "baseline",
   "profile": {"age": 23, "height_cm": 181, "weight_kg": 76, "fitness_level": "intermediate"},
   "exercise": "biceps_curl",
   "dumbbell_kg": 5,
@@ -252,6 +259,9 @@ Written by the backend at the session root, updated after every Stop.
 `status` is `ok`, `redo` (replaced by a later recording of the same step) or `failed` (a sensor dropped
 out).
 
+`session_type` is `baseline` or `workout` (§8). Sessions recorded before 6 Dec have no `session_type`:
+a session with MVC files counts as a baseline, one without as a workout.
+
 ---
 
 ## 7. Processing output: `ANALYSIS/`
@@ -269,7 +279,87 @@ The app reads `ANALYSIS/results.json` and shows the figures listed in it. See
 
 ---
 
-## 8. Checklist for each part
+## 8. Workout session: one normal set, compared with the baseline
+
+A workout is what the user does after their baseline: **one normal set of 8 reps**, with the same exercise
+and (by default) the same weight as the baseline's normal sets. The analysis compares it with those sets.
+
+### Naming and storing
+
+**Same rules as a baseline.** A workout is its own session folder, named `<Username>_<YYYY-MM-DD>_<HHMM>`
+(§2), with the same `EMG/`, `IMU/`, `ANALYSIS/` and `session.json`. Only `session.json` says it is a workout:
+
+```
+data/sessions/
+├── Lucas_2026-12-03_1405/                       ← baseline   ("session_type": "baseline")
+└── Lucas_2026-12-06_1030/                       ← workout    ("session_type": "workout")
+    ├── session.json                             ← + "baseline_session_id": "Lucas_2026-12-03_1405"
+    ├── EMG/SET_1_2026-12-06_103215_EMG.csv
+    ├── IMU/SET_1_2026-12-06_103215_IMU_left-wrist.csv    (+ left-arm, right-wrist, right-arm)
+    └── ANALYSIS/results.json, fig_*.png
+```
+
+| Rule | Workout |
+|---|---|
+| Step name | `SET_1`: the only step of a workout. The backend refuses any other step. |
+| Reps | 8, both arms together, one curl every ~3 seconds |
+| Weight | The baseline's `dumbbell_kg` unless the user picks another one (then speed and effort compare less well) |
+| Redo | As in §5: `SET_1` again, new timestamp, the old one becomes `redo` |
+| Which baseline | The user's **latest** baseline with MVC recordings for both arms. The backend saves it as `baseline_session_id` when the workout is created, and the processing uses that one. |
+| No baseline yet | The backend refuses to create the workout (`409 no_baseline`). |
+
+A workout has no `REST` and no MVC: the %MVC values use the baseline's MVC. Because the electrodes were
+placed again, those effort values are estimates. The IMU values (speed, range of motion) compare
+reliably.
+
+### Steps the app shows
+
+| # | Step name | App instruction | Recording |
+|---|---|---|---|
+| 0 | — | "Sensors on" + connection check, as in §4 | — |
+| 1 | — | "Choose your weight" (pre-filled with the baseline weight) | — |
+| 2 | `SET_1` | "Both arms together, 8 reps, one curl every ~3 seconds." | ~30 s |
+| 3 | — | Analyse | — |
+
+### Endpoints (backend)
+
+The flow is the same as a baseline. Only `session_type` is new:
+
+| Endpoint | Send | Get back |
+|---|---|---|
+| `POST /api/session` | `{"user_id": "U01", "session_type": "workout"}` (`dumbbell_kg` optional) | `session_id`, `steps: ["SET_1"]`, `dumbbell_kg`, `baseline_session_id`; or `409 no_baseline` |
+| `GET /api/steps?session_type=workout` | — | the steps above, with instructions |
+| `POST /api/record/start` / `stop` | `{"session_id": …, "step": "SET_1"}` | as for a baseline |
+| `POST /api/analyse` | `{"session_id": …}` | runs the comparison, returns the results (below) |
+| `GET /api/results/<session_id>` | — | the same results again, + figure links |
+| `GET /api/sessions?user_id=U01&session_type=workout` | — | the user's workouts, newest first |
+
+### What the app gets: `results.app` of a workout
+
+The keys of the baseline (`reps`, `fatigue`, `imbalance`) for this set, plus `comparison` with the
+baseline's normal sets. Changes are in %: positive = more than in the baseline.
+
+```json
+{"session_id": "Lucas_2026-12-06_1030", "session_type": "workout",
+ "baseline_session_id": "Lucas_2026-12-03_1405",
+ "main_set": "SET_1", "duration_s": 31, "reps": {"left": 8, "right": 8},
+ "fatigue":   {"left": {"fatigue_index": 27, "emg_median_freq_change_percent": -5.5, "velocity_loss_percent": -21.6},
+               "right": {"…": "…"}},
+ "imbalance": {"emg_rms_percent": 13.9, "range_of_motion_percent": 0.4, "weaker_side": null},
+ "comparison": {"lifting_speed_change_percent":   {"left": 0.1,  "right": -4.5},
+                "range_of_motion_change_percent": {"left": -2.4, "right": -2.8},
+                "effort_change_percent":          {"left": 0.2,  "right": -5.1},
+                "baseline_velocity_loss_percent": {"left": -20.0, "right": -16.6},
+                "baseline_range_of_motion_percent": 1.4}}
+```
+
+`results.takeaways` holds the feedback as plain sentences, e.g. *"You lifted about as fast as in your
+baseline sets."*, and `results.summary.quality.warnings` says when to trust it less (e.g. not 8 reps
+detected).
+
+---
+
+## 9. Checklist for each part
 
 - [ ] **App (Nora):** steps in the order of §4, exact step names, sends the step with every Start, Redo
       repeats the same step name, Analyse after `FAIL_3`.
@@ -281,7 +371,10 @@ The app reads `ANALYSIS/results.json` and shows the figures listed in it. See
 - [ ] **Processing (Rafa + Lucas):** reads this structure, latest `ok` recording per step, writes
       `ANALYSIS/`.
 
-## 9. Open questions
+- [ ] **Workout (§8):** app creates the session with `"session_type": "workout"`, records `SET_1` only,
+      then Analyse; backend saves `session_type` and `baseline_session_id`.
+
+## 10. Open questions
 
 - **Which serial goes where?** `sensor_positions.json` says `…002558` = right **arm**, but Marissa's protocol
   says `…002558` = right **wrist**. The example in §6 follows `sensor_positions.json`. One of the two must be

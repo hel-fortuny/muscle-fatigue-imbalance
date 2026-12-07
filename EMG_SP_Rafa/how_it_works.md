@@ -26,7 +26,8 @@ recording: biceps curls with 4 kg per hand, both arms together, 4 IMUs, sets to 
 17. [All thresholds in one place](#17-all-thresholds-in-one-place)
 18. [Limitations](#18-limitations)
 19. [Where to find things in the code](#19-where-to-find-things-in-the-code)
-20. [References](#20-references)
+20. [Workout sessions: one set compared with the baseline](#20-workout-sessions-one-set-compared-with-the-baseline)
+21. [References](#21-references)
 
 ---
 
@@ -831,22 +832,96 @@ Values marked **DEMO** are our own choices, not values from the literature, chos
 
 | Step | What | File → function |
 |---|---|---|
-| run | one command | `run_session.py` → `run()` → `processing.py` → `emg_pipeline.process_session()` → `analyse_baseline()` |
+| run | one command | `run_session.py` → `run()` → `processing.py` → `emg_pipeline.process_session()` → `analyse_session()` (old name `analyse_baseline()` still works) |
 | 1 | find files, read step names, load | `emg_pipeline.py` → `find_recordings()`, `classify()`, `load_recording()`, `_load_csv()` |
 | 2 | filters | `emg_pipeline.py` → `preprocess()` |
 | 3 | RMS, MVC | `emg_pipeline.py` → `rms()`, `moving_rms()` |
-| 4 | quality | `emg_pipeline.py` → `line_noise_share()`, in `analyse_baseline()` |
+| 4 | quality | `emg_pipeline.py` → `line_noise_share()`, in `analyse_session()` |
 | 5 | IMU pipeline | `imu_reps.py` → `run_imu_pipeline()`, `read_imu_reps()`; `IMU_SP_Lucas/imu_pipeline.py` → `run_pipeline()`, `find_recordings()`, `load_imu_csv()`, `analyse_one()`, `preprocess_recording()`, `detect_curl_reps()`, `_curl_reps()`, `detect_repetitions()`, `_dominant_curl_axis()`, `_lifting_is_flipped()`, `_compute_fatigue_metrics()`; figures `IMU_SP_Lucas/imu_figures.py` → `make_all()` |
 | 6 | IMU reps → EMG windows | `emg_pipeline.py` → `imu_rep_windows()`; fallback `detect_reps()`, `envelope()` |
 | 7 | one rep | `emg_pipeline.py` → `analyse_rep()`, `spectrum_features()` |
 | 8 | one set | `emg_pipeline.py` → `analyse_set()`, `_pct_change()`, `_onset_rep()`, `_fatigue_level()`, `_imu_set_metrics()` |
 | 9 | imbalance | `emg_pipeline.py` → `analyse_rep()`, `_asym_level()`, `_summarise()` |
 | 10 | summary, text, app | `emg_pipeline.py` → `_summarise()`, `build_takeaways()`, `app_summary()` |
-| – | figures | `emg_figures.py` → `make_all()` |
+| – | workout vs baseline | `emg_pipeline.py` → `session_type()`, `find_baseline()`, `load_baseline()`, `compare_to_baseline()`, `build_workout_takeaways()`, `workout_app_summary()` |
+| – | figures | `emg_figures.py` → `make_all()`, `fig_compare()` (workout) |
 
 ---
 
-## 20. References
+## 20. Workout sessions: one set compared with the baseline
+
+**File:** `emg_pipeline.py` · **Functions:** `session_type()`, `find_baseline()`, `load_baseline()`,
+`compare_to_baseline()`, `build_workout_takeaways()`, `workout_app_summary()`; figure `emg_figures.py` →
+`fig_compare()`
+
+**What a workout is.** One set of 8 biceps curls, recorded live: the app creates a session, records one step
+(`SET_1`, EMG + 4 IMUs) and calls `POST /api/analyse` after Stop. There is no REST and no MVC test. The same
+command and endpoint handle both session types; analysing one set takes about 3 s.
+
+**1. Which type is it?** (`session_type()`) `session.json` may say `"session_type": "baseline"` or
+`"workout"`. If it does not, a session with MVC recordings is a baseline and one without is a workout.
+
+**2. Find the baseline** (`find_baseline()`). In the same sessions folder: the latest **baseline** of the
+**same user** (same `user_id` when both sessions have one, otherwise the same username), recorded **before**
+the workout. Its `ANALYSIS/results.json` is used; if it was never analysed, it is analysed first. No baseline
+→ error "No baseline session found for this user: record a baseline session first".
+
+**3. Analyse the set** exactly like a baseline set (§6–§13), with one difference: the **MVC comes from the
+baseline**. The electrodes were placed again, so %MVC values are estimates (a warning says so). Everything that
+compares the set with itself (velocity loss, median-frequency change) and everything from the IMU (speed, range
+of motion) is not affected.
+
+**4. Compare** (`compare_to_baseline()`) with the baseline's **normal sets** (SET_1–3: same exercise, same
+8 reps), per arm:
+
+| Measure | Workout vs baseline | Reliable between sessions? |
+|---|---|---|
+| reps | count vs average | yes |
+| lifting speed (IMU, mean while lifting) | % change | yes, if the weight is the same |
+| range of motion (IMU) | % change | yes |
+| velocity loss within the set (IMU) | this set vs baseline average | yes |
+| median-frequency change within the set (EMG) | this set vs baseline average | yes (compares the set with itself) |
+| effort (%MVC, EMG) | % change | **estimate** (baseline MVC, electrodes moved) |
+| left–right range of motion (IMU) | difference vs baseline | yes |
+| left–right effort (EMG symmetry index) | vs baseline | **estimate** |
+
+If the weight differs from the baseline's, the takeaways say to compare speed and effort with care. Changes
+smaller than **5 %** (`SIMILAR_PCT`, DEMO) count as "about the same".
+
+**5. Takeaways** (`build_workout_takeaways()`), e.g. for a stand-in workout made from maynard's SET_2:
+
+1. "You did 8 reps with 4 kg."
+2. "You lifted about as fast as in your baseline sets." *(IMU)*
+3. "Your curls were as full as in your baseline sets." *(IMU)*
+4. "You kept your lifting speed until the last rep, so this set did not tire you much." *(IMU)*
+5. "Your arms moved evenly: their range of motion differed by less than 1 %." *(IMU)*
+6. "Your biceps worked at about 55 % of their maximum (in your baseline sets: 56 %). This is an estimate,
+   based on the maximum test of your baseline." *(EMG)*
+
+**6. App block** (`workout_app_summary()`): the same keys as a baseline (`reps`, `fatigue`, `imbalance`, for
+this set), plus `"session_type": "workout"`, `baseline_session_id` and a `comparison` block:
+
+```json
+"comparison": {
+  "lifting_speed_change_percent":   {"left": 0.1,  "right": -4.5},
+  "range_of_motion_change_percent": {"left": -2.4, "right": -2.8},
+  "effort_change_percent":          {"left": 0.2,  "right": -5.1},
+  "baseline_velocity_loss_percent": {"left": -20.0, "right": -16.6},
+  "baseline_range_of_motion_percent": 1.4
+}
+```
+
+`imbalance.weaker_side` is stricter than in a baseline: without a new MVC test the EMG effort difference is only
+an estimate, so an arm is named only when the IMU agrees (that arm also moves at least 10 % less far).
+
+**7. Figures:** `fig_compare.png` first (lifting speed, range of motion and effort per arm: baseline sets in a
+light shade, this set in full colour, labelled with the % change), then `fig_signal.png` and
+`fig_asymmetry.png` for the set, and Lucas's left–right comparison and detection plots of the set.
+`fig_fatigue.png` (sets to failure only) and `fig_sets.png` (one set) are not made.
+
+---
+
+## 21. References
 
 Links and citation counts are in `Research.md`.
 
