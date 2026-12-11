@@ -1,33 +1,53 @@
 /**
- * Progress screen
+ * Progress route
  *
- * Placeholder for the future training progress feature.
- * Intended to display workout history, previous analysis results
- * and changes in muscle performance over time.
- *
- * Progress tracking is not yet implemented.
+ * Loads the stored user profile and renders the
+ * appropriate progress screen based on training experience.
  */
 
-import { StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import BeginnerProgress from '@/components/beginner/Progress';
+import IntermediateProgress from '@/components/intermediate/Progress';
+import { getUser, UserProfile } from '@/services/userStorage';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 export default function ProgressScreen() {
-  return (
-    <SafeAreaView style={styles.container}>
+  const router = useRouter();
 
-      {/* Placeholder for future progress content */}
-      <Text>Progress</Text>
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
 
-    </SafeAreaView>
+  // Reload the user profile whenever the screen gains focus.
+  useFocusEffect(
+    useCallback(() => {
+      async function loadUser() {
+        try {
+          const savedUser = await getUser();
+
+          if (!savedUser || !savedUser.profileCompleted) {
+            router.replace('/welcome');
+          } else {
+            setUser(savedUser);
+            setLoading(false);
+          }
+        } catch (error) {
+          console.error(error);
+          router.replace('/welcome');
+        }
+      }
+
+      void loadUser();
+    }, [router])
   );
+
+  if (loading || !user) {
+    return null;
+  }
+
+  // Select the progress screen based on training experience.
+  if (user.experience === 'Beginner') {
+    return <BeginnerProgress />;
+  }
+
+  return <IntermediateProgress />;
 }
-
-// Screen styling
-const styles = StyleSheet.create({
-
-  // Main screen layout
-  container: {
-    flex: 1,
-    padding: 24,
-  },
-});
