@@ -5,8 +5,9 @@
  * physical characteristics and training experience.
  *
  * Validates the input, requests a user ID through the API service,
- * and stores the completed user profile locally before navigating
- * to the home screen.
+ * and stores the completed user profile locally. The user chooses
+ * if they want to complete baseline skip for now before returning
+ * to the home screen
  */
 
 import { createProfile } from '@/services/api';
@@ -81,8 +82,10 @@ export default function PersonalInfoScreen() {
         profileCompleted: true,
       });
 
-      // Navigate to the home screen after successful profile creation
-      router.replace('/');
+      // Navigate to the baseline selection screen after profile creation.
+      // Both experience levels complete this onboarding step,
+      // but only Beginner users can normally skip the baseline.
+      router.replace('/baseline-choice');
 
     } catch {
       // Handle errors during profile creation or local storage

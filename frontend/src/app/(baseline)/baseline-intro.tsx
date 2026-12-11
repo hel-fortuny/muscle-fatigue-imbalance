@@ -20,9 +20,50 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function BaselineIntroScreen() {
     const router = useRouter();
 
+    // ==================================================
+    // EXIT BASELINE INTRODUCTION
+    // ==================================================
+
+    // Return to the previous screen without changing the
+    // user's baseline completion or skip status.
+    //
+    // During onboarding, this returns to the baseline choice.
+    // After onboarding, this returns to the main application.
+    function handleExit() {
+
+        // Return to the screen that opened the baseline introduction.
+        if (router.canGoBack()) {
+            router.back();
+            return;
+        }
+
+        // Fall back to the main route if no navigation history exists.
+        // The tab layout will check the user's onboarding status
+        // and redirect to baseline-choice if necessary.
+        router.replace('/');
+    }
+
     return (
         <SafeAreaView style={styles.container}>
+
+            {/* Fixed header aligned with the main content width. Keeps the close button accessible while scrolling. */}
+            <View style={styles.header}>
+                <Pressable
+                    style={styles.exitButton}
+                    onPress={handleExit}
+                    accessibilityLabel="Exit baseline"
+                    accessibilityRole="button"
+                >
+                    <Ionicons
+                        name="close-outline"
+                        size={28}
+                        color="#666666"
+                    />
+                </Pressable>
+            </View>
+
             <ScrollView contentContainerStyle={styles.content}>
+
 
                 {/* Baseline illustration */}
                 <View style={styles.iconContainer}>
@@ -210,5 +251,24 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: 16,
         fontWeight: 'bold',
+    },
+
+    // Match the width of the main content on both
+    // mobile devices and desktop browsers.
+    header: {
+        width: '100%',
+        maxWidth: 450,
+        alignSelf: 'center',
+        alignItems: 'flex-end',
+        paddingHorizontal: 16,
+    },
+
+    // Provide a sufficiently large touch area
+    // for the close button.
+    exitButton: {
+        width: 44,
+        height: 44,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });

@@ -41,8 +41,13 @@ export type UserProfile = {
 
   // Optional baseline information, added after baseline completion
   baselineCompleted?: boolean;
+  baselineSkipped?: boolean;
   baselineSessionId?: string;
   baselineCompletedAt?: string;
+
+  // Temporary baseline bypass for development and testing.
+  // Must never grant access in production builds.
+  debugBaselineBypass?: boolean;
 };
 
 // Storage key used to identify the user profile in AsyncStorage
@@ -76,19 +81,96 @@ export async function removeUser() {
 // ==================================================
 
 // Update the existing user profile after a completed baseline session.
-// Preserve the personal information and store the session identifier
-// together with the completion timestamp.
+// Store the session identifier and completion timestamp.
 export async function markBaselineCompleted(sessionId: string) {
+
+  // Retrieve the currently stored user profile.
   const user = await getUser();
 
   if (!user) {
     throw new Error('No user profile found.');
   }
 
+  // Preserve existing profile information and update
+  // the baseline completion status.
   await saveUser({
     ...user,
     baselineCompleted: true,
+
+    // Reset any previous baseline skip or debug bypass.
+    baselineSkipped: false,
+    debugBaselineBypass: false,
+
+    // Store the session identifier and completion timestamp.
     baselineSessionId: sessionId,
     baselineCompletedAt: new Date().toISOString(),
+  });
+}
+
+
+// ==================================================
+// BASELINE SKIP STATUS
+// ==================================================
+
+// Allow Beginner users to continue without a personal baseline.
+// Store the decision locally so it persists between app launches.
+export async function skipBaseline() {
+
+  // Retrieve the currently stored user profile.
+  const user = await getUser();
+
+  // Prevent updates if no user profile exists.
+  if (!user) {
+    throw new Error('No user profile found.');
+  }
+
+  // Only Beginner users are allowed to skip the baseline.
+  if (user.experience !== 'Beginner') {
+    throw new Error('Only Beginner users can skip the baseline.');
+  }
+
+  // Preserve existing profile information and save
+  // the user's decision to skip the baseline.
+  await saveUser({
+    ...user,
+    baselineSkipped: true,
+  });
+
+  // TODO: Integrate backend support for workouts without
+  // a completed personal baseline.
+}
+
+// ==================================================
+// DEBUG BASELINE BYPASS
+// ==================================================
+
+// Allow Intermediate users to bypass the personal baseline
+// temporarily during development and testing.
+// This does not mark the personal baseline as completed.
+export async function skipBaselineDebug() {
+
+  // Prevent the debug bypass from being used in production.
+  if (!__DEV__) {
+    throw new Error('Debug bypass is only available in development.');
+  }
+
+  // Retrieve the currently stored user profile.
+  const user = await getUser();
+
+  if (!user) {
+    throw new Error('No user profile found.');
+  }
+
+  // Only Intermediate users require the debug bypass.
+  // Beginner users can use the regular baseline skip option.
+  if (user.experience !== 'Intermediate') {
+    throw new Error('Debug bypass is only available for Intermediate users.');
+  }
+
+  // Preserve the existing profile and enable temporary access
+  // without changing the actual baseline completion status.
+  await saveUser({
+    ...user,
+    debugBaselineBypass: true,
   });
 }
